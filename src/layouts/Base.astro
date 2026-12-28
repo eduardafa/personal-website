@@ -2,7 +2,7 @@
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import Flag from '../components/Flag.astro';
-import { path, ui, type Lang } from '../i18n/ui';
+import { path, showAbout, ui, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -21,7 +21,7 @@ const url = (l: Lang) => new URL(path(l, page), Astro.site).href;
 const nav = [
   { label: t.home, page: '' },
   { label: t.projects, page: 'projects/' },
-  { label: t.about, page: 'about/' },
+  ...(showAbout ? [{ label: t.about, page: 'about/' }] : []),
 ];
 const isCurrent = (p: string) => !noindex && (p === '' ? page === '' : page.startsWith(p));
 ---

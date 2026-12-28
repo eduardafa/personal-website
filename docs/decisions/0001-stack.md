@@ -16,7 +16,7 @@ search and be easy to add projects to.
 - **One global CSS file** with variables.
 - **Self-hosted fonts** through Fontsource, so visitors' browsers don't contact a font service.
 - **TypeScript 6**, because Astro's checker doesn't support version 7 yet.
-- **Cloudflare Workers**, on a free workers.dev address first (Eduarda's choice). Not deployed yet.
+- **Cloudflare Workers**, on a free workers.dev address first (Eduarda's choice). See [0009](0009-deploy.md).
 
 ## Options considered
 

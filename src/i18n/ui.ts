@@ -1,3 +1,6 @@
+/** Set to true to bring back the About page, its menu link and the terminal's `about` command. */
+export const showAbout: boolean = false;
+
 const en = {
   htmlLang: 'en',
   siteTitle: 'Eduarda França, software developer',

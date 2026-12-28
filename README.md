@@ -16,6 +16,7 @@ pnpm dev        # http://localhost:4321
 pnpm check      # type check
 pnpm build      # production build in dist/
 pnpm test:e2e   # browser tests on the build, using your installed Google Chrome
+pnpm run deploy   # check, build and publish to Cloudflare (first run: pnpm exec wrangler login)
 ```
 
 ## Change the content

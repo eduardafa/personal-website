@@ -12,3 +12,4 @@ What was chosen, why, what else was considered, and what it costs.
 | [0006](0006-content.md) | Project text from READMEs, marked placeholders for the bio | Accepted |
 | [0007](0007-tests-and-ci.md) | Browser tests on the production build, pinned CI actions | Accepted |
 | [0008](0008-cursor-terminal.md) | Look: a quiet terminal whose cursor becomes each project | Accepted |
+| [0009](0009-deploy.md) | Deploy the built files to Cloudflare Workers, by hand at first | Accepted |

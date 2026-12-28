@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { showAbout } from '../src/i18n/ui';
 
 const phones = { small: [320, 568], normal: [390, 844], sideways: [844, 390], 'small sideways': [568, 320] } as const;
-const pages = ['', 'projects/', 'projects/e-drum-practice-coach/', 'about/'];
+const pages = ['', 'projects/', 'projects/e-drum-practice-coach/', ...(showAbout ? ['about/'] : [])];
 /** What a finger needs in each demo. */
 const controls = { snapfit: '[data-side=bottom]', drums: '.go', tokenbar: '.used', tennis: '.court' };
 
