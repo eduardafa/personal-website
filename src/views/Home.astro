@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { path, ui, type Lang } from '../i18n/ui';
+import { path, showAbout, ui, type Lang } from '../i18n/ui';
 import { getProjects } from '../i18n/projects';
 import type { HomeData } from '../scripts/terminal';
 
@@ -13,7 +13,7 @@ const t = ui[lang];
 const projects = await getProjects(lang);
 const data = {
   t: t.terminal,
-  about: path(lang, 'about/'),
+  about: showAbout ? path(lang, 'about/') : undefined,
   projects: projects.map(({ slug, entry }) => ({
     slug: slug as HomeData['projects'][number]['slug'],
     title: entry.data.title,

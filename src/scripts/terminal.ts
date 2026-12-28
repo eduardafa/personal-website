@@ -6,7 +6,8 @@ import { find, type Demo, type Place, type Terminal } from './demos/types';
 
 export interface HomeData {
   t: Terminal;
-  about: string;
+  /** Missing while the About page is hidden. */
+  about?: string;
   projects: { slug: Slug; title: string; stack: string; page: string; repo: string; live?: string; }[];
 }
 type Slug = keyof Terminal['names'];
@@ -58,13 +59,13 @@ let wasNarrow = narrow();
 const plain = (text: string) => text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const suggestions = [
   ...projects.map(({ slug }) => `${t.commands.open} ${t.names[slug]}`),
-  t.commands.help, 'ls', 'whoami', 'github', t.commands.about, t.commands.close, t.commands.clear, 'cls',
+  t.commands.help, 'ls', 'whoami', 'github', ...(about ? [t.commands.about] : []), t.commands.close, t.commands.clear, 'cls',
   ...projects.map(({ slug }) => t.names[slug]),
 ];
 /** The other language's spellings, offered only when nothing above fits. */
 const others = [
   ...['open', 'abrir'].flatMap((verb) => projects.flatMap(({ slug }) => aliases[slug].map((name) => `${verb} ${name}`))),
-  ...Object.keys(verbs),
+  ...Object.keys(verbs).filter((word) => about || verbs[word] !== 'about'),
 ];
 
 function findProject(word: string) {
@@ -161,7 +162,7 @@ function help() {
   const c = t.commands;
   const rows = [
     [`${c.open} ${t.nameArg}`, t.help.open], ['ls', t.help.ls], [c.close, t.help.close],
-    [c.about, t.help.about], ['github', t.help.github], [`${c.clear}, cls`, t.help.clear], ...(touch ? [] : [['Tab', t.help.tab]]),
+    ...(about ? [[c.about, t.help.about]] : []), ['github', t.help.github], [`${c.clear}, cls`, t.help.clear], ...(touch ? [] : [['Tab', t.help.tab]]),
   ];
   return rows.map(([name, text]) => name!.padEnd(14) + text).join('\n');
 }
@@ -181,7 +182,7 @@ function run(raw: string) {
   else if (verb === 'whoami') print(command, t.whoami);
   else if (verb === 'github') print(command, 'github.com/eduardafa');
   else if (verb === 'help') print(command, help());
-  else if (verb === 'about') location.href = about;
+  else if (verb === 'about' && about) location.href = about;
   else if (verb === 'open') print(command, t.openWhat);
   else print(command, `${first}: ${t.notFound}`);
   scrollToPrompt();

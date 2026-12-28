@@ -1,0 +1,9 @@
+---
+import About from '../../views/About.astro';
+import { showAbout } from '../../i18n/ui';
+
+// No page is built while About is hidden.
+export const getStaticPaths = () => (showAbout ? [{ params: { about: 'about' } }] : []);
+---
+
+<About lang="pt" />

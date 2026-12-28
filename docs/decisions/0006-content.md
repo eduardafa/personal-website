@@ -27,3 +27,8 @@
 ## Consequences
 
 EDU-159 has to be finished before the site goes live.
+
+## Update, 2026-12-28
+
+The About page is hidden from the live site until its real text is ready. `showAbout` in `src/i18n/ui.ts` brings back
+the page, its menu link and the terminal's `about` command together.

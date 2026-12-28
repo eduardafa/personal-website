@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import { showAbout } from '../src/i18n/ui';
 
-const pages = ['', 'projects/', 'projects/snapfit/', 'about/'];
+const pages = ['', 'projects/', 'projects/snapfit/', ...(showAbout ? ['about/'] : [])];
 
 async function run(page: Page, command: string) {
   await page.locator('#command').fill(command);
@@ -104,8 +105,10 @@ test('the Portuguese terminal understands Portuguese, English and accents', asyn
   await expect(page.getByRole('button', { name: 'Começar a batida' })).toBeVisible();
   await run(page, 'fechar');
   await expect(page.locator('#demo')).toBeHidden();
-  await run(page, 'sobre');
-  await expect(page).toHaveURL('/pt/about/');
+  if (showAbout) {
+    await run(page, 'sobre');
+    await expect(page).toHaveURL('/pt/about/');
+  }
 });
 
 test('Snapfit snaps the page, and repeating a side changes the size', async ({ page }, info) => {
@@ -193,4 +196,19 @@ test('the E-drum Practice Coach links to the live app everywhere it appears', as
   await page.goto('/#tennis');
   await expect(page.locator('#demo')).toBeVisible();
   await expect(page.locator('#demo-live')).toBeHidden();
+});
+
+test('a hidden About page is gone from the menu, the terminal and the site', async ({ page }) => {
+  test.skip(showAbout, 'About is shown');
+  for (const [home, help, about] of [['/', 'help', 'about'], ['/pt/', 'ajuda', 'sobre']] as const) {
+    await page.goto(home);
+    await expect(page.locator('.site nav a')).toHaveCount(2);
+    await run(page, help);
+    await expect(page.locator('#log')).not.toContainText(about);
+    await page.locator('#command').fill(about.slice(0, 3));
+    await expect(page.locator('#options button')).toHaveCount(0);
+    await run(page, about);
+    await expect(page).toHaveURL(home);
+    expect((await page.goto(`${home}about/`))?.status()).toBe(404);
+  }
 });
