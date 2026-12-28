@@ -1,6 +1,7 @@
 ---
 title: "TokenBar for Linux"
-summary: "Claude and Codex limits, reset times and daily cost in your Linux panel."
+summary: "Claude and Codex limits, reset times and daily cost in your Linux panel, with a warning when you're on track to run out."
+tagline: "Claude and Codex limits in your panel, before you hit them."
 order: 3
 stack: ["Python", "Rust", "GTK 4", "libcosmic"]
 image: ../../../assets/projects/tokenbar.png
@@ -8,14 +9,12 @@ imageAlt: "TokenBar's popup with session and weekly limits and a daily cost char
 repo: https://github.com/eduardafa/tokenbar-linux
 ---
 
-TokenBar shows how much of your AI coding plan you have used, right in the Linux panel. It is inspired by [CodexBar](https://codexbar.app) for macOS.
+AI coding plans have limits, and it's easy to find out about them halfway through a task. TokenBar keeps yours one click away in the Linux panel: how much is used, when it resets, and whether you'll make it at the pace you're going.
 
-## What it does
+If you won't, it tells you while you can still do something about it: "may run out in 40m, before it resets". It also estimates what your usage would cost at list prices, day by day and model by model.
 
-- Shows Claude and Codex limits, with a countdown to each reset.
-- Estimates spending for today and the last 30 days, with daily cost by model.
-- Notifies you as you get close to a limit, or when you may run out before it resets.
+## The hard part
 
-## How it works
+Staying up to date without becoming a problem itself. TokenBar checks often while you're coding and less when you step away. It reuses the logins already on your computer, but only reads them and never changes them.
 
-A Python backend reads the logins and logs already on your machine, and never changes your credentials. A Rust applet shows the result in the COSMIC panel. Other desktops get a tray icon, a dashboard window and a command-line tool.
+It lives in the panel on COSMIC. Other Linux desktops get a tray icon, a dashboard window and a command-line tool. The idea comes from [CodexBar](https://codexbar.app) for macOS.

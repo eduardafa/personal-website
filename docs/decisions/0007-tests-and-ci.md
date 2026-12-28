@@ -7,7 +7,7 @@
 ## Decision
 
 - **Playwright tests run on the production build**, at desktop and phone sizes, in the installed Chrome.
-- **No unit tests yet.** The logic worth testing is snapping, and it is tested by dragging real windows.
+- **No unit tests yet.** The logic worth testing is the terminal and its demos, and it is tested by typing and playing.
 - **CI** runs the type check, build and browser tests on pull requests and on `main`.
 - **Actions are pinned to commit SHAs** and pnpm waits 3 days before installing a new package version, as in
   the E-drum Practice Coach.

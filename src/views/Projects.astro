@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Window from '../components/Window.astro';
 import { path, ui, type Lang } from '../i18n/ui';
 import { getProjects } from '../i18n/projects';
 
@@ -15,7 +14,7 @@ const projects = await getProjects(lang);
 ---
 
 <Base lang={lang} title={t.projects} description={t.projectsIntro} page="projects/">
-  <Window title={t.projects}>
+  <div class="page">
     <h1>{t.projects}</h1>
     <p class="lead">{t.projectsIntro}</p>
     <ul class="project-rows">
@@ -27,10 +26,11 @@ const projects = await getProjects(lang);
               <h2><a href={path(lang, `projects/${slug}/`)}>{data.title}</a></h2>
               <p>{data.summary}</p>
               <p class="stack">{data.stack.join(', ')}</p>
+              {data.live && <p><a class="tap live" href={data.live}>{t.open}</a></p>}
             </div>
           </li>
         ))
       }
     </ul>
-  </Window>
+  </div>
 </Base>

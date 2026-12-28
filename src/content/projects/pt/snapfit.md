@@ -1,24 +1,20 @@
 ---
 title: "Snapfit"
-summary: "Encaixe janelas em metades, terços e cantos no desktop COSMIC."
-order: 2
+summary: "Encaixe janelas em metades, terços e cantos no desktop COSMIC com um só atalho, como o Rectangle no Mac."
+tagline: "Encaixe janelas no COSMIC com um só atalho."
+order: 1
 stack: ["Rust", "libcosmic", "Wayland"]
 image: ../../../assets/projects/snapfit.png
 imageAlt: "A aba Snap Areas do Snapfit, em que cada borda e canto da tela tem sua própria ação."
 repo: https://github.com/eduardafa/snapfit
 ---
 
-O Snapfit leva ao COSMIC, o desktop Linux, o encaixe de janelas no estilo do [Rectangle](https://rectangleapp.com) para macOS. Mova janelas com um atalho ou arraste até a borda da tela.
+Ler a documentação ao lado do código exige arrastar e redimensionar duas janelas até caberem. Com o Snapfit, você aperta `Ctrl Alt ←` em uma, `Ctrl Alt →` na outra, e pronto.
 
-## O que ele faz
+Repita o atalho e a janela passa de metade da tela para dois terços e depois um terço. São 24 ações assim, para cantos, terços, centralizar e mudar de monitor. Se preferir o mouse, arraste a janela até uma borda, e você escolhe o que cada borda faz.
 
-- Oferece 24 ações, como metades, terços, cantos, redimensionar e mudar de monitor.
-- Alterna entre tamanhos quando você repete o atalho: ½, ⅔ e depois ⅓.
-- Permite escolher o que cada borda e canto faz.
-- Tem uma janela de configurações e um ícone no painel.
+## A parte difícil
 
-## Como funciona
+Nos desktops Linux modernos, um app não pode mover as janelas de outro. Só o compositor, o programa que desenha a tela inteira, consegue. Por isso o Snapfit vai até lá: ele traz uma versão modificada do compositor do próprio COSMIC, além de um app em que você muda os atalhos e vê o efeito na hora.
 
-No Wayland, só o compositor pode mover janelas. Por isso, o Snapfit inclui uma versão modificada do compositor do COSMIC, e o app edita as configurações que ele lê.
-
-Está em fase inicial de desenvolvimento e roda no Pop!_OS 24.04. As janelas da página inicial deste site se encaixam de um jeito parecido.
+Está em fase inicial de desenvolvimento e roda no Pop!_OS 24.04. A página inicial deste site tem uma versão pequena para você testar.

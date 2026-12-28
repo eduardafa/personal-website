@@ -1,6 +1,6 @@
 # 0003: Windows snap like Snapfit, only on wide screens
 
-- Status: Accepted
+- Status: Superseded by [0008](0008-cursor-terminal.md)
 - Date: 2026-12-28
 - Ticket: EDU-156
 

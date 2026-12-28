@@ -1,24 +1,20 @@
 ---
 title: "Snapfit"
-summary: "Snap windows to halves, thirds and corners on the COSMIC desktop."
-order: 2
+summary: "Snap windows to halves, thirds and corners on the COSMIC desktop with one shortcut, like Rectangle on a Mac."
+tagline: "Snap windows into place on COSMIC with one shortcut."
+order: 1
 stack: ["Rust", "libcosmic", "Wayland"]
 image: ../../../assets/projects/snapfit.png
 imageAlt: "Snapfit's Snap Areas tab, where each screen edge and corner has its own action."
 repo: https://github.com/eduardafa/snapfit
 ---
 
-Snapfit brings window snapping in the style of [Rectangle](https://rectangleapp.com) for macOS to COSMIC, the Linux desktop. Move windows with a shortcut, or drag them to a screen edge.
+Reading docs beside your code means dragging and resizing two windows until they fit. With Snapfit, you press `Ctrl Alt ←` on one, `Ctrl Alt →` on the other, and you're done.
 
-## What it does
+Press the same shortcut again and the window goes from half the screen to two thirds, then one third. There are 24 actions like this, for corners, thirds, centering and moving to another display. If you prefer the mouse, drag a window to an edge, and you choose what each edge does.
 
-- Offers 24 actions, including halves, thirds, corners, resizing and moving between displays.
-- Cycles through sizes when you press the same shortcut again: ½, ⅔, then ⅓.
-- Lets you choose what each edge and corner does.
-- Has a settings window and a panel icon.
+## The hard part
 
-## How it works
+On modern Linux desktops, apps aren't allowed to move other apps' windows. Only the compositor, the program that draws the whole screen, can do that. So Snapfit goes there: it ships a modified version of COSMIC's own compositor, plus an app where you change the shortcuts and see them apply right away.
 
-On Wayland, only the compositor can move windows. Snapfit therefore ships a patched build of COSMIC's compositor, and the app edits the settings it reads.
-
-It is in early development and runs on Pop!_OS 24.04. The windows on this site's home page snap in a similar way.
+It's in early development and runs on Pop!_OS 24.04. This site's home page has a small version you can try.
