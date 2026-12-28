@@ -51,6 +51,7 @@ main:focus { outline: none; }
 }
 .site nav { display: flex; }
 .site a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--dim); text-decoration: none; }
+.site .flag { width: 20px; height: 14px; margin-right: 8px; border-radius: 2px; }
 .site a:hover, .site a[aria-current] { color: var(--ink); }
 .site a[aria-current] { text-decoration: underline; text-decoration-color: var(--cursor); text-decoration-thickness: 2px; }
 

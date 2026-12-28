@@ -29,6 +29,7 @@ test('every page loads without errors or sideways scrolling, in both languages',
 
 test('the language switch keeps you on the same page', async ({ page }) => {
   await page.goto('/projects/snapfit/');
+  await expect(page.locator('.site > a')).toHaveText('PT');
   await page.getByRole('link', { name: 'Português' }).click();
   await expect(page).toHaveURL('/pt/projects/snapfit/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');

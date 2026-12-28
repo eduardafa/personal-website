@@ -19,7 +19,8 @@
 - Translated addresses such as `/pt/projetos/`: nicer in Portuguese, but every link needs a lookup table.
 - Falling back to English when a translation is missing: easier to publish, but pages end up mixed.
 - Automatic redirects: they get in the way of shared links and search engines.
-- Flags for the switch: flags stand for countries, not languages.
+- The language's full name in the switch: used at first, then replaced by a flag and a short code (PT with Brazil's
+  flag, EN with the US flag), which Eduarda preferred. Screen readers still hear the full name.
 
 ## Consequences
 
