@@ -1,11 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import Window from '../components/Window.astro';
 import { path, ui } from '../i18n/ui';
 ---
 
 <Base lang="en" title={ui.en.notFoundTitle} noindex>
-  <Window title="404">
+  <div class="page">
     {
       (['en', 'pt'] as const).map((lang) => (
         <section class="not-found" lang={ui[lang].htmlLang}>
@@ -15,5 +14,5 @@ import { path, ui } from '../i18n/ui';
         </section>
       ))
     }
-  </Window>
+  </div>
 </Base>

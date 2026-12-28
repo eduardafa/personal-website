@@ -1,6 +1,6 @@
 # 0002: Look: a tiling desktop on a tennis court
 
-- Status: Accepted
+- Status: Superseded by [0008](0008-cursor-terminal.md)
 - Date: 2026-12-28
 - Ticket: EDU-151, EDU-156
 

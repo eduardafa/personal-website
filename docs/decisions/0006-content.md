@@ -8,8 +8,10 @@
 
 - **Project write-ups only say what each project's README says.** Personal reasons for building them aren't
   included, because they aren't written down anywhere.
-- **Order:** E-drum Practice Coach, Snapfit, TokenBar, Herdr Tennis. The coach is first because visitors can
-  try it right away.
+- **Order:** Snapfit, E-drum Practice Coach, TokenBar, Herdr Tennis. Snapfit is first because its demo moves the
+  whole page (changed with [0008](0008-cursor-terminal.md); the coach was first before).
+- **Each write-up starts with the problem, then what changes for the person using it, then the hard part.** The first
+  versions listed features and didn't show why a project matters.
 - **Bio, experience, skills and contact are placeholders in square brackets** (Eduarda's choice).
 - **The home page intro is a draft**, based on what the four projects have in common.
 - **The only contact link is GitHub.** No email address is published.

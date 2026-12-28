@@ -1,6 +1,7 @@
 ---
 title: "TokenBar for Linux"
-summary: "Limites do Claude e do Codex, horários de renovação e custo diário no painel do Linux."
+summary: "Limites do Claude e do Codex, horários de renovação e custo diário no painel do Linux, com um aviso quando o ritmo indicar que vai acabar."
+tagline: "Limites do Claude e do Codex no painel, antes de acabarem."
 order: 3
 stack: ["Python", "Rust", "GTK 4", "libcosmic"]
 image: ../../../assets/projects/tokenbar.png
@@ -8,14 +9,12 @@ imageAlt: "A janela do TokenBar com limites da sessão e da semana e um gráfico
 repo: https://github.com/eduardafa/tokenbar-linux
 ---
 
-O TokenBar mostra quanto do seu plano de IA para programação já foi usado, direto no painel do Linux. É inspirado no [CodexBar](https://codexbar.app) para macOS.
+Planos de IA para programar têm limites, e é fácil descobrir isso no meio de uma tarefa. O TokenBar deixa os seus a um clique no painel do Linux: quanto já foi usado, quando renova e se vai durar no ritmo em que você está.
 
-## O que ele faz
+Se não for durar, ele avisa enquanto ainda dá para fazer algo, por exemplo que o limite pode acabar em 40 minutos, antes de renovar. Ele também estima quanto seu uso custaria a preço de tabela, por dia e por modelo.
 
-- Mostra os limites do Claude e do Codex, com contagem regressiva até cada renovação.
-- Estima o gasto de hoje e dos últimos 30 dias, com custo diário por modelo.
-- Avisa quando você se aproxima de um limite ou pode ficar sem uso antes da renovação.
+## A parte difícil
 
-## Como funciona
+Ficar em dia sem virar um problema. O TokenBar consulta mais vezes enquanto você programa e menos quando você se afasta. Ele aproveita os logins que já estão no seu computador, mas só lê e nunca altera nada.
 
-Um backend em Python lê os logins e logs que já estão na sua máquina e nunca altera suas credenciais. Um applet em Rust mostra o resultado no painel do COSMIC. Outros desktops têm um ícone na bandeja, uma janela com painel e uma ferramenta de linha de comando.
+No COSMIC, ele fica no painel. Outros desktops Linux têm um ícone na bandeja, uma janela com painel e uma ferramenta de linha de comando. A ideia vem do [CodexBar](https://codexbar.app) para macOS.

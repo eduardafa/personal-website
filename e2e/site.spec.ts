@@ -2,9 +2,13 @@ import { expect, test, type Page } from '@playwright/test';
 
 const pages = ['', 'projects/', 'projects/snapfit/', 'about/'];
 
-/** A window's place as fractions of the desktop. */
-const rect = (page: Page, id: string) =>
-  page.locator(`#${id}`).evaluate((el) => ['x', 'y', 'w', 'h'].map((k) => Number(el.style.getPropertyValue(`--${k}`))));
+async function run(page: Page, command: string) {
+  await page.locator('#command').fill(command);
+  await page.locator('#command').press('Enter');
+}
+/** The terminal's place as rounded percentages: left, top, width, height. */
+const terminal = (page: Page) =>
+  page.locator('#terminal').evaluate((el) => [el.style.left, el.style.top, el.style.width, el.style.height].map((v) => Math.round(parseFloat(v))));
 
 test('every page loads without errors or sideways scrolling, in both languages', async ({ page }) => {
   const errors: string[] = [];
@@ -25,6 +29,7 @@ test('every page loads without errors or sideways scrolling, in both languages',
 
 test('the language switch keeps you on the same page', async ({ page }) => {
   await page.goto('/projects/snapfit/');
+  await expect(page.locator('.site > a')).toHaveText('PT');
   await page.getByRole('link', { name: 'Português' }).click();
   await expect(page).toHaveURL('/pt/projects/snapfit/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
@@ -32,82 +37,160 @@ test('the language switch keeps you on the same page', async ({ page }) => {
   await expect(page).toHaveURL('/projects/snapfit/');
 });
 
-test('theme and court choices are remembered', async ({ page }) => {
+test('clicking a project types the command and opens its demo, and Escape closes it', async ({ page }, info) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Switch between light and dark' }).click();
-  await page.getByRole('radio', { name: 'Clay' }).check();
-  await page.goto('/about/');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.locator('html')).toHaveAttribute('data-court', 'clay');
+  await page.getByRole('link', { name: 'TokenBar for Linux' }).click();
+  await expect(page.locator('#log')).toContainText('$ open tokenbar');
+  const demo = page.getByRole('region', { name: 'TokenBar for Linux' });
+  await expect(demo).toBeVisible();
+  await expect(demo.getByRole('link', { name: 'About this project' })).toHaveAttribute('href', '/projects/tokenbar/');
+  await page.keyboard.press('Escape');
+  await expect(demo).toBeHidden();
+  // On a phone, focusing the prompt would open the keyboard.
+  if (info.project.name === 'phone') await expect(page.locator('#command')).not.toBeFocused();
+  else await expect(page.locator('#command')).toBeFocused();
 });
 
-test('a rally starts, ends when the ball is missed, and can restart', async ({ page }) => {
+test('commands answer, complete with Tab and never run as HTML', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Play', exact: true }).click();
-  await page.locator('#tennis-canvas').focus();
+  await run(page, 'help');
+  await expect(page.locator('#log')).toContainText('try a project');
+  await run(page, '<b>hi</b>');
+  await expect(page.locator('#log')).toContainText('<b>hi</b>: command not found');
+  await run(page, 'clear');
+  await expect(page.locator('#log')).toBeEmpty();
+  await page.locator('#command').fill('open te');
+  await page.locator('#command').press('Tab');
+  await expect(page.locator('#command')).toHaveValue('open tennis');
+});
+
+test('the name and projects stay in place while the log scrolls, and cls clears it', async ({ page }) => {
+  await page.goto('/');
+  const places = () => Promise.all(['h1', '#project-links', '#project-links li:last-child'].map(async (s) => (await page.locator(s).boundingBox())!.y));
+  const before = await places();
+  for (let i = 0; i < 12; i++) await run(page, i % 2 ? 'whoami' : 'help');
+  expect(await places()).toEqual(before);
+  await expect(page.locator('#log > :last-child')).toBeInViewport();
+  await expect(page.locator('#command')).toBeInViewport();
+  await run(page, 'cls');
+  await expect(page.locator('#log')).toBeEmpty();
+});
+
+test('Tab goes through the suggestions, and clicking one runs it', async ({ page }) => {
+  await page.goto('/');
+  const prompt = page.locator('#command');
+  await prompt.fill('cl');
+  const options = page.locator('#options button');
+  await expect(options).toHaveText(['close', 'clear', 'cls']);
+  for (const expected of ['close', 'clear', 'cls', 'close']) {
+    await prompt.press('Tab');
+    await expect(prompt).toHaveValue(expected);
+  }
+  await prompt.fill('open');
+  await page.getByRole('button', { name: 'open tennis' }).click();
+  await expect(page.getByRole('region', { name: 'Herdr Tennis' })).toBeVisible();
+  await expect(options).toHaveCount(0);
+  // With nothing to complete, Tab still leaves the prompt.
+  await prompt.fill('');
+  await prompt.press('Tab');
+  await expect(prompt).not.toBeFocused();
+});
+
+test('the Portuguese terminal understands Portuguese, English and accents', async ({ page }) => {
+  await page.goto('/pt/');
+  await run(page, 'abrir tênis');
+  await expect(page.getByRole('region', { name: 'Herdr Tennis' })).toBeVisible();
+  await run(page, 'open bateria');
+  await expect(page.getByRole('button', { name: 'Começar a batida' })).toBeVisible();
+  await run(page, 'fechar');
+  await expect(page.locator('#demo')).toBeHidden();
+  await run(page, 'sobre');
+  await expect(page).toHaveURL('/pt/about/');
+});
+
+test('Snapfit snaps the page, and repeating a side changes the size', async ({ page }, info) => {
+  await page.goto('/#snapfit');
+  const phone = info.project.name === 'phone';
+  await expect(page.locator('#demo')).toBeVisible();
+  expect(await terminal(page)).toEqual(phone ? [0, 0, 100, 33] : [0, 0, 50, 100]);
+  const press = (name: string) => page.getByRole('button', { name: `Snap: ${name}` }).click();
+  await press('bottom');
+  expect(await terminal(page)).toEqual([0, 50, 100, 50]);
+  await press('bottom');
+  expect(await terminal(page)).toEqual([0, 33, 100, 67]);
+  if (phone) return;
+  await page.keyboard.press('ArrowRight');
+  expect(await terminal(page)).toEqual([50, 0, 50, 100]);
+});
+
+test('drum hits on the beat count as on time, and off the beat as early or late', async ({ page }) => {
+  await page.goto('/#drums');
+  await page.getByRole('button', { name: 'Start the beat' }).click();
+  // Hits right after a beat light changes, then a third of a beat (222 ms) after one.
+  const results = await page.evaluate(async () => {
+    const lights = [...document.querySelectorAll('.beats i')];
+    const current = () => lights.findIndex((l) => l.classList.contains('on'));
+    const nextBeat = async () => {
+      const before = current();
+      while (current() === before) await new Promise(requestAnimationFrame);
+    };
+    const hit = () => {
+      document.querySelector('#demo')!.dispatchEvent(new KeyboardEvent('keydown', { key: 's' }));
+      return document.querySelector('.big')!.textContent;
+    };
+    await nextBeat();
+    await nextBeat();
+    const on = hit();
+    await nextBeat();
+    await new Promise((done) => setTimeout(done, 222));
+    return [on, hit()];
+  });
+  expect(results[0]).toContain('on time');
+  expect(results[1]).toMatch(/early|late/);
+});
+
+test('TokenBar meters the commands typed during the visit', async ({ page }) => {
+  await page.goto('/#tokenbar');
+  const used = page.locator('.used');
+  await expect(used).toContainText('tokens');
+  const before = await used.textContent();
+  await run(page, 'help');
+  await expect(used).not.toHaveText(before!);
+});
+
+test('tennis serves by itself, ends on a miss and can restart', async ({ page }) => {
+  await page.goto('/#tennis');
+  await page.locator('#stage').waitFor();
+  const again = page.getByRole('button', { name: 'Serve again' });
   await page.keyboard.down('ArrowUp');
-  await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible({ timeout: 25_000 });
+  await expect(again).toBeVisible({ timeout: 25_000 });
+  await page.keyboard.up('ArrowUp');
+  await again.click();
+  await expect(again).toBeHidden();
 });
 
-test('drum pads play from a click and from the letter keys', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Snare' }).click();
-  await expect(page.locator('.pad.snare')).toHaveClass(/hit/);
-  await page.keyboard.press('x');
-  await expect(page.locator('.pad.kick')).toHaveClass(/hit/);
+test('with reduced motion, tennis waits for the visitor to serve', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#tennis');
+  await page.waitForTimeout(1500);
+  await expect(page.getByRole('button', { name: 'Serve', exact: true })).toBeVisible();
 });
 
-test('content is readable without JavaScript', async ({ browser }) => {
+test('without JavaScript, projects are ordinary links', async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto('http://localhost:4329/');
-  await expect(page.getByRole('link', { name: 'Snapfit' })).toBeVisible();
-  await expect(page.getByRole('button')).toHaveCount(0);
+  await expect(page.locator('#command')).toBeHidden();
+  await page.getByRole('link', { name: 'Snapfit' }).click();
+  await expect(page).toHaveURL('http://localhost:4329/projects/snapfit/');
 });
 
-test.describe('desktop windows', () => {
-  test.beforeEach(async ({ page }, info) => {
-    test.skip(info.project.name !== 'desktop', 'Windows only move on wide screens');
-    await page.goto('/');
-  });
-
-  test('dragging to an edge snaps, dragging away shrinks, tidy resets', async ({ page }) => {
-    const start = await rect(page, 'projects');
-    const grab = async () => {
-      const box = (await page.locator('#projects .titlebar').boundingBox())!;
-      await page.mouse.move(box.x + 60, box.y + 18);
-      await page.mouse.down();
-    };
-    await grab();
-    await page.mouse.move(4, 480, { steps: 8 });
-    await expect(page.locator('#snap-preview')).toBeVisible();
-    await page.mouse.up();
-    expect(await rect(page, 'projects')).toEqual([0, 0, 0.5, 1]);
-    await expect(page.locator('#snap-preview')).toBeHidden();
-
-    await page.waitForTimeout(250);
-    await grab();
-    await page.mouse.move(600, 400, { steps: 8 });
-    await page.mouse.up();
-    expect((await rect(page, 'projects')).slice(2)).toEqual(start.slice(2));
-
-    await page.getByRole('button', { name: 'Tidy windows' }).click();
-    expect(await rect(page, 'projects')).toEqual(start);
-  });
-
-  test('snapping works from the keyboard', async ({ page }) => {
-    const start = await rect(page, 'drums');
-    await page.getByRole('button', { name: 'Move window: Drums' }).focus();
-    await page.keyboard.press('ArrowLeft');
-    expect(await rect(page, 'drums')).toEqual([0, 0, 0.5, 1]);
-    await page.keyboard.press('ArrowLeft');
-    expect((await rect(page, 'drums'))[2]).toBeCloseTo(2 / 3);
-    await page.keyboard.press('k');
-    expect(await rect(page, 'drums')).toEqual([0.5, 0.5, 0.5, 0.5]);
-    await page.keyboard.press('Enter');
-    expect(await rect(page, 'drums')).toEqual([0, 0, 1, 1]);
-    await page.keyboard.press('Enter');
-    expect(await rect(page, 'drums')).toEqual([0.5, 0.5, 0.5, 0.5]);
-    await page.keyboard.press('Backspace');
-    expect(await rect(page, 'drums')).toEqual(start);
-  });
+test('the E-drum Practice Coach links to the live app everywhere it appears', async ({ page }) => {
+  const app = 'https://e-drum-practice-coach.eduardafa.workers.dev/';
+  for (const url of ['/#drums', '/projects/', '/projects/e-drum-practice-coach/']) {
+    await page.goto(url);
+    await expect(page.getByRole('link', { name: 'Open the app' })).toHaveAttribute('href', app);
+  }
+  await page.goto('/#tennis');
+  await expect(page.locator('#demo')).toBeVisible();
+  await expect(page.locator('#demo-live')).toBeHidden();
 });

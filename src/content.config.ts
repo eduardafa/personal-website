@@ -9,6 +9,8 @@ const projects = defineCollection({
     z.object({
       title: z.string(),
       summary: z.string(),
+      /** One short line for the home page. */
+      tagline: z.string(),
       order: z.number(),
       stack: z.array(z.string()),
       image: image(),

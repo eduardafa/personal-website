@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import Window from '../components/Window.astro';
 import { path, ui, type Lang } from '../i18n/ui';
 import { getProjects } from '../i18n/projects';
+import type { HomeData } from '../scripts/terminal';
 
 interface Props {
   lang: Lang;
@@ -11,91 +11,72 @@ interface Props {
 const { lang } = Astro.props;
 const t = ui[lang];
 const projects = await getProjects(lang);
-const pads = [
-  ['crash', 'Q'],
-  ['tom', 'W'],
-  ['ride', 'R'],
-  ['hihat', 'A'],
-  ['snare', 'S'],
-  ['kick', 'X'],
-] as const;
-const courts = ['grass', 'clay', 'hard'] as const;
+const data = {
+  t: t.terminal,
+  about: path(lang, 'about/'),
+  projects: projects.map(({ slug, entry }) => ({
+    slug: slug as HomeData['projects'][number]['slug'],
+    title: entry.data.title,
+    stack: entry.data.stack.slice(0, 3).join(', '),
+    page: path(lang, `projects/${slug}/`),
+    repo: entry.data.repo,
+    live: entry.data.live,
+  })),
+} satisfies HomeData;
+// "<" is escaped so no text can close the script tag.
+const json = JSON.stringify(data).replaceAll('<', '\\u003c');
 ---
 
-<Base lang={lang} desktop>
-  <button slot="tools" type="button" class="js-only wide-only" id="tidy">{t.tidy}</button>
-
-  <div class="desktop" id="desktop">
-    <div class="lettering">
-      <h1>Eduarda França</h1>
-      <p class="role">{t.role}</p>
-      <p>{t.intro}</p>
-      <p class="js-only wide-only hint">{t.dragHint}</p>
-    </div>
-
-    <Window id="projects" place={[0.52, 0, 0.48, 0.5]} title={t.projects} controlLabel={t.windowControl}>
-      <ul class="project-list">
-        {
-          projects.map(({ slug, entry }) => (
-            <li>
-              <a href={path(lang, `projects/${slug}/`)}>{entry.data.title}</a>
-              <p>{entry.data.summary}</p>
-            </li>
-          ))
-        }
-      </ul>
-    </Window>
-
-    <Window id="drums" place={[0, 0.52, 0.42, 0.48]} title={t.drums} controlLabel={t.windowControl}>
-      <div class="toy">
-        <div class="pads js-only">
+<Base lang={lang} home>
+  <div id="shell">
+    <div id="terminal" tabindex="-1">
+      <div class="session">
+        <div class="hello">
+          <h1>Eduarda França</h1>
+          <p class="dim">{t.intro}</p>
+        </div>
+        <ul id="project-links" aria-label={t.projects}>
           {
-            pads.map(([pad, key]) => (
-              <button type="button" class={`pad ${pad}`} data-pad={pad} data-key={key.toLowerCase()} aria-keyshortcuts={key}>
-                <span>{t.pads[pad]}</span>
-                <kbd aria-hidden="true">{key}</kbd>
-              </button>
+            projects.map(({ slug, entry }) => (
+              <li>
+                <a href={path(lang, `projects/${slug}/`)} data-slug={slug}>
+                  <b>{entry.data.title}</b>
+                  <span>{entry.data.tagline}</span>
+                </a>
+              </li>
             ))
           }
-        </div>
-        <noscript><p>{t.needsJs}</p></noscript>
-        <p class="toy-foot"><span class="js-only drums-hint">{t.drumsHint}</span> <a href={path(lang, 'projects/e-drum-practice-coach/')}>{t.drumsLink}</a></p>
+        </ul>
+        <div id="log" class="js-only" aria-live="polite"></div>
+        <form id="prompt" class="js-only">
+          <span class="dim" aria-hidden="true">$</span>
+          <div class="line">
+            <input id="command" aria-label={t.terminal.command} maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" enterkeyhint="go" spellcheck="false" />
+            <span id="ghost" aria-hidden="true"></span>
+            <span id="cursor" aria-hidden="true"></span>
+          </div>
+        </form>
+        <div id="options" class="js-only" role="group" aria-label={t.terminal.suggestions}></div>
       </div>
-    </Window>
-
-    <Window id="tennis" place={[0.42, 0.5, 0.58, 0.5]} title={t.tennis} controlLabel={t.windowControl}>
-      <div class="toy">
-        <div class="tennis-bar js-only">
-          <p>{t.rally} <output id="rally">0</output></p>
-          <p>{t.best} <output id="best">0</output></p>
-          <fieldset>
-            <legend class="sr-only">{t.court}</legend>
-            {
-              courts.map((court) => (
-                <label>
-                  <input type="radio" name="court" value={court} checked={court === 'grass'} />
-                  <span>{t.courts[court]}</span>
-                </label>
-              ))
-            }
-          </fieldset>
+    </div>
+    <section id="demo" tabindex="-1" aria-labelledby="demo-title" hidden>
+      <div class="demo-body">
+        <div class="demo-top">
+          <h2 id="demo-title"></h2>
+          <button type="button" class="button" id="demo-close">{t.terminal.closeButton}</button>
         </div>
-        <div class="tennis-court js-only">
-          <canvas id="tennis-canvas" tabindex="0" role="application" aria-label={t.tennisCanvas}></canvas>
-          <button type="button" class="primary" id="tennis-play" data-again={t.playAgain}>{t.play}</button>
-        </div>
-        <noscript><p>{t.needsJs}</p></noscript>
-        <p class="toy-foot"><span class="js-only">{t.tennisHint}</span> <a href={path(lang, 'projects/herdr-tennis/')}>{t.tennisLink}</a></p>
+        <p id="demo-hint" class="dim"></p>
+        <div id="stage"></div>
+        <p class="row dim">
+          <span id="demo-stack"></span>
+          <span class="demo-links"><a id="demo-live" hidden>{t.open}</a> <a id="demo-page">{t.terminal.more}</a> <a id="demo-repo">{t.source}</a></span>
+        </p>
       </div>
-    </Window>
-
-    <div class="snap-preview" id="snap-preview" hidden></div>
-    <p id="window-help" hidden>{t.windowHelp}</p>
+    </section>
   </div>
+  <script type="application/json" id="home-data" is:inline set:html={json} />
 </Base>
 
 <script>
-  import '../scripts/desktop';
-  import '../scripts/drums';
-  import '../scripts/tennis';
+  import '../scripts/terminal';
 </script>
