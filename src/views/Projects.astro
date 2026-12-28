@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Window from '../components/Window.astro';
+import { path, ui, type Lang } from '../i18n/ui';
+import { getProjects } from '../i18n/projects';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const projects = await getProjects(lang);
+---
+
+<Base lang={lang} title={t.projects} description={t.projectsIntro} page="projects/">
+  <Window title={t.projects}>
+    <h1>{t.projects}</h1>
+    <p class="lead">{t.projectsIntro}</p>
+    <ul class="project-rows">
+      {
+        projects.map(({ slug, entry: { data } }) => (
+          <li>
+            <Image src={data.image} alt="" widths={[320, 640]} sizes="(min-width: 700px) 280px, 90vw" />
+            <div>
+              <h2><a href={path(lang, `projects/${slug}/`)}>{data.title}</a></h2>
+              <p>{data.summary}</p>
+              <p class="stack">{data.stack.join(', ')}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </Window>
+</Base>

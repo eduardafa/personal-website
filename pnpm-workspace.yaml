@@ -1,0 +1,2 @@
+# Don't install a package version until it has been public for 3 days (in minutes).
+minimumReleaseAge: 4320

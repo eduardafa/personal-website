@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import Window from '../components/Window.astro';
+import { path, ui, type Lang } from '../i18n/ui';
+import { getProjects } from '../i18n/projects';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const projects = await getProjects(lang);
+const pads = [
+  ['crash', 'Q'],
+  ['tom', 'W'],
+  ['ride', 'R'],
+  ['hihat', 'A'],
+  ['snare', 'S'],
+  ['kick', 'X'],
+] as const;
+const courts = ['grass', 'clay', 'hard'] as const;
+---
+
+<Base lang={lang} desktop>
+  <button slot="tools" type="button" class="js-only wide-only" id="tidy">{t.tidy}</button>
+
+  <div class="desktop" id="desktop">
+    <div class="lettering">
+      <h1>Eduarda França</h1>
+      <p class="role">{t.role}</p>
+      <p>{t.intro}</p>
+      <p class="js-only wide-only hint">{t.dragHint}</p>
+    </div>
+
+    <Window id="projects" place={[0.52, 0, 0.48, 0.5]} title={t.projects} controlLabel={t.windowControl}>
+      <ul class="project-list">
+        {
+          projects.map(({ slug, entry }) => (
+            <li>
+              <a href={path(lang, `projects/${slug}/`)}>{entry.data.title}</a>
+              <p>{entry.data.summary}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </Window>
+
+    <Window id="drums" place={[0, 0.52, 0.42, 0.48]} title={t.drums} controlLabel={t.windowControl}>
+      <div class="toy">
+        <div class="pads js-only">
+          {
+            pads.map(([pad, key]) => (
+              <button type="button" class={`pad ${pad}`} data-pad={pad} data-key={key.toLowerCase()} aria-keyshortcuts={key}>
+                <span>{t.pads[pad]}</span>
+                <kbd aria-hidden="true">{key}</kbd>
+              </button>
+            ))
+          }
+        </div>
+        <noscript><p>{t.needsJs}</p></noscript>
+        <p class="toy-foot"><span class="js-only drums-hint">{t.drumsHint}</span> <a href={path(lang, 'projects/e-drum-practice-coach/')}>{t.drumsLink}</a></p>
+      </div>
+    </Window>
+
+    <Window id="tennis" place={[0.42, 0.5, 0.58, 0.5]} title={t.tennis} controlLabel={t.windowControl}>
+      <div class="toy">
+        <div class="tennis-bar js-only">
+          <p>{t.rally} <output id="rally">0</output></p>
+          <p>{t.best} <output id="best">0</output></p>
+          <fieldset>
+            <legend class="sr-only">{t.court}</legend>
+            {
+              courts.map((court) => (
+                <label>
+                  <input type="radio" name="court" value={court} checked={court === 'grass'} />
+                  <span>{t.courts[court]}</span>
+                </label>
+              ))
+            }
+          </fieldset>
+        </div>
+        <div class="tennis-court js-only">
+          <canvas id="tennis-canvas" tabindex="0" role="application" aria-label={t.tennisCanvas}></canvas>
+          <button type="button" class="primary" id="tennis-play" data-again={t.playAgain}>{t.play}</button>
+        </div>
+        <noscript><p>{t.needsJs}</p></noscript>
+        <p class="toy-foot"><span class="js-only">{t.tennisHint}</span> <a href={path(lang, 'projects/herdr-tennis/')}>{t.tennisLink}</a></p>
+      </div>
+    </Window>
+
+    <div class="snap-preview" id="snap-preview" hidden></div>
+    <p id="window-help" hidden>{t.windowHelp}</p>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/desktop';
+  import '../scripts/drums';
+  import '../scripts/tennis';
+</script>
