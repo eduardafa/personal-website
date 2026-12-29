@@ -2,10 +2,17 @@
 title: "E-drum Practice Coach"
 summary: "Toque sua bateria eletrônica e descubra exatamente o que treinar, como “A caixa no tempo 3 atrasou 6 de 8 vezes”."
 tagline: "Companhia de treino que ouve cada batida."
-order: 2
+order: 1
 stack: ["TypeScript", "React", "Web MIDI", "Web Audio", "Canvas", "Cloudflare Workers"]
 image: ../../../assets/projects/e-drum-practice-coach.png
-imageAlt: "A tela de prática: o desenho de uma bateria, com o andamento e os números da sessão ao lado."
+imageAlt: "Uma sessão de prática: a partitura, um desenho da bateria com o erro de cada batida e a pontuação."
+tour:
+  - text: "Escolha um exercício e toque junto, na bateria eletrônica ou no teclado."
+    area: [0, 0, 100, 100]
+  - text: "Cada batida é medida. Verde é no tempo, e o número mostra por quantos milissegundos você errou."
+    area: [22, 58, 36, 42]
+  - text: "Depois ele diz como você foi e o que tentar em seguida."
+    area: [77, 53, 23, 35]
 repo: https://github.com/eduardafa/e-drum-practice-coach
 live: https://e-drum-practice-coach.eduardafa.workers.dev/
 ---

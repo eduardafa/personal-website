@@ -2,10 +2,17 @@
 title: "TokenBar for Linux"
 summary: "Limites do Claude e do Codex, horários de renovação e custo diário no painel do Linux, com um aviso quando o ritmo indicar que vai acabar."
 tagline: "Limites do Claude e do Codex no painel, antes de acabarem."
-order: 3
+order: 4
 stack: ["Python", "Rust", "GTK 4", "libcosmic"]
 image: ../../../assets/projects/tokenbar.png
 imageAlt: "A janela do TokenBar com limites da sessão e da semana e um gráfico de custo diário, com dados de demonstração."
+tour:
+  - text: "Ele fica no painel do Linux, a um clique."
+    area: [66, 0, 34, 35]
+  - text: "Quanto de cada limite foi usado, quando renova e se vai durar até lá."
+    area: [69, 15.5, 29.5, 14]
+  - text: "Quanto seu uso custaria, dia a dia."
+    area: [69, 30, 29.5, 23]
 repo: https://github.com/eduardafa/tokenbar-linux
 ---
 

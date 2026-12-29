@@ -3,8 +3,11 @@ import { showAbout } from '../src/i18n/ui';
 
 const phones = { small: [320, 568], narrow: [360, 740], normal: [390, 844], sideways: [844, 390], 'small sideways': [568, 320] } as const;
 const pages = ['', 'projects/', 'projects/e-drum-practice-coach/', ...(showAbout ? ['about/'] : [])];
-/** What a finger needs in each demo. */
-const controls = { snapfit: '[data-side=bottom]', drums: '.go', tokenbar: '.used', tennis: '.court' };
+/** What a finger needs in each tour and game. */
+const controls = {
+  snapfit: '.view, .steps', drums: '.view, .steps', tokenbar: '.view, .steps', tennis: '.view, .steps',
+  'play-snapfit': '[data-side=bottom]', 'play-drums': '#stage .go', 'play-tokenbar': '.used', 'play-tennis': '.court',
+};
 
 test.skip(({ isMobile }) => !isMobile, 'Touch screens only');
 
@@ -34,7 +37,7 @@ for (const [name, [width, height]] of Object.entries(phones)) {
           await page.goto(`${home}#${demo}`);
           await expect(page.locator('#demo')).toBeVisible();
           await page.waitForTimeout(700); // The pane's opening animation.
-          await expect(page.locator(control)).toBeInViewport({ ratio: 1 });
+          for (const part of await page.locator(control).all()) await expect(part).toBeInViewport({ ratio: 1 });
           await expect(page.locator('#demo-close')).toBeInViewport({ ratio: 1 });
           await expect(page.locator('#command')).toBeInViewport();
         }
@@ -45,13 +48,13 @@ for (const [name, [width, height]] of Object.entries(phones)) {
 
 test('a finger on the court moves the racket and serves', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#tennis');
+  await page.goto('/#play-tennis');
   await expect(page.locator('#demo-hint')).toContainText('Slide your finger');
   await page.locator('.court').tap();
   await expect(page.locator('.say')).not.toBeEmpty();
 });
 
-test('turning the phone rearranges an open demo', async ({ page }) => {
+test('turning the phone rearranges an open project', async ({ page }) => {
   await page.goto('/#drums');
   await expect(page.locator('#demo')).toBeVisible();
   const width = () => page.locator('#terminal').evaluate((el) => el.style.width);

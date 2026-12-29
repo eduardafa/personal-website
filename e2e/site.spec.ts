@@ -39,7 +39,7 @@ test('the language switch keeps you on the same page', async ({ page }) => {
   await expect(page).toHaveURL('/projects/snapfit/');
 });
 
-test('clicking a project types the command and opens its demo, and Escape closes it', async ({ page }, info) => {
+test('clicking a project types the command and opens the project, and Escape closes it', async ({ page }, info) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'TokenBar for Linux' }).click();
   await expect(page.locator('#log')).toContainText('$ open tokenbar');
@@ -56,7 +56,7 @@ test('clicking a project types the command and opens its demo, and Escape closes
 test('commands answer, complete with Tab and never run as HTML', async ({ page }) => {
   await page.goto('/');
   await run(page, 'help');
-  await expect(page.locator('#log')).toContainText('try a project');
+  await expect(page.locator('#log')).toContainText('see a project');
   await run(page, '<b>hi</b>');
   await expect(page.locator('#log')).toContainText('<b>hi</b>: command not found');
   await run(page, 'clear');
@@ -103,6 +103,8 @@ test('the Portuguese terminal understands Portuguese, English and accents', asyn
   await run(page, 'abrir tênis');
   await expect(page.getByRole('region', { name: 'Herdr Tennis' })).toBeVisible();
   await run(page, 'open bateria');
+  await expect(page.getByRole('region', { name: 'E-drum Practice Coach' })).toBeVisible();
+  await run(page, 'jogar bateria');
   await expect(page.getByRole('button', { name: 'Começar a batida' })).toBeVisible();
   await run(page, 'fechar');
   await expect(page.locator('#demo')).toBeHidden();
@@ -112,8 +114,72 @@ test('the Portuguese terminal understands Portuguese, English and accents', asyn
   }
 });
 
+test('the main project comes first everywhere', async ({ page }) => {
+  const order = ['E-drum Practice Coach', 'Herdr Tennis', 'Snapfit', 'TokenBar for Linux'];
+  await page.goto('/');
+  await expect(page.locator('#project-links b')).toHaveText(order);
+  await run(page, 'ls');
+  await expect(page.locator('#log pre')).toHaveText('drums  tennis  snapfit  tokenbar');
+  await page.goto('/projects/');
+  await expect(page.locator('.project-rows h2')).toHaveText(order);
+});
+
+test('opening a project shows its real pictures, and every stop can be reached', async ({ page }) => {
+  for (const [home, slug] of [['/', 'snapfit'], ['/pt/', 'drums'], ['/', 'tokenbar'], ['/pt/', 'tennis']] as const) {
+    await page.goto(`${home}#${slug}`);
+    const steps = page.locator('.steps button');
+    await expect(steps.first()).toBeVisible();
+    for (let i = 0; i < (await steps.count()); i++) {
+      await steps.nth(i).click();
+      await expect(steps.nth(i)).toHaveAttribute('aria-current', 'step');
+      await expect(page.locator('.caption')).toHaveText((await steps.nth(i).getAttribute('aria-label'))!);
+      const picture = page.locator('.view img:visible');
+      await expect(picture).toHaveCount(1);
+      await expect(picture).toHaveAttribute('alt', /.+/);
+      await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    }
+  }
+});
+
+test('a tour plays once by itself, and stops as soon as the visitor chooses', async ({ page }) => {
+  await page.clock.install();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'TokenBar for Linux' }).click();
+  await page.clock.runFor(2000); // The command types itself.
+  const steps = page.locator('.steps button');
+  const current = (i: number) => expect(steps.nth(i)).toHaveAttribute('aria-current', 'step');
+  await current(0);
+  await page.clock.runFor(5500);
+  await current(1);
+  await steps.nth(0).click();
+  await page.clock.runFor(20_000);
+  await current(0);
+  await page.locator('#demo').press('ArrowLeft');
+  await current(2);
+});
+
+test('with reduced motion, a tour waits for the visitor', async ({ page }) => {
+  await page.clock.install();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#tokenbar');
+  await expect(page.locator('.steps button').first()).toHaveAttribute('aria-current', 'step');
+  await page.clock.runFor(20_000);
+  await expect(page.locator('.steps button').first()).toHaveAttribute('aria-current', 'step');
+});
+
+test('games say they are not the real project', async ({ page }) => {
+  await page.goto('/');
+  await run(page, 'play tennis');
+  await expect(page.getByRole('region', { name: 'Just for fun: tennis' })).toContainText('not the real project');
+  await run(page, 'open tennis');
+  await expect(page.getByRole('region', { name: 'Herdr Tennis' })).not.toContainText('not the real project');
+  await run(page, 'play');
+  await expect(page.locator('#log')).toContainText('Try: play tennis');
+});
+
 test('Snapfit snaps the page, and repeating a side changes the size', async ({ page }, info) => {
-  await page.goto('/#snapfit');
+  await page.goto('/#play-snapfit');
   const phone = info.project.use.isMobile;
   await expect(page.locator('#demo')).toBeVisible();
   expect(await terminal(page)).toEqual(phone ? [0, 0, 100, 33] : [0, 0, 50, 100]);
@@ -128,7 +194,7 @@ test('Snapfit snaps the page, and repeating a side changes the size', async ({ p
 });
 
 test('drum hits on the beat count as on time, and off the beat as early or late', async ({ page }) => {
-  await page.goto('/#drums');
+  await page.goto('/#play-drums');
   await page.getByRole('button', { name: 'Start the beat' }).click();
   // Hits right after a beat light changes, then a third of a beat (222 ms) after one.
   const results = await page.evaluate(async () => {
@@ -154,7 +220,7 @@ test('drum hits on the beat count as on time, and off the beat as early or late'
 });
 
 test('TokenBar meters the commands typed during the visit', async ({ page }) => {
-  await page.goto('/#tokenbar');
+  await page.goto('/#play-tokenbar');
   const used = page.locator('.used');
   await expect(used).toContainText('tokens');
   const before = await used.textContent();
@@ -163,7 +229,7 @@ test('TokenBar meters the commands typed during the visit', async ({ page }) => 
 });
 
 test('tennis serves by itself, ends on a miss and can restart', async ({ page }) => {
-  await page.goto('/#tennis');
+  await page.goto('/#play-tennis');
   await page.locator('#stage').waitFor();
   const again = page.getByRole('button', { name: 'Serve again' });
   await page.keyboard.down('ArrowUp');
@@ -183,13 +249,13 @@ test('tennis plays even when a key is pressed the moment it opens', async ({ pag
       button.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
     }).observe(document, { childList: true, subtree: true });
   });
-  await page.goto('/#tennis');
+  await page.goto('/#play-tennis');
   await expect(page.locator('.rally')).not.toHaveText('0', { timeout: 10_000 });
 });
 
 test('with reduced motion, tennis waits for the visitor to serve', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#tennis');
+  await page.goto('/#play-tennis');
   await page.waitForTimeout(1500);
   await expect(page.getByRole('button', { name: 'Serve', exact: true })).toBeVisible();
 });

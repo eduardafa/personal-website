@@ -15,6 +15,19 @@ const projects = defineCollection({
       stack: z.array(z.string()),
       image: image(),
       imageAlt: z.string(),
+      /** What the home page shows of the project: each stop is a line of text and a part of the picture. */
+      tour: z
+        .array(
+          z.object({
+            text: z.string(),
+            /** In percent: left, top, width, height. */
+            area: z.tuple([z.number(), z.number(), z.number(), z.number()]),
+            /** Another picture for this stop. */
+            image: image().optional(),
+            imageAlt: z.string().optional(),
+          }),
+        )
+        .min(1),
       repo: z.url(),
       live: z.url().optional(),
     }),

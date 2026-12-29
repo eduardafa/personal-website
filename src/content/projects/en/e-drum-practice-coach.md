@@ -2,10 +2,17 @@
 title: "E-drum Practice Coach"
 summary: "Play your electronic drum kit and find out exactly what to work on, such as “The snare on beat 3 was late 6 of 8 times.”"
 tagline: "A practice partner that hears every drum hit."
-order: 2
+order: 1
 stack: ["TypeScript", "React", "Web MIDI", "Web Audio", "Canvas", "Cloudflare Workers"]
 image: ../../../assets/projects/e-drum-practice-coach.png
-imageAlt: "The practice screen: a drawing of a drum kit, with tempo and session stats beside it."
+imageAlt: "A practice session: drum notation, a drawing of the kit showing how far off each hit was, and the session's score."
+tour:
+  - text: "Pick an exercise and play along, on your electronic kit or your keyboard."
+    area: [0, 0, 100, 100]
+  - text: "Every hit is timed. Green is on time, and the number is how many milliseconds you were off."
+    area: [22, 58, 36, 42]
+  - text: "Then it tells you how you did, and what to try next."
+    area: [77, 53, 23, 35]
 repo: https://github.com/eduardafa/e-drum-practice-coach
 live: https://e-drum-practice-coach.eduardafa.workers.dev/
 ---

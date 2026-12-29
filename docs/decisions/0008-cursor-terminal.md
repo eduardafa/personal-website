@@ -1,6 +1,6 @@
 # 0008: Look: a quiet terminal whose cursor becomes each project
 
-- Status: Accepted
+- Status: Accepted. What opens is changed by [0011](0011-real-projects.md)
 - Date: 2026-12-28
 - Replaces: [0002](0002-court-desktop.md), [0003](0003-windows.md), [0005](0005-toys.md)
 

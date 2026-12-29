@@ -24,7 +24,6 @@ const { Content } = await render(entry);
       <p class="actions">
         {data.live && <a class="button go" href={data.live}>{t.open}</a>}
         <a class="button" href={data.repo}>{t.source}</a>
-        <a class="button js-only" href={`${path(lang)}#${slug}`}>{t.tryDemo}</a>
       </p>
       <Image
         class="shot"

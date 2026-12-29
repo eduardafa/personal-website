@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { path, showAbout, ui, type Lang } from '../i18n/ui';
 import { getProjects } from '../i18n/projects';
@@ -11,17 +12,32 @@ interface Props {
 const { lang } = Astro.props;
 const t = ui[lang];
 const projects = await getProjects(lang);
+/** The whole picture in full size, because the tour zooms in. It loads only when a project is opened. */
+const picture = async (src: ImageMetadata, alt: string) => ({
+  src: (await getImage({ src, format: 'webp', quality: 85 })).src,
+  width: src.width,
+  height: src.height,
+  alt,
+});
 const data = {
   t: t.terminal,
   about: showAbout ? path(lang, 'about/') : undefined,
-  projects: projects.map(({ slug, entry }) => ({
+  projects: await Promise.all(projects.map(async ({ slug, entry }) => ({
     slug: slug as HomeData['projects'][number]['slug'],
     title: entry.data.title,
+    tagline: entry.data.tagline,
     stack: entry.data.stack.slice(0, 3).join(', '),
     page: path(lang, `projects/${slug}/`),
     repo: entry.data.repo,
     live: entry.data.live,
-  })),
+    tour: await Promise.all(
+      entry.data.tour.map(async ({ text, area, image, imageAlt }) => ({
+        text,
+        area,
+        image: await picture(image ?? entry.data.image, imageAlt ?? entry.data.imageAlt),
+      })),
+    ),
+  }))),
 } satisfies HomeData;
 // "<" is escaped so no text can close the script tag.
 const json = JSON.stringify(data).replaceAll('<', '\\u003c');
@@ -69,7 +85,7 @@ const json = JSON.stringify(data).replaceAll('<', '\\u003c');
         <div id="stage"></div>
         <p class="row dim">
           <span id="demo-stack"></span>
-          <span class="demo-links"><a id="demo-live" hidden>{t.open}</a> <a id="demo-page">{t.terminal.more}</a> <a id="demo-repo">{t.source}</a></span>
+          <span class="demo-links"><a id="demo-live" class="button go" hidden>{t.open}</a> <a id="demo-page">{t.terminal.more}</a> <a id="demo-repo">{t.source}</a></span>
         </p>
       </div>
     </section>
