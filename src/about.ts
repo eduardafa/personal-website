@@ -69,10 +69,13 @@ export const about = {
   ]),
   toolsTitle: 'Tools',
   tools: [
-    { name: 'Code', items: 'TypeScript, Node.js (Express, Fastify), React, Go, Python' },
-    { name: 'DevOps and cloud', items: 'Azure, Terraform, GitHub Actions, Docker, AWS' },
+    { name: 'Code', items: 'TypeScript, Node.js (Express, Fastify), React, Go, Python (FastAPI), REST APIs' },
+    { name: 'Practices', items: 'Domain-driven design (DDD), test-driven development (TDD), spec-driven development' },
+    { name: 'DevOps and cloud', items: 'Azure, Terraform, GitHub Actions, Docker, AWS (S3, SQS, SNS, SES, EC2)' },
     { name: 'Data', items: 'MongoDB and MongoDB Atlas, Redis, PostgreSQL' },
-    { name: 'Quality and monitoring', items: 'Playwright, Vitest, Mocha, Chai, SonarQube, New Relic, PostHog' },
-    { name: 'Also', items: 'Claude Code, Linear, Linux' },
+    { name: 'AI', items: 'Claude Code, RAG, LLMs' },
+    { name: 'Testing and quality', items: 'Playwright, Vitest, Mocha, Chai, SonarQube' },
+    { name: 'Monitoring', items: 'New Relic, PostHog' },
+    { name: 'Also', items: 'Linear, Linux' },
   ],
 };
