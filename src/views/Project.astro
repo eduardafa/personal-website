@@ -16,7 +16,7 @@ const t = ui[lang];
 const { Content } = await render(entry);
 ---
 
-<Base lang={lang} title={data.title} description={data.summary} page={`projects/${slug}/`}>
+<Base lang={lang} title={data.title} description={data.summary} page={`projects/${slug}/`} preview={slug}>
   <div class="page">
     <article>
       <h1>{data.title}</h1>

@@ -18,6 +18,8 @@ pnpm build      # production build in dist/
 pnpm test:e2e   # browser tests on the build, using your installed Google Chrome
 ```
 
+After changing a title, tagline or the intro, run `pnpm preview-images` to redraw the pictures shown for shared links.
+
 Merging to `main` publishes the site once the checks pass. `pnpm run deploy` does it by hand.
 
 ## Change the content

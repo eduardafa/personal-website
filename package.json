@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "test:e2e": "playwright test",
+    "preview-images": "node scripts/preview-images.ts",
     "deploy": "astro check && astro build && wrangler deploy"
   },
   "packageManager": "pnpm@12.18.0",
