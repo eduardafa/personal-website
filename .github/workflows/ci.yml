@@ -59,6 +59,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps firefox webkit
+      # The runner has no sound output, and without one Firefox's audio clock, which the drum demo follows, never starts.
+      - name: Start a virtual sound output
+        run: |
+          sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink
       - run: pnpm test:e2e --project=firefox --project=safari --project=iphone
 
   # A live copy of each pull request, at an address that stays the same while it is open.
