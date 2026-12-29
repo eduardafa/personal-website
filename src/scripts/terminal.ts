@@ -13,28 +13,24 @@ export interface HomeData {
 }
 type Slug = keyof Terminal['names'];
 
-/** Small games based on the projects. They are not the projects, and say so. */
 const games: Record<Slug, { demo: Demo; hint: 'snapfit' | 'drums' | 'tokenbar' | 'tennis' }> = {
   snapfit: { demo: snapfit, hint: 'snapfit' },
   'e-drum-practice-coach': { demo: drums, hint: 'drums' },
   tokenbar: { demo: tokenbar, hint: 'tokenbar' },
   'herdr-tennis': { demo: tennis, hint: 'tennis' },
 };
-/** Extra words that open a project. */
 const aliases: Record<Slug, string[]> = {
   snapfit: ['snap'],
   'e-drum-practice-coach': ['drums', 'drum', 'edrum', 'coach'],
   tokenbar: ['token', 'tokens'],
   'herdr-tennis': ['tennis', 'herdr'],
 };
-/** Every spelling of a command. */
 const verbs: Record<string, string> = {
   help: 'help', open: 'open', play: 'play', close: 'close', exit: 'close',
   clear: 'clear', cls: 'clear', about: 'about', ls: 'ls', whoami: 'whoami', github: 'github',
   contact: 'contact', linkedin: 'contact',
   resume: 'resume', cv: 'resume', sudo: 'sudo',
 };
-/** Left out of the suggestions: a surprise, and a command with nothing to show yet. */
 const unlisted = ['sudo', 'resume'];
 
 const { t, about, projects } = JSON.parse(find(document, '#home-data').textContent!) as HomeData;
@@ -50,10 +46,8 @@ const options = find<HTMLElement>(document, '#options');
 const tryButton = find<HTMLButtonElement>(document, '#demo-try');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
-/** An upright phone. Sideways phones and tablets have room for two columns. Matches the CSS breakpoint. */
 const narrow = () => innerWidth < 560;
-/** Room for just the prompt and its suggestions, in pixels. */
-const promptStrip = 104;
+const promptStripPx = 104;
 const placeholder = touch ? t.placeholderTouch : t.placeholder;
 
 const spent: number[] = [];
@@ -71,8 +65,7 @@ const suggestions = [
   ...projects.map(({ slug }) => t.names[slug]),
   ...projects.map(({ slug }) => `${t.commands.play} ${t.names[slug]}`),
 ];
-/** Other spellings, offered only when nothing above fits. */
-const others = [
+const otherSpellings = [
   ...['open', 'play'].flatMap((verb) => projects.flatMap(({ slug }) => aliases[slug].map((name) => `${verb} ${name}`))),
   ...Object.keys(verbs).filter((word) => !unlisted.includes(verbs[word]!)),
 ];
@@ -83,15 +76,13 @@ function findProject(word: string) {
   return exact ?? (word.length > 1 ? projects.find(({ slug }) => [slug, ...aliases[slug]].some((a) => a.startsWith(word))) : undefined);
 }
 
-/** Puts the terminal in its place and gives the open project the rest. */
 function arrange() {
   const put = (el: HTMLElement, x: number, y: number, w: number, h: number) =>
     Object.assign(el.style, { left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` });
   if (!open) return put(term, 0, 0, 1, 1);
   const { side } = place;
-  // On an upright phone the project gets everything but the prompt. Snapfit's game needs the terminal in view.
   const strip = narrow() && !(playing && open === 'snapfit');
-  const size = strip ? promptStrip / shell.clientHeight : place.size;
+  const size = strip ? promptStripPx / shell.clientHeight : place.size;
   const rest = 1 - size;
   if (side === 'left') put(term, 0, 0, size, 1), put(pane, size, 0, rest, 1);
   if (side === 'right') put(term, rest, 0, size, 1), put(pane, 0, 0, rest, 1);
@@ -105,7 +96,6 @@ function scrollToPrompt() {
 
 const startingPlace = (): Place => (narrow() ? { side: 'top', size: 1 / 3 } : { side: 'left', size: playing || innerWidth < 1000 ? 0.5 : 0.4 });
 
-/** Opens a project's tour or its game, growing out of the cursor. */
 function show(project: HomeData['projects'][number], game: boolean) {
   stop?.();
   const { demo, hint } = games[project.slug];
@@ -131,7 +121,6 @@ function show(project: HomeData['projects'][number], game: boolean) {
   live.hidden = !project.live;
   if (project.live) live.href = project.live;
   tryButton.hidden = game || !project.live;
-  // A fresh stage drops the last demo's listeners.
   const stage = document.createElement('div');
   stage.id = 'stage';
   find(pane, '#stage').replaceWith(stage);
@@ -148,7 +137,6 @@ function show(project: HomeData['projects'][number], game: boolean) {
   pane.focus({ preventScroll: true });
 }
 
-/** Swaps the open project's tour for the app itself. It loads only now, because it's a whole other site. */
 function tryHere() {
   const project = projects.find(({ slug }) => slug === open);
   if (!project?.live) return;
@@ -156,7 +144,6 @@ function tryHere() {
   stop = null;
   const frame = document.createElement('iframe');
   Object.assign(frame, { src: project.live, title: project.title, allow: 'midi; autoplay' });
-  // Lets the app hear the keyboard without another click.
   frame.addEventListener('load', () => frame.focus());
   find(pane, '#stage').replaceChildren(frame);
   find(pane, '#demo-hint').textContent = t.tryHint;
@@ -173,15 +160,13 @@ function hide() {
   stop = null;
   open = null;
   pane.hidden = true;
-  find(pane, '#stage').replaceChildren(); // Stops an app that was open here.
+  find(pane, '#stage').replaceChildren();
   cursor.classList.remove('gone');
   arrange();
-  // On a touch screen, focusing the prompt would open the keyboard.
   (touch ? term : input).focus({ preventScroll: true });
   return true;
 }
 
-/** Adds a command and its answer to the log, with an optional link after the answer. */
 function print(command: string, answer: string, link?: string) {
   const entry = document.createElement('div');
   const line = document.createElement('p');
@@ -238,7 +223,6 @@ function run(raw: string) {
   scrollToPrompt();
 }
 
-/** What Tab is going through: the text typed by the visitor, and which suggestion is filled in. */
 let cycle: { typed: string; index: number } | null = null;
 
 function matches(typed: string) {
@@ -246,10 +230,9 @@ function matches(typed: string) {
   if (!start) return [];
   const fits = (list: string[]) => list.filter((s) => s !== start && s.startsWith(start));
   const main = fits(suggestions);
-  return main.length ? main : fits(others);
+  return main.length ? main : fits(otherSpellings);
 }
 
-/** Draws the block cursor, the gray completion and the row of suggestions. */
 function drawPrompt() {
   const value = input.value;
   const found = typing ? [] : matches(cycle?.typed ?? value);
@@ -260,7 +243,7 @@ function drawPrompt() {
     ...found.map((text, i) => {
       const option = document.createElement('button');
       option.type = 'button';
-      option.tabIndex = -1; // Tab in the prompt already goes through these.
+      option.tabIndex = -1;
       option.textContent = text;
       option.classList.toggle('chosen', i === cycle?.index);
       return option;
@@ -269,7 +252,6 @@ function drawPrompt() {
   options.querySelector('.chosen')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
-/** Types a command as a visitor would, then runs it. */
 async function type(command: string) {
   if (typing) return;
   typing = true;
@@ -291,7 +273,6 @@ async function type(command: string) {
   drawPrompt();
 }
 
-// Starts loading a project's pictures while the visitor is still deciding.
 find(document, '#project-links').addEventListener('pointerover', (e) => {
   const slug = (e.target as Element).closest('a')?.dataset.slug;
   for (const { image } of projects.find((p) => p.slug === slug)?.tour ?? []) new Image().src = image.src;
@@ -299,7 +280,6 @@ find(document, '#project-links').addEventListener('pointerover', (e) => {
 find(document, '#project-links').addEventListener('click', (event) => {
   const e = event as MouseEvent;
   const slug = (e.target as Element).closest('a')?.dataset.slug as Slug | undefined;
-  // Opening in a new tab still goes to the project's page.
   if (!slug || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
   void type(`${t.commands.open} ${t.names[slug]}`);
@@ -317,7 +297,6 @@ input.addEventListener('input', () => {
   cycle = null;
   drawPrompt();
 });
-// Follows the caret wherever the visitor moves it.
 document.addEventListener('selectionchange', () => {
   if (document.activeElement === input) cursor.style.left = `${input.selectionStart ?? 0}ch`;
 });
@@ -331,15 +310,14 @@ input.addEventListener('keydown', (e) => {
   if (!next && !(e.key === 'ArrowRight' && atEnd && !cycle)) return;
   const typed = cycle?.typed ?? input.value;
   const found = matches(typed);
-  if (!found.length) return; // With nothing to complete, Tab moves on as usual.
+  if (!found.length) return;
   e.preventDefault();
   const index = cycle ? (cycle.index + 1) % found.length : 0;
   input.value = found[index]!;
-  // A single match is final. With several, Tab keeps going through them.
   cycle = next && found.length > 1 ? { typed, index } : null;
   drawPrompt();
 });
-options.addEventListener('pointerdown', (e) => e.preventDefault()); // Keeps focus in the prompt.
+options.addEventListener('pointerdown', (e) => e.preventDefault());
 options.addEventListener('click', (e) => {
   const text = (e.target as Element).closest('button')?.textContent;
   if (!text || typing) return;
@@ -354,7 +332,6 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && open) run(t.commands.close);
 });
 addEventListener('resize', () => {
-  // Turning a phone starts over with the layout that fits.
   if (narrow() !== wasNarrow) place = startingPlace();
   wasNarrow = narrow();
   arrange();
@@ -363,7 +340,8 @@ addEventListener('resize', () => {
 if (touch) {
   visualViewport?.addEventListener('resize', () => {
     const { height, scale } = visualViewport!;
-    if (scale > 1.01) return; // Zoomed in, not a keyboard.
+    const zoomedIn = scale > 1.01;
+    if (zoomedIn) return;
     document.documentElement.style.setProperty('--screen', `${height}px`);
     scrollTo(0, 0);
     arrange();
@@ -375,7 +353,6 @@ term.addEventListener('transitionend', () => open && scrollToPrompt());
 arrange();
 drawPrompt();
 if (!touch) input.focus({ preventScroll: true });
-// A link such as /#tennis opens that project right away, and /#play-tennis its game.
 const [, play, name = ''] = plain(decodeURIComponent(location.hash)).match(/^#(play-)?(.*)$/) ?? [];
 const linked = findProject(name);
 if (linked) void type(`${play ? t.commands.play : t.commands.open} ${t.names[linked.slug]}`);

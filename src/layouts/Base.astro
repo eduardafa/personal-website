@@ -6,11 +6,9 @@ import { text as t } from '../text';
 interface Props {
   title?: string;
   description?: string;
-  /** Path of this page, such as "about/". */
   page?: string;
   home?: boolean;
   noindex?: boolean;
-  /** Which picture in public/preview shows when the page is shared. */
   preview?: string;
 }
 
@@ -58,7 +56,6 @@ const isCurrent = (p: string) => !noindex && (p === '' ? page === '' : page.star
       )
     }
     <script is:inline>
-      // Runs before the first paint, so parts that need JavaScript never flash.
       document.documentElement.classList.add('js');
     </script>
   </head>

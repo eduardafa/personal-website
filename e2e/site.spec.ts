@@ -6,7 +6,6 @@ async function run(page: Page, command: string) {
   await page.locator('#command').fill(command);
   await page.locator('#command').press('Enter');
 }
-/** The terminal's place as rounded percentages: left, top, width, height. */
 const terminal = (page: Page) =>
   page.locator('#terminal').evaluate((el) => [el.style.left, el.style.top, el.style.width, el.style.height].map((v) => Math.round(parseFloat(v))));
 
@@ -35,7 +34,6 @@ test('clicking a project types the command and opens the project, and Escape clo
   await expect(demo.getByRole('link', { name: 'About this project' })).toHaveAttribute('href', '/projects/tokenbar/');
   await page.keyboard.press('Escape');
   await expect(demo).toBeHidden();
-  // On a phone, focusing the prompt would open the keyboard.
   if (info.project.use.isMobile) await expect(page.locator('#command')).not.toBeFocused();
   else await expect(page.locator('#command')).toBeFocused();
 });
@@ -79,7 +77,6 @@ test('Tab goes through the suggestions, and clicking one runs it', async ({ page
   await page.getByRole('button', { name: 'open tennis' }).click();
   await expect(page.getByRole('region', { name: 'Herdr Tennis' })).toBeVisible();
   await expect(options).toHaveCount(0);
-  // With nothing to complete, Tab still leaves the prompt.
   await prompt.fill('');
   await prompt.press('Tab');
   await expect(prompt).not.toBeFocused();
@@ -117,7 +114,7 @@ test('a tour plays once by itself, and stops as soon as the visitor chooses', as
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await page.getByRole('link', { name: 'TokenBar for Linux' }).click();
-  await page.clock.runFor(2000); // The command types itself.
+  await page.clock.runFor(2000);
   const steps = page.locator('.steps button');
   const current = (i: number) => expect(steps.nth(i)).toHaveAttribute('aria-current', 'step');
   await current(0);
@@ -167,7 +164,6 @@ test('Snapfit snaps the page, and repeating a side changes the size', async ({ p
 test('drum hits on the beat count as on time, and off the beat as early or late', async ({ page }) => {
   await page.goto('/#play-drums');
   await page.getByRole('button', { name: 'Start the beat' }).click();
-  // Hits right after a beat light changes, then a third of a beat (222 ms) after one.
   const results = await page.evaluate(async () => {
     const lights = [...document.querySelectorAll('.beats i')];
     const current = () => lights.findIndex((l) => l.classList.contains('on'));
@@ -183,7 +179,8 @@ test('drum hits on the beat count as on time, and off the beat as early or late'
     await nextBeat();
     const on = hit();
     await nextBeat();
-    await new Promise((done) => setTimeout(done, 222));
+    const thirdOfABeatMs = 222;
+    await new Promise((done) => setTimeout(done, thirdOfABeatMs));
     return [on, hit()];
   });
   expect(results[0]).toContain('on time');
@@ -211,7 +208,6 @@ test('tennis serves by itself, ends on a miss and can restart', async ({ page })
 });
 
 test('tennis plays even when a key is pressed the moment it opens', async ({ page }) => {
-  // Presses the key as soon as the game is on the page, before the browser has laid it out.
   await page.addInitScript(() => {
     new MutationObserver((_, observer) => {
       const button = document.querySelector('.go');
@@ -260,7 +256,7 @@ test('the E-drum Practice Coach can be tried inside the site, and loads only whe
   await page.goto('/#drums');
   const tryHere = page.getByRole('button', { name: 'Try it here' });
   await expect(page.locator('.view')).toBeVisible();
-  if (isMobile) return expect(tryHere).toBeHidden(); // Too small for the app.
+  if (isMobile) return expect(tryHere).toBeHidden();
   expect(loads).toBe(0);
   await tryHere.click();
   await expect(page.frameLocator('#stage iframe').getByRole('heading', { name: 'The app' })).toBeVisible();
@@ -268,7 +264,6 @@ test('the E-drum Practice Coach can be tried inside the site, and loads only whe
   await expect(page.locator('#demo-hint')).toContainText('Space (kick)');
   await expect(tryHere).toBeHidden();
   await expect(page.getByRole('link', { name: 'Open the app' })).toBeVisible();
-  // Closing it stops the app, and opening the project again starts with the tour.
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.locator('iframe')).toHaveCount(0);
   await run(page, 'open drums');

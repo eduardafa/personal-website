@@ -1,4 +1,3 @@
-/** The site's own words. Project texts are in content/projects/, and About is in about.ts. */
 export const text = {
   siteTitle: 'Eduarda França, software developer',
   siteDescription: 'Eduarda França builds tools for the drum kit, the desktop and coding agents.',
@@ -9,7 +8,6 @@ export const text = {
   about: 'About',
   intro: 'I build tools for the things I use every day: my drum kit, my desktop and my coding agents.',
   projectsIntro: 'Things I have built, each with its source code.',
-  /** The home page's terminal, tours and games. Sent to the browser as JSON. */
   terminal: {
     command: 'Command',
     suggestions: 'Suggestions',

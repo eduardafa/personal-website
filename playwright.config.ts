@@ -1,8 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Runs against the production build, in the installed Google Chrome (nothing is downloaded).
-// ALL_BROWSERS=1 also runs Firefox and WebKit, Safari's engine. CI does; locally they need
-// `pnpm exec playwright install --with-deps firefox webkit` first.
 // --ignore-lock keeps the server in the foreground when an AI agent runs the tests.
 export default defineConfig({
   testDir: 'e2e',

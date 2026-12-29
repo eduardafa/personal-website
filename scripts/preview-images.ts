@@ -1,7 +1,3 @@
-/**
- * Draws the pictures shown when a link to the site is shared: one for the home page and one per
- * project. Run `pnpm preview-images` after changing a title, a tagline or the intro, and commit the result.
- */
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { text } from '../src/text.ts';

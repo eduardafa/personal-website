@@ -3,15 +3,12 @@ import { find } from './games/types';
 export interface Stop {
   name?: string;
   text: string;
-  /** The part of the picture to show, in percent: left, top, width, height. */
-  area: number[];
+  area: [leftPercent: number, topPercent: number, widthPercent: number, heightPercent: number];
   image: { src: string; width: number; height: number; alt: string };
 }
 
-/** Long enough to read a stop's line and look around. */
 const pause = 5500;
 
-/** Moves through pictures of the real project, once, until the visitor takes over. Returns a function that stops it. */
 export function tour(stage: HTMLElement, pane: HTMLElement, stops: Stop[], label: string) {
   stage.innerHTML = `<div class="view"></div><p class="caption"></p><div class="steps" role="group"></div>`;
   const view = find<HTMLElement>(stage, '.view');
@@ -42,7 +39,6 @@ export function tour(stage: HTMLElement, pane: HTMLElement, stops: Stop[], label
   let current = 0;
   let timer = 0;
 
-  /** Fits the stop's area in the view, without showing past the picture's edges when it is larger than the view. */
   function frame() {
     const { image, area } = stops[current]!;
     const [left, top, width, height] = area.map((n) => n / 100) as [number, number, number, number];
@@ -60,10 +56,8 @@ export function tour(stage: HTMLElement, pane: HTMLElement, stops: Stop[], label
     const { text, image } = stops[index]!;
     caption.textContent = text;
     for (const [src, img] of pictures) img.hidden = src !== image.src;
-    // A picture that just appeared starts in place. Only moves within one picture are animated.
     view.classList.toggle('still', from !== image.src);
     frame();
-    // On a phone on its side, the names are one row that scrolls.
     steps.scrollLeft = buttons[index]!.offsetLeft - steps.offsetLeft - 60;
     buttons.forEach((button, i) => (i === index ? button.setAttribute('aria-current', 'step') : button.removeAttribute('aria-current')));
   }
@@ -73,7 +67,7 @@ export function tour(stage: HTMLElement, pane: HTMLElement, stops: Stop[], label
   }
   function choose(index: number) {
     stop();
-    caption.setAttribute('aria-live', 'polite'); // Announced only when the visitor asked for it.
+    caption.setAttribute('aria-live', 'polite');
     go((index + stops.length) % stops.length);
   }
   function play() {
@@ -91,7 +85,6 @@ export function tour(stage: HTMLElement, pane: HTMLElement, stops: Stop[], label
   };
   view.addEventListener('click', () => choose(current + 1));
   pane.addEventListener('keydown', onKey);
-  // The window grows as it opens, and the picture follows without lagging behind.
   const resize = new ResizeObserver(() => {
     view.classList.add('still');
     frame();

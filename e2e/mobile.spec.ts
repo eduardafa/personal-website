@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 
 const phones = { small: [320, 568], narrow: [360, 740], normal: [390, 844], sideways: [844, 390], 'small sideways': [568, 320] } as const;
 const pages = ['', 'projects/', 'projects/e-drum-practice-coach/', 'about/'];
-/** What a finger needs in each tour and game. */
 const controls = {
   snapfit: '.view, .steps', drums: '.view, .steps', tokenbar: '.view, .steps', tennis: '.view, .steps',
   'play-snapfit': '[data-side=bottom]', 'play-drums': '#stage .go', 'play-tokenbar': '.used', 'play-tennis': '.court',
@@ -19,7 +18,6 @@ for (const [name, [width, height]] of Object.entries(phones)) {
         await page.goto(`/${path}`);
         const found = await page.evaluate(() => ({
           sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          // Rows on the projects page are tapped as a whole, and links inside text are exempt.
           small: [...document.querySelectorAll<HTMLElement>('a, button')]
             .filter((el) => el.checkVisibility() && !el.closest('.prose, .project-rows h2, .skip') && el.getBoundingClientRect().height < 44)
             .map((el) => el.textContent),
@@ -32,7 +30,7 @@ for (const [name, [width, height]] of Object.entries(phones)) {
       test(`${demo} fits on screen`, async ({ page }) => {
         await page.goto(`/#${demo}`);
         await expect(page.locator('#demo')).toBeVisible();
-        await page.waitForTimeout(700); // The pane's opening animation.
+        await page.waitForTimeout(700);
         for (const part of await page.locator(control).all()) await expect(part).toBeInViewport({ ratio: 1 });
         await expect(page.locator('#demo-close')).toBeInViewport({ ratio: 1 });
         await expect(page.locator('#command')).toBeInViewport();

@@ -3,7 +3,6 @@ import { find, type Demo } from './types';
 const racket = 70;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
-/** The cursor is the ball. The agent on the other side never misses, so the score is the rally. */
 export const tennis: Demo = ({ stage, pane, t }) => {
   const s = t.tennis;
   stage.innerHTML = `<p class="row"><span class="say"></span><span>${s.rally} <b class="rally">0</b></span></p>
@@ -82,7 +81,6 @@ export const tennis: Demo = ({ stage, pane, t }) => {
       }
     }
     draw();
-    // Between rallies the page rests, unless a key is moving the racket.
     if (ball || direction) frame = requestAnimationFrame(step);
   };
   const run = () => {
@@ -129,7 +127,6 @@ export const tennis: Demo = ({ stage, pane, t }) => {
   pane.addEventListener('keyup', onKey);
   const resize = new ResizeObserver(measure);
   resize.observe(canvas);
-  // Opening the demo is the start signal, except for people who ask for less motion.
   const auto = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : window.setTimeout(serve, 1100);
   return () => {
     clearTimeout(auto);

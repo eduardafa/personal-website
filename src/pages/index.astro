@@ -6,7 +6,6 @@ import { text as t } from '../text';
 import type { HomeData } from '../scripts/terminal';
 
 const projects = await getProjects();
-/** The whole picture in full size, because the tour zooms in. It loads only when a project is opened. */
 const picture = async (src: ImageMetadata, alt: string) => ({
   src: (await getImage({ src, format: 'webp', quality: 90 })).src,
   width: src.width,

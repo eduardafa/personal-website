@@ -1,7 +1,5 @@
-# These come with wrangler. Their install scripts only verify a binary that pnpm already installs, so they stay off.
 allowBuilds:
   esbuild: false
   workerd: false
 
-# Don't install a package version until it has been public for 3 days (in minutes).
-minimumReleaseAge: 4320
+minimumReleaseAge: 4320 # minutes

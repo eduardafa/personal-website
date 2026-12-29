@@ -3,12 +3,10 @@ interface Entry {
   place: string;
   years: string;
   text?: string;
-  /** A line, or a topic and its line. */
   points?: (string | [topic: string, text: string])[];
 }
 const entries = (list: Entry[]) => list;
 
-/** Everything here comes from Eduarda's LinkedIn profile and resumes. Don't add facts that aren't there or from Eduarda. */
 export const about = {
   description: 'Eduarda França, software developer in St. John’s, Canada: back-end systems and the cloud infrastructure under them.',
   lead: 'I build back-end systems and run the cloud infrastructure under them.',
