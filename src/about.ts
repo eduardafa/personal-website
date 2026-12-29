@@ -17,10 +17,10 @@ export const about = {
   experienceTitle: 'Experience',
   experience: entries([
     {
-      title: 'Software Developer',
+      title: 'Software Developer, DevOps & Cloud',
       place: 'Enaimco, St. John’s, Canada',
       years: '2023 to now',
-      text: 'A digital twin platform for looking after offshore equipment. I write its APIs in TypeScript and Node.js, and look after how it’s built, released and run on Azure. Changing how we back up cut our database costs by about 30%.',
+      text: 'A digital twin platform for looking after offshore equipment. I’m a back-end developer and also its DevOps and cloud developer. I write APIs in TypeScript and Node.js, and own our DevOps on Azure: the CI/CD pipeline, environments in Terraform, monitoring and weekly releases. Changing how we back up cut our database costs by about 30%.',
     },
     {
       title: 'Back-end Developer',
