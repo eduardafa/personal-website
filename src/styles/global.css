@@ -66,6 +66,9 @@ main:focus { outline: none; }
 #project-links b { flex: 0 0 13.5em; }
 #project-links span { flex: 1 1 280px; min-width: 0; color: var(--dim); }
 #log { flex: 0 1 auto; min-height: 3.25rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#log { container-type: inline-size; }
+#log .art { display: none; float: left; margin-right: 3ch; color: var(--cursor); font-variant-ligatures: none; white-space: pre; }
+@container (min-width: 34rem) { #log .art { display: block; } }
 #log > * + * { margin-top: 18px; }
 #log:empty { display: none; }
 #log pre { margin: 0; font: inherit; color: var(--dim); white-space: pre-wrap; overflow-wrap: anywhere; }

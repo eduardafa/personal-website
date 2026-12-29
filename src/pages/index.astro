@@ -17,6 +17,8 @@ const list = (entries: Entry[]) => entries.map(({ title, place, dates }) => `${t
 const data = {
   t: t.terminal,
   about: '/about/',
+  career: about.career.map((commit) => commit.join('  ')).join('\n'),
+  glance: ['eduarda@portfolio', ...about.glance.map(([name, value]) => `${name}: ${value}`)].join('\n'),
   files: {
     about: { text: about.intro.join('\n\n'), page: '/about/' },
     experience: { text: list(about.experience), page: '/about/#experience' },

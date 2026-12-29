@@ -394,6 +394,37 @@ test('cat reads the About sections in the terminal', async ({ page }) => {
   await expect(page.locator('.panes > section:visible')).toContainText('Enaimco');
 });
 
+test('the up and down arrows bring back earlier commands', async ({ page }) => {
+  await page.goto('/');
+  const prompt = page.locator('#command');
+  await prompt.press('ArrowUp');
+  await expect(prompt).toHaveValue('');
+  for (const command of ['ls', 'whoami', 'whoami']) await run(page, command);
+  await prompt.fill('hel');
+  for (const [key, expected] of [['ArrowUp', 'whoami'], ['ArrowUp', 'ls'], ['ArrowUp', 'ls'], ['ArrowDown', 'whoami'], ['ArrowDown', 'hel'], ['ArrowDown', 'hel']] as const) {
+    await prompt.press(key);
+    await expect(prompt).toHaveValue(expected);
+  }
+  await prompt.press('ArrowUp');
+  await prompt.press('Enter');
+  await expect(page.locator('#log > :last-child')).toContainText('A visitor with good taste.');
+});
+
+test('git log tells the career, and neofetch shows a glance', async ({ page }, info) => {
+  await page.goto('/');
+  const answer = page.locator('#log > :last-child pre');
+  await run(page, 'git log');
+  await expect(answer).toContainText('Feb 2023  feat: join Enaimco');
+  await expect(page.locator('#log > :last-child p')).toBeInViewport();
+  await run(page, 'git push');
+  await expect(answer).toContainText('Try: git log');
+  await run(page, 'neofetch');
+  await expect(answer).toContainText('Role: Software Developer');
+  const drum = answer.locator('.art');
+  if (info.project.use.isMobile) await expect(drum).toBeHidden();
+  else await expect(drum).toBeVisible();
+});
+
 test('sudo and resume answer like a terminal, and stay out of help and suggestions', async ({ page }) => {
   await page.goto('/');
   const answer = page.locator('#log > :last-child pre');
