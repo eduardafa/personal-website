@@ -112,6 +112,12 @@ main:focus { outline: none; }
   .js .session { padding-top: 0; gap: 14px; }
   .js #project-links a { padding-block: 5px; min-height: 44px; align-content: center; }
 }
+/* An iPhone with Safari's bars showing: tighter lines keep everything in place. */
+@container (max-height: 640px) and (max-width: 559px) {
+  .js .session { gap: 12px; }
+  .js .hello, .js #project-links { line-height: 1.4; }
+  .js #project-links a { padding-block: 4px; }
+}
 #demo { background: var(--pane); container-type: size; }
 #demo:focus, #terminal:focus { outline: 0; }
 #demo.seed { background: var(--cursor); transition: none; }

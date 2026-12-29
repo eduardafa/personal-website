@@ -50,6 +50,7 @@ const isCurrent = (p: string) => !noindex && (p === '' ? page === '' : page.star
           <link rel="alternate" hreflang="en" href={url('en')} />
           <link rel="alternate" hreflang="pt-BR" href={url('pt')} />
           <link rel="alternate" hreflang="x-default" href={url('en')} />
+          <link rel="sitemap" href="/sitemap.xml" />
           <meta property="og:type" content="website" />
           <meta property="og:site_name" content="Eduarda França" />
           <meta property="og:title" content={title ?? t.siteTitle} />
@@ -84,7 +85,7 @@ const isCurrent = (p: string) => !noindex && (p === '' ? page === '' : page.star
         {!showAbout && <a href={links.linkedin}>LinkedIn</a>}
         {!showAbout && <a class="github" href={links.github}>GitHub</a>}
       </nav>
-      <a href={path(other, page)} lang={ui[other].htmlLang} hreflang={ui[other].htmlLang} aria-label={`${t.switchLanguage} (${other.toUpperCase()})`}>
+      <a href={path(other, page)} lang={ui[other].htmlLang} hreflang={ui[other].htmlLang} aria-label={`${other.toUpperCase()}, ${t.switchLanguage}`}>
         <Flag lang={other} />{other.toUpperCase()}
       </a>
     </header>

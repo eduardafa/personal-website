@@ -9,5 +9,6 @@
     "not_found_handling": "404-page"
   },
   "workers_dev": true,
-  "preview_urls": false
+  // Pull requests get their own address, such as pr-6-portfolio.eduardafa.workers.dev.
+  "preview_urls": true
 }
