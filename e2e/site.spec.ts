@@ -14,7 +14,8 @@ const terminal = (page: Page) =>
 test('every page loads without errors or sideways scrolling, in both languages', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  // Safari logs that it ignores interactive-widget, which is there for Chrome and Firefox on Android.
+  page.on('console', (m) => m.type() === 'error' && !m.text().includes('interactive-widget') && errors.push(m.text()));
   for (const prefix of ['/', '/pt/']) {
     for (const path of pages) {
       expect((await page.goto(prefix + path))?.status()).toBe(200);
@@ -48,7 +49,7 @@ test('clicking a project types the command and opens its demo, and Escape closes
   await page.keyboard.press('Escape');
   await expect(demo).toBeHidden();
   // On a phone, focusing the prompt would open the keyboard.
-  if (info.project.name === 'phone') await expect(page.locator('#command')).not.toBeFocused();
+  if (info.project.use.isMobile) await expect(page.locator('#command')).not.toBeFocused();
   else await expect(page.locator('#command')).toBeFocused();
 });
 
@@ -66,10 +67,10 @@ test('commands answer, complete with Tab and never run as HTML', async ({ page }
 });
 
 test('the name and projects stay in place while the log scrolls, and cls clears it', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/pt/'); // The longer texts.
   const places = () => Promise.all(['h1', '#project-links', '#project-links li:last-child'].map(async (s) => (await page.locator(s).boundingBox())!.y));
   const before = await places();
-  for (let i = 0; i < 12; i++) await run(page, i % 2 ? 'whoami' : 'help');
+  for (let i = 0; i < 12; i++) await run(page, i % 2 ? 'whoami' : 'ajuda');
   expect(await places()).toEqual(before);
   await expect(page.locator('#log > :last-child')).toBeInViewport();
   await expect(page.locator('#command')).toBeInViewport();
@@ -113,7 +114,7 @@ test('the Portuguese terminal understands Portuguese, English and accents', asyn
 
 test('Snapfit snaps the page, and repeating a side changes the size', async ({ page }, info) => {
   await page.goto('/#snapfit');
-  const phone = info.project.name === 'phone';
+  const phone = info.project.use.isMobile;
   await expect(page.locator('#demo')).toBeVisible();
   expect(await terminal(page)).toEqual(phone ? [0, 0, 100, 33] : [0, 0, 50, 100]);
   const press = (name: string) => page.getByRole('button', { name: `Snap: ${name}` }).click();
@@ -243,4 +244,34 @@ test('LinkedIn and GitHub are in the menu, and contact answers with a link', asy
   }
   await run(page, 'github');
   await expect(page.locator('#log a').last()).toHaveAttribute('href', 'https://github.com/eduardafa');
+});
+
+test('sudo and resume answer like a terminal, and stay out of help and suggestions', async ({ page }) => {
+  for (const [home, help, hire, resume, missing] of [
+    ['/', 'help', 'sudo hire eduarda', 'resume', 'No such file'],
+    ['/pt/', 'ajuda', 'sudo contratar eduarda', 'currículo', 'Arquivo ou diretório não encontrado'],
+  ] as const) {
+    await page.goto(home);
+    const answer = page.locator('#log > :last-child pre');
+    await run(page, help);
+    await expect(answer).not.toContainText(/sudo|resume|curriculo/);
+    await run(page, hire);
+    await expect(answer.getByRole('link')).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardafa');
+    await run(page, 'sudo rm -rf /');
+    await expect(answer).toContainText('sudoers');
+    await run(page, resume);
+    await expect(answer).toContainText(`eduarda.pdf: ${missing}`);
+    for (const start of ['su', 'res', 'cur']) {
+      await page.locator('#command').fill(start);
+      await expect(page.locator('#options button')).toHaveCount(0);
+    }
+  }
+});
+
+test('the sitemap lists pages that exist, and robots.txt points to it', async ({ request }) => {
+  expect(await (await request.get('/robots.txt')).text()).toContain('/sitemap.xml');
+  const xml = await (await request.get('/sitemap.xml')).text();
+  const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => new URL(url!).pathname);
+  expect(paths).toContain('/pt/projects/snapfit/');
+  for (const path of paths) expect((await request.get(path)).status(), path).toBe(200);
 });

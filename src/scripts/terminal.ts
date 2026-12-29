@@ -31,7 +31,10 @@ const verbs: Record<string, string> = {
   help: 'help', ajuda: 'help', open: 'open', abrir: 'open', close: 'close', exit: 'close', fechar: 'close',
   clear: 'clear', cls: 'clear', limpar: 'clear', about: 'about', sobre: 'about', ls: 'ls', whoami: 'whoami', github: 'github',
   contact: 'contact', contato: 'contact', linkedin: 'contact',
+  resume: 'resume', curriculo: 'resume', cv: 'resume', sudo: 'sudo',
 };
+/** Left out of the suggestions: a surprise, and a command with nothing to show yet. */
+const unlisted = ['sudo', 'resume'];
 
 const { t, about, projects } = JSON.parse(find(document, '#home-data').textContent!) as HomeData;
 const shell = find<HTMLElement>(document, '#shell');
@@ -67,7 +70,7 @@ const suggestions = [
 /** The other language's spellings, offered only when nothing above fits. */
 const others = [
   ...['open', 'abrir'].flatMap((verb) => projects.flatMap(({ slug }) => aliases[slug].map((name) => `${verb} ${name}`))),
-  ...Object.keys(verbs).filter((word) => about || verbs[word] !== 'about'),
+  ...Object.keys(verbs).filter((word) => !unlisted.includes(verbs[word]!) && (about || verbs[word] !== 'about')),
 ];
 
 function findProject(word: string) {
@@ -148,18 +151,19 @@ function hide() {
   return true;
 }
 
-/** Adds a command and its answer to the log. With a link, the answer becomes the link's text. */
+/** Adds a command and its answer to the log, with an optional link after the answer. */
 function print(command: string, answer: string, link?: string) {
   const entry = document.createElement('div');
   const line = document.createElement('p');
   const output = document.createElement('pre');
   line.textContent = `$ ${command}`;
+  output.textContent = answer;
   if (link) {
     const anchor = document.createElement('a');
     anchor.href = link;
-    anchor.textContent = answer;
+    anchor.textContent = link.replace(/^https:\/\/(www\.)?/, '');
     output.append(anchor);
-  } else output.textContent = answer;
+  }
   entry.append(line, output);
   log.append(entry);
   if (log.children.length > 50) log.firstElementChild?.remove();
@@ -188,8 +192,14 @@ function run(raw: string) {
   else if (verb === 'close') print(command, hide() ? t.closed : t.nothingOpen);
   else if (verb === 'ls') print(command, projects.map(({ slug }) => t.names[slug]).join('  '));
   else if (verb === 'whoami') print(command, t.whoami);
-  else if (verb === 'github') print(command, 'github.com/eduardafa', links.github);
-  else if (verb === 'contact') print(command, 'linkedin.com/in/eduardafa', links.linkedin);
+  else if (verb === 'github') print(command, '', links.github);
+  else if (verb === 'contact') print(command, '', links.linkedin);
+  else if (verb === 'resume') print(command, `${first}: eduarda.pdf: ${t.noFile}`);
+  else if (verb === 'sudo') {
+    const hire = /^sudo (hire|contratar) eduarda\b/.test(plain(command));
+    if (hire) print(command, `${t.hired}\n`, links.linkedin);
+    else print(command, t.notSudoer);
+  }
   else if (verb === 'help') print(command, help());
   else if (verb === 'about' && about) location.href = about;
   else if (verb === 'open') print(command, t.openWhat);
