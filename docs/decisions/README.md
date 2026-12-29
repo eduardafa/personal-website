@@ -16,3 +16,4 @@ What was chosen, why, what else was considered, and what it costs.
 | [0010](0010-preview-images.md) | Preview images are drawn by a script and committed | Accepted |
 | [0011](0011-real-projects.md) | Opening a project shows the real thing, and the games are extras | Accepted |
 | [0012](0012-english-only.md) | The site is only in English | Accepted |
+| [0013](0013-about-tabs.md) | About is a sidebar with terminal tabs | Accepted |

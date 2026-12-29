@@ -6,6 +6,7 @@ export const text = {
   home: 'Home',
   projects: 'Projects',
   about: 'About',
+  sections: 'Sections',
   intro: 'I build tools for the things I use every day: my drum kit, my desktop and my coding agents.',
   projectsIntro: 'Things I have built, each with its source code.',
   terminal: {

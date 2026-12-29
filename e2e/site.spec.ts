@@ -282,17 +282,53 @@ test('the E-drum Practice Coach can be tried inside the site, and loads only whe
   await expect(tryHere).toBeHidden();
 });
 
-test('About shows experience, education and tools, and links to LinkedIn and GitHub, which are not in the menu', async ({ page }) => {
+test('About opens one tab at a time, and each has its own address', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.site').getByRole('link', { name: /LinkedIn|GitHub/ })).toHaveCount(0);
   await page.locator('.site').getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL('/about/');
+  const tab = (name: string) => page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name });
+  const shown = page.locator('.panes > section:visible');
+  await expect(shown).toHaveCount(1);
+  await expect(shown).toContainText('I’m a software developer');
+  for (const [name, content] of [['experience', 'May 2022 to Dec 2022'], ['education', 'Master’s in Civil Engineering'], ['tools', 'Terraform']] as const) {
+    await tab(name).click();
+    await expect(page).toHaveURL(`/about/#${name}`);
+    await expect(tab(name)).toHaveAttribute('aria-current', 'true');
+    await expect(shown).toHaveCount(1);
+    await expect(shown.locator('.output')).toBeVisible();
+    await expect(shown).toContainText(content);
+  }
+  await page.goBack();
+  await expect(shown).toContainText('Master’s in Civil Engineering');
+  await page.goto('/projects/');
+  await page.goto('/about/#experience');
+  await expect(shown).toContainText('Enaimco');
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await expect(tab('experience')).toHaveAttribute('aria-current', 'true');
+});
+
+test('switching About tabs while one is typing leaves every command whole', async ({ page }) => {
+  await page.goto('/about/');
+  for (const name of ['experience', 'education', 'tools', 'experience', 'about']) await page.locator('.tabs').getByRole('link', { name }).click();
+  await expect(page.locator('.panes .output:visible')).toHaveCount(1);
+  await expect(page.locator('.command')).toHaveText(['cat about.txt', 'cat experience.txt', 'cat education.txt', 'ls tools']);
+});
+
+test('About links to LinkedIn and GitHub', async ({ page }) => {
+  await page.goto('/about/');
   const main = page.locator('main');
-  await expect(main.getByRole('heading', { level: 2 })).toHaveText(['Experience', 'Education', 'What I work with']);
-  await expect(main.locator('.history > ul > li')).toHaveCount(7);
-  await expect(main).toContainText('May 2022 to Dec 2022');
   await expect(main.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardandrade');
   await expect(main.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/eduardafa');
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('About shows everything on one page', async ({ page }) => {
+    await page.goto('/about/');
+    await expect(page.locator('.panes .output:visible')).toHaveCount(4);
+  });
 });
 
 test('the Herdr Tennis tour names and shows every tab', async ({ page }) => {
