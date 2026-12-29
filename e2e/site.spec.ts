@@ -290,6 +290,7 @@ test('About shows experience, education and tools, and links to LinkedIn and Git
   const main = page.locator('main');
   await expect(main.getByRole('heading', { level: 2 })).toHaveText(['Experience', 'Education', 'What I work with']);
   await expect(main.locator('.history > ul > li')).toHaveCount(7);
+  await expect(main).toContainText('May 2022 to Dec 2022');
   await expect(main.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardandrade');
   await expect(main.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/eduardafa');
 });

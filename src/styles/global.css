@@ -235,14 +235,14 @@ main:focus { outline: none; }
 .history > ul > li { display: grid; gap: 2px 28px; padding: 18px 0; border-top: 1px solid var(--line); }
 .page .history p { margin: 0; }
 .page .history .place { margin-bottom: 0.5rem; }
-.years, .place, .tools dt { color: var(--dim); font-size: 0.9375rem; }
+.dates, .place, .tools dt { color: var(--dim); font-size: 0.9375rem; }
 .points { list-style: disc; margin-top: 0.5rem; padding-left: 1.25rem; }
 .points li { margin: 0.35rem 0; }
 .tools { margin: 0; }
 .tools div { display: grid; gap: 2px 28px; padding: 10px 0; }
 .tools dd { margin: 0; }
 @media (min-width: 700px) {
-  .history > ul > li, .tools div { grid-template-columns: 180px minmax(0, 1fr); }
+  .history > ul > li, .tools div { grid-template-columns: 200px minmax(0, 1fr); }
   .project-rows li { grid-template-columns: 260px minmax(0, 1fr); align-items: center; }
 }
 

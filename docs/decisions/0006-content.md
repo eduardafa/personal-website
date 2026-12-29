@@ -57,7 +57,7 @@ About has its real text (EDU-159), replacing "Under construction".
 - **Enaimco and askLisa keep most of the resume's detail**, close to its own words. A shorter version was tried first,
   and Eduarda found it lost too much. Enaimco's points start with a topic in bold so they can be skimmed, with DevOps and
   cloud first. Earlier jobs have one or two sentences.
-- **Years, not months.** LinkedIn has the exact dates.
+- **Jobs show months**, because a year alone hides how long a short job was. Education shows only years.
 - **Left out:** certificates, the engineering job's full duties, phone and email.
 - **The resume files aren't in the repository**, which is public, because they contain a phone number and an email
   address.

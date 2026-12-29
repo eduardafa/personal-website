@@ -1,7 +1,7 @@
 interface Entry {
   title: string;
   place: string;
-  years: string;
+  dates: string;
   text?: string;
   points?: (string | [topic: string, text: string])[];
 }
@@ -19,7 +19,7 @@ export const about = {
     {
       title: 'Software Developer, DevOps & Cloud',
       place: 'Enaimco, St. John’s, Canada',
-      years: '2023 to now',
+      dates: 'Feb 2023 to now',
       text: 'Enaimco builds a digital twin platform for offshore asset integrity: inspection, maintenance and repair.',
       points: [
         ['DevOps', 'I’m the primary owner of the GitHub Actions pipeline from merge to production, where I added automated security and code-quality checks with SonarQube. That includes Docker image builds, deployments and the weekly release.'],
@@ -36,7 +36,7 @@ export const about = {
     {
       title: 'Back-end Developer',
       place: 'askLisa, Brazil (remote)',
-      years: '2022',
+      dates: 'May 2022 to Dec 2022',
       text: 'askLisa is a legal tech startup that gives immediate access to corporate information through its platform and chatbots.',
       points: [
         'Developed chatbots for Microsoft Teams and Slack in Go, with MongoDB and Redis, in a monolithic architecture.',
@@ -51,21 +51,21 @@ export const about = {
     {
       title: 'Researcher',
       place: 'Universidade Federal de Pernambuco, Brazil',
-      years: '2019 to 2022',
+      dates: 'Mar 2019 to Aug 2022',
       text: 'Optimization studies of oil reservoirs for organizations such as Petrobras and Energi Simulation, using genetic algorithms and other methods in MATLAB.',
     },
     {
       title: 'Civil Structural Engineer',
       place: 'PCA Engenharia, Brazil',
-      years: '2016 to 2019',
-      text: 'Planned, developed and supervised structural projects, especially large ones like bridges. I started there as an intern in 2014.',
+      dates: 'May 2016 to Feb 2019',
+      text: 'Planned, developed and supervised structural projects, especially large ones like bridges. I started there as an intern in January 2014.',
     },
   ]),
   educationTitle: 'Education',
   education: entries([
-    { title: 'Master’s in Civil Engineering, oil reservoir simulation', place: 'Universidade Federal de Pernambuco', years: '2019 to 2022' },
-    { title: 'Specialization in Concrete Structures', place: 'Universidade Paulista', years: '2016 to 2018' },
-    { title: 'Bachelor’s in Civil Engineering', place: 'UNINOVAFAPI', years: '2011 to 2016' },
+    { title: 'Master’s in Civil Engineering, oil reservoir simulation', place: 'Universidade Federal de Pernambuco', dates: '2019 to 2022' },
+    { title: 'Specialization in Concrete Structures', place: 'Universidade Paulista', dates: '2016 to 2018' },
+    { title: 'Bachelor’s in Civil Engineering', place: 'UNINOVAFAPI', dates: '2011 to 2016' },
   ]),
   toolsTitle: 'What I work with',
   tools: [
