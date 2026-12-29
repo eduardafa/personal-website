@@ -1,6 +1,7 @@
 import { find } from './games/types';
 
 export interface Stop {
+  name?: string;
   text: string;
   /** The part of the picture to show, in percent: left, top, width, height. */
   area: number[];
@@ -17,6 +18,7 @@ export function tour(stage: HTMLElement, pane: HTMLElement, stops: Stop[], label
   const caption = find<HTMLElement>(stage, '.caption');
   const steps = find<HTMLElement>(stage, '.steps');
   steps.setAttribute('aria-label', label);
+  steps.classList.toggle('named', stops.some((stop) => stop.name));
   steps.style.setProperty('--pause', `${pause}ms`);
 
   const pictures = new Map<string, HTMLImageElement>();
@@ -30,8 +32,8 @@ export function tour(stage: HTMLElement, pane: HTMLElement, stops: Stop[], label
   const buttons = stops.map((stop, i) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.setAttribute('aria-label', stop.text);
-    button.append(document.createElement('i'));
+    button.setAttribute('aria-label', stop.name ? `${stop.name}: ${stop.text}` : stop.text);
+    button.append(document.createElement('i'), stop.name ?? '');
     button.addEventListener('click', () => choose(i));
     return button;
   });
@@ -61,6 +63,8 @@ export function tour(stage: HTMLElement, pane: HTMLElement, stops: Stop[], label
     // A picture that just appeared starts in place. Only moves within one picture are animated.
     view.classList.toggle('still', from !== image.src);
     frame();
+    // On a phone on its side, the names are one row that scrolls.
+    steps.scrollLeft = buttons[index]!.offsetLeft - steps.offsetLeft - 60;
     buttons.forEach((button, i) => (i === index ? button.setAttribute('aria-current', 'step') : button.removeAttribute('aria-current')));
   }
   function stop() {

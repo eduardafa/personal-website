@@ -1,6 +1,3 @@
-/** Set to true to bring back the About page, its menu link and the terminal's `about` command. */
-export const showAbout: boolean = false;
-
 const en = {
   htmlLang: 'en',
   siteTitle: 'Eduarda França, software developer',
@@ -87,17 +84,8 @@ const en = {
   notFoundTitle: 'Out!',
   notFoundText: 'That page landed outside the lines.',
   notFoundLink: 'Back to the home page',
-  // Placeholders: replace with the real text in EDU-159.
-  bio: ['[Placeholder: who you are, in two or three sentences.]', '[Placeholder: how you got into software.]'],
-  experience: 'Experience',
-  jobs: [
-    { period: '[Dates]', title: '[Role, company]', text: '[Placeholder: what you worked on.]' },
-    { period: '[Dates]', title: '[Role, company]', text: '[Placeholder: what you worked on.]' },
-  ],
-  skills: 'Skills',
-  skillList: ['[Skill]', '[Skill]', '[Skill]'],
-  contact: 'Contact',
-  contactText: '[Placeholder: how you prefer to be contacted.]',
+  construction: 'Under construction',
+  constructionText: "I'm still writing this page. Until it's ready, you can find me here:",
 };
 
 /** Portuguese must have exactly the same keys, or the type check fails. */
@@ -188,16 +176,8 @@ const pt: Strings = {
   notFoundTitle: 'Fora!',
   notFoundText: 'Essa página caiu fora das linhas.',
   notFoundLink: 'Voltar para o início',
-  bio: ['[Provisório: quem você é, em duas ou três frases.]', '[Provisório: como você chegou ao software.]'],
-  experience: 'Experiência',
-  jobs: [
-    { period: '[Datas]', title: '[Cargo, empresa]', text: '[Provisório: no que você trabalhou.]' },
-    { period: '[Datas]', title: '[Cargo, empresa]', text: '[Provisório: no que você trabalhou.]' },
-  ],
-  skills: 'Habilidades',
-  skillList: ['[Habilidade]', '[Habilidade]', '[Habilidade]'],
-  contact: 'Contato',
-  contactText: '[Provisório: como você prefere receber contato.]',
+  construction: 'Em construção',
+  constructionText: 'Ainda estou escrevendo esta página. Enquanto isso, você me encontra aqui:',
 };
 
 export const ui = { en, pt };

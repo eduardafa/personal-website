@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { showAbout } from '../src/i18n/ui';
 
-const pages = ['', 'projects/', 'projects/snapfit/', ...(showAbout ? ['about/'] : [])];
+const pages = ['', 'projects/', 'projects/snapfit/', 'about/'];
 
 async function run(page: Page, command: string) {
   await page.locator('#command').fill(command);
@@ -108,10 +107,8 @@ test('the Portuguese terminal understands Portuguese, English and accents', asyn
   await expect(page.getByRole('button', { name: 'Começar a batida' })).toBeVisible();
   await run(page, 'fechar');
   await expect(page.locator('#demo')).toBeHidden();
-  if (showAbout) {
-    await run(page, 'sobre');
-    await expect(page).toHaveURL('/pt/about/');
-  }
+  await run(page, 'sobre');
+  await expect(page).toHaveURL('/pt/about/');
 });
 
 test('the main project comes first everywhere', async ({ page }) => {
@@ -132,7 +129,7 @@ test('opening a project shows its real pictures, and every stop can be reached',
     for (let i = 0; i < (await steps.count()); i++) {
       await steps.nth(i).click();
       await expect(steps.nth(i)).toHaveAttribute('aria-current', 'step');
-      await expect(page.locator('.caption')).toHaveText((await steps.nth(i).getAttribute('aria-label'))!);
+      expect(await steps.nth(i).getAttribute('aria-label')).toContain((await page.locator('.caption').textContent())!);
       const picture = page.locator('.view img:visible');
       await expect(picture).toHaveCount(1);
       await expect(picture).toHaveAttribute('alt', /.+/);
@@ -279,19 +276,25 @@ test('the E-drum Practice Coach links to the live app everywhere it appears', as
   await expect(page.locator('#demo-live')).toBeHidden();
 });
 
-test('a hidden About page is gone from the menu, the terminal and the site', async ({ page }) => {
-  test.skip(showAbout, 'About is shown');
-  for (const [home, help, about] of [['/', 'help', 'about'], ['/pt/', 'ajuda', 'sobre']] as const) {
+test('About says it is under construction and links to LinkedIn and GitHub, which are not in the menu', async ({ page }) => {
+  for (const [home, about, notice] of [['/', 'About', 'Under construction'], ['/pt/', 'Sobre', 'Em construção']] as const) {
     await page.goto(home);
-    await expect(page.locator('.site nav a', { hasText: /about|sobre/i })).toHaveCount(0);
-    await run(page, help);
-    await expect(page.locator('#log')).not.toContainText(about);
-    await page.locator('#command').fill(about.slice(0, 3));
-    await expect(page.locator('#options button')).toHaveCount(0);
-    await run(page, about);
-    await expect(page).toHaveURL(home);
-    expect((await page.goto(`${home}about/`))?.status()).toBe(404);
+    await expect(page.locator('.site').getByRole('link', { name: /LinkedIn|GitHub/ })).toHaveCount(0);
+    await page.locator('.site').getByRole('link', { name: about }).click();
+    await expect(page).toHaveURL(`${home}about/`);
+    await expect(page.getByRole('heading', { name: notice })).toBeVisible();
+    const main = page.locator('main');
+    await expect(main).not.toContainText('[');
+    await expect(main.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardafa');
+    await expect(main.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/eduardafa');
   }
+});
+
+test('the Herdr Tennis tour names and shows every tab', async ({ page }) => {
+  await page.goto('/#tennis');
+  await expect(page.locator('.steps button')).toHaveText(['Court', 'Terminals', 'Post-its', 'PRs', 'Diffs', 'Worktrees', 'Linear', 'Releases']);
+  await page.getByRole('button', { name: /^Linear:/ }).click();
+  await expect(page.getByRole('img', { name: 'The Linear tab' })).toBeVisible();
 });
 
 test('every page has its own language preview image for shared links', async ({ page, request }) => {
@@ -308,15 +311,10 @@ test('every page has its own language preview image for shared links', async ({ 
   }
 });
 
-test('LinkedIn and GitHub are in the menu, and contact answers with a link', async ({ page }) => {
+test('contact and github answer with a link', async ({ page }) => {
   const linkedin = 'https://www.linkedin.com/in/eduardafa';
   for (const [home, command] of [['/', 'contact'], ['/pt/', 'contato'], ['/', 'linkedin']] as const) {
     await page.goto(home);
-    if (!showAbout) {
-      const menu = page.locator('.site');
-      await expect(menu.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', linkedin);
-      await expect(menu.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/eduardafa');
-    }
     await run(page, command);
     const answer = page.locator('#log a');
     await expect(answer).toHaveAttribute('href', linkedin);

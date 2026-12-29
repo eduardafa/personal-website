@@ -8,8 +8,7 @@ import { tour, type Stop } from './tour';
 
 export interface HomeData {
   t: Terminal;
-  /** Missing while the About page is hidden. */
-  about?: string;
+  about: string;
   projects: { slug: Slug; title: string; tagline: string; stack: string; page: string; repo: string; live?: string; tour: Stop[] }[];
 }
 type Slug = keyof Terminal['names'];
@@ -67,14 +66,14 @@ let wasNarrow = narrow();
 const plain = (text: string) => text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const suggestions = [
   ...projects.map(({ slug }) => `${t.commands.open} ${t.names[slug]}`),
-  t.commands.help, 'ls', 'whoami', t.commands.contact, 'github', ...(about ? [t.commands.about] : []), t.commands.close, t.commands.clear, 'cls',
+  t.commands.help, 'ls', 'whoami', t.commands.contact, 'github', t.commands.about, t.commands.close, t.commands.clear, 'cls',
   ...projects.map(({ slug }) => t.names[slug]),
   ...projects.map(({ slug }) => `${t.commands.play} ${t.names[slug]}`),
 ];
 /** The other language's spellings, offered only when nothing above fits. */
 const others = [
   ...['open', 'abrir', 'play', 'jogar'].flatMap((verb) => projects.flatMap(({ slug }) => aliases[slug].map((name) => `${verb} ${name}`))),
-  ...Object.keys(verbs).filter((word) => !unlisted.includes(verbs[word]!) && (about || verbs[word] !== 'about')),
+  ...Object.keys(verbs).filter((word) => !unlisted.includes(verbs[word]!)),
 ];
 
 function findProject(word: string) {
@@ -182,7 +181,7 @@ function help() {
   const c = t.commands;
   const rows = [
     [`${c.open} ${t.nameArg}`, t.help.open], ['ls', t.help.ls], [`${c.play} ${t.nameArg}`, t.help.play], [c.close, t.help.close],
-    ...(about ? [[c.about, t.help.about]] : []), [c.contact, t.help.contact], ['github', t.help.github], [`${c.clear}, cls`, t.help.clear], ...(touch ? [] : [['Tab', t.help.tab]]),
+    [c.about, t.help.about], [c.contact, t.help.contact], ['github', t.help.github], [`${c.clear}, cls`, t.help.clear], ...(touch ? [] : [['Tab', t.help.tab]]),
   ];
   return rows.map(([name, text]) => name!.padEnd(14) + text).join('\n');
 }
@@ -209,7 +208,7 @@ function run(raw: string) {
     else print(command, t.notSudoer);
   }
   else if (verb === 'help') print(command, help());
-  else if (verb === 'about' && about) location.href = about;
+  else if (verb === 'about') location.href = about;
   else if (verb === 'open') print(command, t.openWhat);
   else if (verb === 'play') print(command, t.playWhat);
   else print(command, `${first}: ${t.notFound}`);

@@ -21,7 +21,14 @@ Herdr Tennis looked like Pong, and TokenBar like a single bar.
 - **Projects go from the most to the least complex:** E-drum Practice Coach, Eduarda's main project, then Herdr Tennis,
   Snapfit and TokenBar. The intro names them in the same order.
 - **Stops live in the project's Markdown**, as a line of text and an area of the picture in percent.
-- **Outdated parts of a picture are cropped out.** Herdr Tennis has newer tabs than its pictures show.
+- **Pictures are captured at two or three times the normal size**, from the current version of each app, so zooming
+  stays sharp.
+- **Every name, issue, pull request and note in them is made up.** Herdr Tennis ran in a separate copy with its own
+  data. Its tabs are the real ones, but the services behind them were stand-ins.
+- **A stop can have a name**, shown on its button. Herdr Tennis uses it for its court and seven tabs. The other tours
+  keep plain bars, because their stops are details of one screen.
+- **Herdr Tennis is presented as how Eduarda works, not as a product.** Its page says that it is simple and vibe-coded,
+  and that the point is having agents, GitHub, Linear and notes in one place.
 
 ## Options considered
 
@@ -31,4 +38,4 @@ Herdr Tennis looked like Pong, and TokenBar like a single bar.
 
 ## Consequences
 
-Pictures need replacing when an app changes. Zooming needs large ones, at least 1600 px wide.
+Pictures need replacing when an app changes. Zooming needs large ones, about twice the size they are shown at.

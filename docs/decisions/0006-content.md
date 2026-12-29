@@ -37,3 +37,12 @@ the page, its menu link and the terminal's `about` command together.
 
 The public contact is LinkedIn (Eduarda's choice), not an email address, which would attract spam. While About is
 hidden, LinkedIn and GitHub take its place in the menu (only LinkedIn on phones narrower than 360 px). The `contact` command always answers with it.
+
+## Second update, 2026-12-29
+
+About is back, with an "Under construction" note instead of placeholders in brackets. LinkedIn and GitHub moved there
+from the menu, at Eduarda's request, so the menu is only for the site's own pages. `showAbout` is gone. The sections for
+experience and skills return with their real text (EDU-159).
+
+Considered: keeping the links in the menu too, and showing empty sections with "coming soon". One place is easier to
+remember, and one honest note is better than several empty headings.

@@ -10,9 +10,9 @@ tour:
   - text: "24 jeitos de posicionar uma janela, cada um com seu atalho."
     area: [0, 0, 100, 100]
   - text: "Aperte Ctrl Alt ← e a janela ocupa a metade esquerda. Aperte de novo e ela ocupa dois terços."
-    area: [0, 8, 54, 36]
+    area: [0, 12, 50, 36]
   - text: "Prefere o mouse? Escolha o que cada borda e canto da tela faz."
-    area: [0, 8, 100, 40]
+    area: [0, 0, 100, 100]
     image: ../../../assets/projects/snapfit-areas.png
     imageAlt: "A aba Snap Areas do Snapfit, em que cada borda e canto da tela tem sua própria ação."
 repo: https://github.com/eduardafa/snapfit

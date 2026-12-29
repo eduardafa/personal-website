@@ -10,9 +10,9 @@ tour:
   - text: "24 ways to place a window, each with its own shortcut."
     area: [0, 0, 100, 100]
   - text: "Press Ctrl Alt ← and the window takes the left half. Press it again and it takes two thirds."
-    area: [0, 8, 54, 36]
+    area: [0, 12, 50, 36]
   - text: "Prefer the mouse? Choose what each edge and corner of the screen does."
-    area: [0, 8, 100, 40]
+    area: [0, 0, 100, 100]
     image: ../../../assets/projects/snapfit-areas.png
     imageAlt: "Snapfit's Snap Areas tab, where each screen edge and corner has its own action."
 repo: https://github.com/eduardafa/snapfit

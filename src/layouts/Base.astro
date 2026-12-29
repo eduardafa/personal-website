@@ -1,9 +1,8 @@
 ---
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
-import { links } from '../links';
 import Flag from '../components/Flag.astro';
-import { path, showAbout, ui, type Lang } from '../i18n/ui';
+import { path, ui, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -26,7 +25,7 @@ const url = (l: Lang) => new URL(path(l, page), Astro.site).href;
 const nav = [
   { label: t.home, page: '' },
   { label: t.projects, page: 'projects/' },
-  ...(showAbout ? [{ label: t.about, page: 'about/' }] : []),
+  { label: t.about, page: 'about/' },
 ];
 const isCurrent = (p: string) => !noindex && (p === '' ? page === '' : page.startsWith(p));
 ---
@@ -81,9 +80,6 @@ const isCurrent = (p: string) => !noindex && (p === '' ? page === '' : page.star
             </a>
           ))
         }
-        {/* These stand in for the About page, which has its own contact section. */}
-        {!showAbout && <a href={links.linkedin}>LinkedIn</a>}
-        {!showAbout && <a class="github" href={links.github}>GitHub</a>}
       </nav>
       <a href={path(other, page)} lang={ui[other].htmlLang} hreflang={ui[other].htmlLang} aria-label={`${other.toUpperCase()}, ${t.switchLanguage}`}>
         <Flag lang={other} />{other.toUpperCase()}

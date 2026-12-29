@@ -19,6 +19,8 @@ const projects = defineCollection({
       tour: z
         .array(
           z.object({
+            /** Shown on the stop's button, for projects with named parts such as tabs. */
+            name: z.string().optional(),
             text: z.string(),
             /** In percent: left, top, width, height. */
             area: z.tuple([z.number(), z.number(), z.number(), z.number()]),

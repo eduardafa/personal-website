@@ -5,14 +5,16 @@ tagline: "Limites do Claude e do Codex no painel, antes de acabarem."
 order: 4
 stack: ["Python", "Rust", "GTK 4", "libcosmic"]
 image: ../../../assets/projects/tokenbar.png
-imageAlt: "A janela do TokenBar com limites da sessão e da semana e um gráfico de custo diário, com dados de demonstração."
+imageAlt: "A janela do TokenBar com limites da sessão e da semana, com dados de demonstração."
 tour:
-  - text: "Ele fica no painel do Linux, a um clique."
-    area: [66, 0, 34, 35]
+  - text: "Ele abre no painel do Linux, a um clique."
+    area: [0, 0, 100, 100]
   - text: "Quanto de cada limite foi usado, quando renova e se vai durar até lá."
-    area: [69, 15.5, 29.5, 14]
+    area: [20.5, 48, 59, 52]
   - text: "Quanto seu uso custaria, dia a dia."
-    area: [69, 30, 29.5, 23]
+    area: [0, 0, 100, 100]
+    image: ../../../assets/projects/tokenbar-cost.png
+    imageAlt: "O gráfico de custo diário do TokenBar, com dados de demonstração."
 repo: https://github.com/eduardafa/tokenbar-linux
 ---
 

@@ -1,8 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { showAbout } from '../src/i18n/ui';
 
 const phones = { small: [320, 568], narrow: [360, 740], normal: [390, 844], sideways: [844, 390], 'small sideways': [568, 320] } as const;
-const pages = ['', 'projects/', 'projects/e-drum-practice-coach/', ...(showAbout ? ['about/'] : [])];
+const pages = ['', 'projects/', 'projects/e-drum-practice-coach/', 'about/'];
 /** What a finger needs in each tour and game. */
 const controls = {
   snapfit: '.view, .steps', drums: '.view, .steps', tokenbar: '.view, .steps', tennis: '.view, .steps',
