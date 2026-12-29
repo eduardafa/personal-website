@@ -51,11 +51,14 @@ remember, and one honest note is better than several empty headings.
 
 About has its real text (EDU-159), replacing "Under construction".
 
-- **Everything comes from Eduarda's LinkedIn profile**, shortened. Nothing is added that isn't there.
+- **Everything comes from Eduarda's LinkedIn profile and two resumes**, shortened. Nothing is added that isn't there.
 - **It starts with the work today**, then the move from civil engineering to software, because that path is what is
   different about Eduarda.
-- **Years, not months**, and one or two sentences for each job. LinkedIn has the full list.
-- **Left out:** certificates, the engineering job's full duties, disaster recovery details, phone and email.
+- **Years, not months**, and one or two sentences for each job. Only the current one has a list, starting with DevOps and
+  cloud, at Eduarda's request. LinkedIn has the full list.
+- **Left out:** certificates, the engineering job's full duties, details of Enaimco's security and incidents, phone and email.
+- **The resume files aren't in the repository**, which is public, because they contain a phone number and an email
+  address.
 - **The text is in `src/about.ts`**, apart from the page's layout.
 
 Considered: the full LinkedIn text (long, and already one click away), a timeline drawing, skill bars or percentages

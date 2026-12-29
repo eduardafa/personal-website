@@ -30,6 +30,7 @@ const history = [
                 <h3>{entry.title}</h3>
                 <p class="place">{entry.place}</p>
                 {entry.text && <p>{entry.text}</p>}
+                {entry.points && <ul class="points">{entry.points.map((point) => <li>{point}</li>)}</ul>}
               </div>
             </li>
           ))}
