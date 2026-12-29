@@ -86,8 +86,6 @@ const en = {
   notFoundTitle: 'Out!',
   notFoundText: 'That page landed outside the lines.',
   notFoundLink: 'Back to the home page',
-  construction: 'Under construction',
-  constructionText: "I'm still writing this page. Until it's ready, you can find me here:",
 };
 
 /** Portuguese must have exactly the same keys, or the type check fails. */
@@ -180,8 +178,6 @@ const pt: Strings = {
   notFoundTitle: 'Fora!',
   notFoundText: 'Essa página caiu fora das linhas.',
   notFoundLink: 'Voltar para o início',
-  construction: 'Em construção',
-  constructionText: 'Ainda estou escrevendo esta página. Enquanto isso, você me encontra aqui:',
 };
 
 export const ui = { en, pt };

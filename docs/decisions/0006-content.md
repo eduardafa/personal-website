@@ -46,3 +46,17 @@ experience and skills return with their real text (EDU-159).
 
 Considered: keeping the links in the menu too, and showing empty sections with "coming soon". One place is easier to
 remember, and one honest note is better than several empty headings.
+
+## Third update, 2026-12-29
+
+About has its real text (EDU-159), replacing "Under construction".
+
+- **Everything comes from Eduarda's LinkedIn profile**, shortened. Nothing is added that isn't there.
+- **It starts with the work today**, then the move from civil engineering to software, because that path is what is
+  different about Eduarda.
+- **Years, not months**, and one or two sentences for each job. LinkedIn has the full list.
+- **Left out:** certificates, the engineering job's full duties, disaster recovery details, phone and email.
+- **The text is in `src/about.ts`**, both languages side by side, so a missing translation fails the type check.
+
+Considered: the full LinkedIn text (long, and already one click away), a timeline drawing, skill bars or percentages
+(they don't mean anything), and a photo.

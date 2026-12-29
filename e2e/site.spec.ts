@@ -304,14 +304,18 @@ test('the E-drum Practice Coach can be tried inside the site, and loads only whe
   await expect(tryHere).toBeHidden();
 });
 
-test('About says it is under construction and links to LinkedIn and GitHub, which are not in the menu', async ({ page }) => {
-  for (const [home, about, notice] of [['/', 'About', 'Under construction'], ['/pt/', 'Sobre', 'Em construção']] as const) {
+test('About shows experience, education and tools, and links to LinkedIn and GitHub, which are not in the menu', async ({ page }) => {
+  for (const [home, about, sections] of [
+    ['/', 'About', ['Experience', 'Education', 'What I work with']],
+    ['/pt/', 'Sobre', ['Experiência', 'Formação', 'Com o que trabalho']],
+  ] as const) {
     await page.goto(home);
     await expect(page.locator('.site').getByRole('link', { name: /LinkedIn|GitHub/ })).toHaveCount(0);
     await page.locator('.site').getByRole('link', { name: about }).click();
     await expect(page).toHaveURL(`${home}about/`);
-    await expect(page.getByRole('heading', { name: notice })).toBeVisible();
     const main = page.locator('main');
+    await expect(main.getByRole('heading', { level: 2 })).toHaveText(sections);
+    await expect(main.locator('.history li')).toHaveCount(7);
     await expect(main).not.toContainText('[');
     await expect(main.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardandrade');
     await expect(main.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/eduardafa');

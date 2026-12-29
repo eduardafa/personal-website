@@ -252,10 +252,17 @@ main:focus { outline: none; }
 .page .project-rows h2 { margin: 0; }
 .project-rows img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: left top; border-radius: 6px; }
 .stack { color: var(--dim); font-size: 0.9375rem; }
-.construction { margin-top: 1.5rem; padding: 20px 24px 12px; border: 1px dashed var(--dim); border-radius: 8px; }
-.construction h2 { margin-top: 0; }
+.history ul { padding: 0; list-style: none; }
+.history li { display: grid; gap: 2px 28px; padding: 18px 0; border-top: 1px solid var(--line); }
+.page .history p { margin: 0; }
+.page .history .place { margin-bottom: 0.5rem; }
+.years, .place, .tools dt { color: var(--dim); font-size: 0.9375rem; }
+.tools { margin: 0; }
+.tools div { display: grid; gap: 2px 28px; padding: 10px 0; }
+.tools dd { margin: 0; }
 .not-found + .not-found { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
 @media (min-width: 700px) {
+  .history li, .tools div { grid-template-columns: 180px minmax(0, 1fr); }
   .project-rows li { grid-template-columns: 260px minmax(0, 1fr); align-items: center; }
 }
 
