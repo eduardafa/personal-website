@@ -4,7 +4,6 @@ const limit = 400;
 const resetSeconds = 300;
 const arrived = Date.now();
 
-/** Meters the visit itself: tokens are estimated from the commands typed and their answers. */
 export const tokenbar: Demo = ({ stage, t, spent }) => {
   const s = t.tokenbar;
   stage.innerHTML = `<div><p class="row"><b>${s.visit}</b><span class="dim reset"></span></p>

@@ -4,7 +4,7 @@ summary: "Snap windows to halves, thirds and corners on the COSMIC desktop with 
 tagline: "Snap windows into place on COSMIC with one shortcut."
 order: 2
 stack: ["Rust", "libcosmic", "Wayland"]
-image: ../../../assets/projects/snapfit-shortcuts.png
+image: ../../assets/projects/snapfit-shortcuts.png
 imageAlt: "Snapfit's Keyboard Shortcuts tab: 24 window positions, each with a small drawing and its keys."
 tour:
   - text: "24 ways to place a window, each with its own shortcut."
@@ -13,7 +13,7 @@ tour:
     area: [0, 12, 50, 36]
   - text: "Prefer the mouse? Choose what each edge and corner of the screen does."
     area: [0, 0, 100, 100]
-    image: ../../../assets/projects/snapfit-areas.png
+    image: ../../assets/projects/snapfit-areas.png
     imageAlt: "Snapfit's Snap Areas tab, where each screen edge and corner has its own action."
 repo: https://github.com/eduardafa/snapfit
 ---

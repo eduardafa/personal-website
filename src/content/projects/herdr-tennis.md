@@ -4,7 +4,7 @@ summary: "How I work: my coding agents, pull requests, Linear issues and notes i
 tagline: "How I work: agents, PRs and issues in one place."
 order: 4
 stack: ["JavaScript", "SVG", "GitHub CLI"]
-image: ../../../assets/projects/herdr-tennis.png
+image: ../../assets/projects/herdr-tennis.png
 imageAlt: "Herdr with the tennis layout: five agents on a court, and tabs for terminals, post-its, pull requests, diffs, worktrees, Linear and releases."
 tour:
   - name: "Court"
@@ -16,32 +16,32 @@ tour:
   - name: "Post-its"
     text: "My notes, so they don't end up in another app."
     area: [0, 33, 100, 67]
-    image: ../../../assets/projects/herdr-post-its.png
+    image: ../../assets/projects/herdr-post-its.png
     imageAlt: "The Post-its tab: colored notes grouped by day."
   - name: "PRs"
     text: "My pull requests and reviews, without opening GitHub."
     area: [0, 33, 100, 67]
-    image: ../../../assets/projects/herdr-prs.png
+    image: ../../assets/projects/herdr-prs.png
     imageAlt: "The PRs tab: four pull requests with their checks and reviews."
   - name: "Diffs"
     text: "What each agent changed, so I can read it before anyone else does."
     area: [0, 33, 100, 67]
-    image: ../../../assets/projects/herdr-diffs.png
+    image: ../../assets/projects/herdr-diffs.png
     imageAlt: "The Diffs tab: the agents on the left, and the lines one of them changed."
   - name: "Worktrees"
     text: "I work on several things at once. This shows where each one is."
     area: [0, 33, 100, 67]
-    image: ../../../assets/projects/herdr-worktrees.png
+    image: ../../assets/projects/herdr-worktrees.png
     imageAlt: "The Worktrees tab: a list of checkouts, each with its branch, pull request and issue."
   - name: "Linear"
     text: "My Linear board. I can start an agent on an issue from here."
     area: [0, 33, 100, 67]
-    image: ../../../assets/projects/herdr-linear.png
+    image: ../../assets/projects/herdr-linear.png
     imageAlt: "The Linear tab: a board with issues from Triage to In Review."
   - name: "Releases"
     text: "What's live, and what goes out next."
     area: [0, 33, 100, 67]
-    image: ../../../assets/projects/herdr-releases.png
+    image: ../../assets/projects/herdr-releases.png
     imageAlt: "The Releases tab: two apps, each with its current and next version."
 repo: https://github.com/eduardafa/herdr-tennis
 ---

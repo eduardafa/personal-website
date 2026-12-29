@@ -1,4 +1,3 @@
-// Cloudflare Workers config. There is no Worker script: Cloudflare serves the built files in dist/.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "portfolio",
@@ -9,6 +8,5 @@
     "not_found_handling": "404-page"
   },
   "workers_dev": true,
-  // Pull requests get their own address, such as pr-6-portfolio.eduardafa.workers.dev.
   "preview_urls": true
 }

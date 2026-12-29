@@ -4,7 +4,7 @@ summary: "Play your electronic drum kit and find out exactly what to work on, su
 tagline: "A practice partner that hears every drum hit."
 order: 1
 stack: ["TypeScript", "React", "Web MIDI", "Web Audio", "Canvas", "Cloudflare Workers"]
-image: ../../../assets/projects/e-drum-practice-coach.png
+image: ../../assets/projects/e-drum-practice-coach.png
 imageAlt: "A practice session: drum notation, a drawing of the kit showing how far off each hit was, and the session's score."
 tour:
   - text: "Pick an exercise and play along, on your electronic kit or your keyboard."

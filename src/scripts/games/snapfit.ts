@@ -3,7 +3,6 @@ import { find, type Demo, type Side } from './types';
 const sides: Record<string, Side> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'top', ArrowDown: 'bottom' };
 const arrows: Record<Side, string> = { top: '↑', left: '←', bottom: '↓', right: '→' };
 
-/** Snaps the terminal itself: pressing the same side again goes ½, ⅔, ⅓, as in Snapfit. */
 export const snapfit: Demo = ({ stage, pane, t, place, move, narrow }) => {
   const s = t.snapfit;
   stage.innerHTML = `<p class="big" role="status"></p><div class="arrows">${(['top', 'left', 'bottom', 'right'] as const)
@@ -15,7 +14,6 @@ export const snapfit: Demo = ({ stage, pane, t, place, move, narrow }) => {
     find(stage, '.big').textContent = `${s[side]} ${size === 0.5 ? '½' : size > 0.5 ? '⅔' : '⅓'}`;
   };
   const snap = (side: Side) => {
-    // Side by side doesn't fit on a phone.
     if (narrow() && (side === 'left' || side === 'right')) return;
     const now = place();
     const next = now.size === 0.5 ? 2 / 3 : now.size > 0.5 ? 1 / 3 : 0.5;

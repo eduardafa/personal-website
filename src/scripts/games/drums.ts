@@ -1,10 +1,8 @@
 import { find, type Demo } from './types';
 
 const beat = 60 / 90;
-/** Same window as the E-drum Practice Coach's beginner level. */
 const onTimeMs = 35;
 
-/** A metronome that says how early or late each hit is. Sound starts only from the button. */
 export const drums: Demo = ({ stage, pane, t }) => {
   const s = t.drums;
   stage.innerHTML = `<p class="big" role="status">${s.ready}</p>
@@ -43,7 +41,6 @@ export const drums: Demo = ({ stage, pane, t }) => {
     noise.start();
     beep(ctx, ctx.currentTime, 190, 0.1, 0.3);
   };
-  /** What the visitor hears right now, in beats since the start. */
   const position = (ctx: AudioContext) => (ctx.currentTime - (ctx.outputLatency || 0) - start) / beat;
 
   const stop = () => {

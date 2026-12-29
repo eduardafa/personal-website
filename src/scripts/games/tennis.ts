@@ -3,7 +3,6 @@ import { find, type Demo } from './types';
 const racket = 70;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
-/** The cursor is the ball. The agent on the other side never misses, so the score is the rally. */
 export const tennis: Demo = ({ stage, pane, t }) => {
   const s = t.tennis;
   stage.innerHTML = `<p class="row"><span class="say"></span><span>${s.rally} <b class="rally">0</b></span></p>
@@ -24,6 +23,7 @@ export const tennis: Demo = ({ stage, pane, t }) => {
   let direction = 0;
   let last = 0;
   let frame = 0;
+  let closed = false;
 
   const middle = (racketPlace: number) => racketPlace * (height - racket) + racket / 2;
   const agentWorks = () => (say.textContent = `${rally % 2 ? 'codex' : 'claude'} ${s.is} ${s.jobs[rally % s.jobs.length]}`);
@@ -82,7 +82,6 @@ export const tennis: Demo = ({ stage, pane, t }) => {
       }
     }
     draw();
-    // Between rallies the page rests, unless a key is moving the racket.
     if (ball || direction) frame = requestAnimationFrame(step);
   };
   const run = () => {
@@ -99,9 +98,16 @@ export const tennis: Demo = ({ stage, pane, t }) => {
     score.textContent = '0';
     agentWorks();
     ball = { x: 30, y: middle(me), vx: width * 0.55, vy: (Math.random() - 0.5) * height * 0.7 };
-    pane.focus({ preventScroll: true });
     button.classList.add('waiting');
     run();
+  };
+  const serveOnceOpen = async () => {
+    while (pane.getAnimations().length) await Promise.allSettled(pane.getAnimations().map(({ finished }) => finished));
+    if (!closed) serve();
+  };
+  const serveAndTakeFocus = () => {
+    serve();
+    pane.focus({ preventScroll: true });
   };
   const follow = (e: PointerEvent) => {
     me = clamp((e.clientY - canvas.getBoundingClientRect().top - racket / 2) / (height - racket));
@@ -122,16 +128,16 @@ export const tennis: Demo = ({ stage, pane, t }) => {
   canvas.addEventListener('pointermove', follow);
   canvas.addEventListener('pointerdown', (e) => {
     follow(e);
-    serve();
+    serveAndTakeFocus();
   });
-  button.addEventListener('click', serve);
+  button.addEventListener('click', serveAndTakeFocus);
   pane.addEventListener('keydown', onKey);
   pane.addEventListener('keyup', onKey);
   const resize = new ResizeObserver(measure);
   resize.observe(canvas);
-  // Opening the demo is the start signal, except for people who ask for less motion.
-  const auto = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : window.setTimeout(serve, 1100);
+  const auto = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : window.setTimeout(serveOnceOpen, 1100);
   return () => {
+    closed = true;
     clearTimeout(auto);
     cancelAnimationFrame(frame);
     resize.disconnect();

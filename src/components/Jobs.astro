@@ -1,0 +1,23 @@
+---
+import type { Entry } from '../about';
+
+interface Props {
+  entries: Entry[];
+}
+---
+
+<ul class="jobs">
+  {
+    Astro.props.entries.map(({ title, place, dates, text, points }) => (
+      <li>
+        <div class="row">
+          <h3>{title}</h3>
+          <span class="dim small">{dates}</span>
+        </div>
+        <p class="dim small">{place}</p>
+        {text && <p>{text}</p>}
+        {points && <ul>{points.map((point) => <li>{typeof point === 'string' ? point : <><b>{point[0]}:</b> {point[1]}</>}</li>)}</ul>}
+      </li>
+    ))
+  }
+</ul>

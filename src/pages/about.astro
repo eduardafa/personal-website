@@ -1,5 +1,55 @@
 ---
-import About from '../views/About.astro';
+import { about } from '../about';
+import Icon from '../components/Icon.astro';
+import Jobs from '../components/Jobs.astro';
+import Base from '../layouts/Base.astro';
+import { links } from '../links';
+import { text } from '../text';
+
+const tabs = [
+  { id: 'bio', name: 'about', title: text.about, command: 'cat about.txt' },
+  { id: 'experience', name: 'experience', title: about.experienceTitle, command: 'cat experience.txt' },
+  { id: 'education', name: 'education', title: about.educationTitle, command: 'cat education.txt' },
+  { id: 'skills', name: 'skills', title: about.skillsTitle, command: 'ls skills' },
+];
 ---
 
-<About lang="en" />
+<Base title={text.about} description={about.description} page="about/">
+  <div class="about">
+    <aside>
+      <h1>Eduarda França</h1>
+      <p class="dim">{about.lead}</p>
+      <p class="icons">
+        <a href={links.linkedin} aria-label="LinkedIn" title="LinkedIn"><Icon name="linkedin" /></a>
+        <a href={links.github} aria-label="GitHub" title="GitHub"><Icon name="github" /></a>
+      </p>
+      <nav class="tabs" aria-label={text.sections}>
+        {tabs.map(({ id, name }, i) => <a href={`#${id}`} aria-current={i === 0 ? 'true' : undefined}>{name}</a>)}
+      </nav>
+    </aside>
+    <div class="panes">
+      {
+        tabs.map(({ id, title, command }, i) => (
+          <section id={id} class:list={{ open: i === 0 }}>
+            <h2 class="unseen">{title}</h2>
+            <p class="command" aria-hidden="true">{command}</p>
+            <div class="output">
+              {id === 'bio' && about.intro.map((paragraph) => <p>{paragraph}</p>)}
+              {id === 'experience' && <Jobs entries={about.experience} />}
+              {id === 'education' && <Jobs entries={about.education} />}
+              {id === 'skills' && (
+                <dl>
+                  {about.skills.map(({ name, items }) => <div><dt class="dim">{name}</dt><dd>{items}</dd></div>)}
+                </dl>
+              )}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/about';
+</script>
