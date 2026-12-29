@@ -1,6 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import { about, type Entry } from '../about';
 import { getProjects } from '../projects';
 import { text as t } from '../text';
 import type { HomeData } from '../scripts/terminal';
@@ -12,9 +13,16 @@ const picture = async (src: ImageMetadata, alt: string) => ({
   height: src.height,
   alt,
 });
+const list = (entries: Entry[]) => entries.map(({ title, place, dates }) => `${title}\n${place}, ${dates}`).join('\n');
 const data = {
   t: t.terminal,
   about: '/about/',
+  files: {
+    about: { text: about.intro.join('\n\n'), page: '/about/' },
+    experience: { text: list(about.experience), page: '/about/#experience' },
+    education: { text: list(about.education), page: '/about/#education' },
+    skills: { text: about.skills.map(({ name, items }) => `${name}: ${items}`).join('\n'), page: '/about/#skills' },
+  },
   projects: await Promise.all(projects.map(async ({ id: slug, data: project }) => ({
     slug: slug as HomeData['projects'][number]['slug'],
     title: project.title,

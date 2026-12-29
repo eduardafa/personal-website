@@ -25,6 +25,8 @@ export const text = {
     hired: 'Permission granted. Excellent decision. Next step:',
     notSudoer: 'visitor is not in the sudoers file. This incident will be reported.',
     openWhat: 'Open what? Try: open tennis',
+    catWhat: 'Read what? Try: cat experience',
+    readMore: 'Full version:',
     playWhat: 'Play what? Try: play tennis',
     justForFun: 'Just for fun',
     notReal: 'This is a little game, not the real project.',

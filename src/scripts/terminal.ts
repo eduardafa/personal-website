@@ -9,6 +9,7 @@ import { tour, type Stop } from './tour';
 export interface HomeData {
   t: Terminal;
   about: string;
+  files: Record<string, { text: string; page: string }>;
   projects: { slug: Slug; title: string; tagline: string; stack: string; page: string; repo: string; live?: string; tour: Stop[] }[];
 }
 type Slug = keyof Terminal['names'];
@@ -27,13 +28,13 @@ const aliases: Record<Slug, string[]> = {
 };
 const verbs: Record<string, string> = {
   help: 'help', open: 'open', play: 'play', close: 'close', exit: 'close',
-  clear: 'clear', cls: 'clear', about: 'about', ls: 'ls', whoami: 'whoami', github: 'github',
+  clear: 'clear', cls: 'clear', about: 'about', cat: 'cat', ls: 'ls', whoami: 'whoami', github: 'github',
   contact: 'contact', linkedin: 'contact',
   resume: 'resume', cv: 'resume', sudo: 'sudo',
 };
 const unlisted = ['sudo', 'resume'];
 
-const { t, about, projects } = JSON.parse(find(document, '#home-data').textContent!) as HomeData;
+const { t, about, files, projects } = JSON.parse(find(document, '#home-data').textContent!) as HomeData;
 const shell = find<HTMLElement>(document, '#shell');
 const term = find<HTMLElement>(document, '#terminal');
 const pane = find<HTMLElement>(document, '#demo');
@@ -62,13 +63,18 @@ const plain = (text: string) => text.trim().toLowerCase().normalize('NFD').repla
 const suggestions = [
   ...projects.map(({ slug }) => `${t.commands.open} ${t.names[slug]}`),
   t.commands.help, 'ls', 'whoami', t.commands.contact, 'github', t.commands.about, t.commands.close, t.commands.clear, 'cls',
+  ...Object.keys(files).map((name) => `cat ${name}`),
   ...projects.map(({ slug }) => t.names[slug]),
   ...projects.map(({ slug }) => `${t.commands.play} ${t.names[slug]}`),
 ];
 const otherSpellings = [
   ...['open', 'play'].flatMap((verb) => projects.flatMap(({ slug }) => aliases[slug].map((name) => `${verb} ${name}`))),
+  ...Object.keys(files).filter((name) => !verbs[name]), 'ls skills',
   ...Object.keys(verbs).filter((word) => !unlisted.includes(verbs[word]!)),
 ];
+
+const fileName = (word: string) => word.replace(/\.txt$/, '');
+const findFile = (word: string) => (Object.hasOwn(files, fileName(word)) ? files[fileName(word)] : undefined);
 
 function findProject(word: string) {
   if (!word) return undefined;
@@ -92,6 +98,11 @@ function arrange() {
 function scrollToPrompt() {
   log.scrollTop = log.scrollHeight;
   term.scrollTop = term.scrollHeight;
+}
+function showWholeAnswer() {
+  scrollToPrompt();
+  const answer = log.lastElementChild as HTMLElement;
+  if (answer.offsetHeight > log.clientHeight) log.scrollTop += answer.getBoundingClientRect().top - log.getBoundingClientRect().top;
 }
 
 const startingPlace = (): Place => (narrow() ? { side: 'top', size: 1 / 3 } : { side: 'left', size: playing || innerWidth < 1000 ? 0.5 : 0.4 });
@@ -167,7 +178,7 @@ function hide() {
   return true;
 }
 
-function print(command: string, answer: string, link?: string) {
+function print(command: string, answer: string, link?: string, afterLink = '') {
   const entry = document.createElement('div');
   const line = document.createElement('p');
   const output = document.createElement('pre');
@@ -177,19 +188,19 @@ function print(command: string, answer: string, link?: string) {
     const anchor = document.createElement('a');
     anchor.href = link;
     anchor.textContent = link.replace(/^https:\/\/(www\.)?/, '');
-    output.append(anchor);
+    output.append(anchor, afterLink);
   }
   entry.append(line, output);
   log.append(entry);
   if (log.children.length > 50) log.firstElementChild?.remove();
-  spent.push(Math.ceil((command.length + answer.length) / 4));
+  spent.push(Math.ceil((command.length + output.textContent.length) / 4));
 }
 
 function help() {
   const c = t.commands;
   const rows = [
     [`${c.open} ${t.nameArg}`, t.help.open], ['ls', t.help.ls], [`${c.play} ${t.nameArg}`, t.help.play], [c.close, t.help.close],
-    [c.about, t.help.about], [c.contact, t.help.contact], ['github', t.help.github], [`${c.clear}, cls`, t.help.clear], ...(touch ? [] : [['Tab', t.help.tab]]),
+    [c.about, t.help.about], [`cat ${t.nameArg}`, Object.keys(files).join(', ')], [c.contact, t.help.contact], ['github', t.help.github], [`${c.clear}, cls`, t.help.clear], ...(touch ? [] : [['Tab', t.help.tab]]),
   ];
   return rows.map(([name, text]) => name!.padEnd(14) + text).join('\n');
 }
@@ -199,12 +210,19 @@ function run(raw: string) {
   if (!command) return;
   const [first = '', second = ''] = plain(command).split(/\s+/);
   const verb = verbs[first];
+  const file = verb === 'cat' || verb === 'ls' ? findFile(second) : verb ? undefined : findFile(first);
+  if (file) {
+    print(command, `${t.readMore} `, file.page, `\n${file.text}`);
+    showWholeAnswer();
+    return;
+  }
   const project = verb === 'open' || verb === 'play' ? findProject(second) : verb ? undefined : findProject(first);
   if (project) {
     print(command, t.opened);
     show(project, verb === 'play');
   } else if (verb === 'clear') log.replaceChildren();
   else if (verb === 'close') print(command, hide() ? t.closed : t.nothingOpen);
+  else if (verb === 'cat') print(command, second ? `cat: ${second}: ${t.noFile}` : t.catWhat);
   else if (verb === 'ls') print(command, projects.map(({ slug }) => t.names[slug]).join('  '));
   else if (verb === 'whoami') print(command, t.whoami);
   else if (verb === 'github') print(command, '', links.github);

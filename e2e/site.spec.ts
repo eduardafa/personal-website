@@ -364,6 +364,36 @@ test('contact and github answer with a link', async ({ page }) => {
   await expect(page.locator('#log a').last()).toHaveAttribute('href', 'https://github.com/eduardafa');
 });
 
+test('cat reads the About sections in the terminal', async ({ page }) => {
+  await page.goto('/');
+  const answer = page.locator('#log > :last-child pre');
+  const sections = [['about', 'I’m a software developer', '/about/'], ['experience', 'May 2022 to Dec 2022', '/about/#experience'], ['education', 'Master’s in Civil Engineering', '/about/#education'], ['skills', 'Terraform', '/about/#skills']] as const;
+  for (const [name, content, address] of sections) {
+    for (const command of [`cat ${name}`, `cat ${name}.txt`]) {
+      await run(page, command);
+      await expect(page.locator('#log > :last-child p')).toHaveText(`$ ${command}`);
+      await expect(page.locator('#log > :last-child p')).toBeInViewport();
+      await expect(answer).toContainText(content);
+      await expect(answer.getByRole('link')).toHaveAttribute('href', address);
+      await expect(answer.getByRole('link')).toBeInViewport();
+    }
+  }
+  for (const command of ['ls skills', 'experience']) {
+    await run(page, command);
+    await expect(answer.getByRole('link')).toBeVisible();
+  }
+  await run(page, 'cat');
+  await expect(answer).toHaveText('Read what? Try: cat experience');
+  await run(page, 'cat constructor');
+  await expect(answer).toHaveText('cat: constructor: No such file or directory');
+  await page.locator('#command').fill('cat ex');
+  await page.locator('#command').press('Tab');
+  await expect(page.locator('#command')).toHaveValue('cat experience');
+  await run(page, 'cat experience');
+  await answer.getByRole('link').click();
+  await expect(page.locator('.panes > section:visible')).toContainText('Enaimco');
+});
+
 test('sudo and resume answer like a terminal, and stay out of help and suggestions', async ({ page }) => {
   await page.goto('/');
   const answer = page.locator('#log > :last-child pre');
