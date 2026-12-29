@@ -145,6 +145,13 @@ test('the automatic serve does not interrupt typing a command', async ({ page })
   await expect(page.locator('#command')).toHaveValue('open drums');
 });
 
+test('the automatic serve waits for a window that opens slowly', async ({ page }) => {
+  await page.goto('/');
+  await page.addStyleTag({ content: '#demo:not(.seed) { transition-duration: 2s !important; }' });
+  await run(page, 'play tennis');
+  await expect(page.locator('#stage .button')).toHaveClass(/waiting/);
+});
+
 test('games say they are not the real project', async ({ page }) => {
   await page.goto('/');
   await run(page, 'play tennis');
@@ -171,29 +178,24 @@ test('Snapfit snaps the page, and repeating a side changes the size', async ({ p
 });
 
 test('drum hits on the beat count as on time, and off the beat as early or late', async ({ page }) => {
+  await page.addInitScript(() => {
+    const clock = { seconds: 0 };
+    Object.assign(window, { clock });
+    Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { get: () => clock.seconds });
+    Object.defineProperty(AudioContext.prototype, 'outputLatency', { get: () => 0 });
+  });
   await page.goto('/#play-drums');
   await page.getByRole('button', { name: 'Start the beat' }).click();
-  const results = await page.evaluate(async () => {
-    const lights = [...document.querySelectorAll('.beats i')];
-    const current = () => lights.findIndex((l) => l.classList.contains('on'));
-    const nextBeat = async () => {
-      const before = current();
-      while (current() === before) await new Promise(requestAnimationFrame);
-    };
-    const hit = () => {
-      document.querySelector('#demo')!.dispatchEvent(new KeyboardEvent('keydown', { key: 's' }));
-      return document.querySelector('.big')!.textContent;
-    };
-    await nextBeat();
-    await nextBeat();
-    const on = hit();
-    await nextBeat();
-    const thirdOfABeatMs = 222;
-    await new Promise((done) => setTimeout(done, thirdOfABeatMs));
-    return [on, hit()];
-  });
-  expect(results[0]).toContain('on time');
-  expect(results[1]).toMatch(/early|late/);
+  const firstBeat = 0.25;
+  const beat = 60 / 90;
+  const hitAt = async (seconds: number) => {
+    await page.evaluate((now) => ((window as unknown as { clock: { seconds: number } }).clock.seconds = now), seconds);
+    await page.locator('#demo').press('s');
+    return page.locator('.big').textContent();
+  };
+  expect(await hitAt(firstBeat + 2 * beat + 0.01)).toBe('10 ms, on time');
+  expect(await hitAt(firstBeat + 3 * beat + 0.2)).toBe('200 ms, late');
+  expect(await hitAt(firstBeat + 5 * beat - 0.2)).toBe('200 ms, early');
 });
 
 test('TokenBar meters the commands typed during the visit', async ({ page }) => {

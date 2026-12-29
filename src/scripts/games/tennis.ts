@@ -23,6 +23,7 @@ export const tennis: Demo = ({ stage, pane, t }) => {
   let direction = 0;
   let last = 0;
   let frame = 0;
+  let closed = false;
 
   const middle = (racketPlace: number) => racketPlace * (height - racket) + racket / 2;
   const agentWorks = () => (say.textContent = `${rally % 2 ? 'codex' : 'claude'} ${s.is} ${s.jobs[rally % s.jobs.length]}`);
@@ -100,6 +101,10 @@ export const tennis: Demo = ({ stage, pane, t }) => {
     button.classList.add('waiting');
     run();
   };
+  const serveOnceOpen = async () => {
+    while (pane.getAnimations().length) await Promise.allSettled(pane.getAnimations().map(({ finished }) => finished));
+    if (!closed) serve();
+  };
   const serveAndTakeFocus = () => {
     serve();
     pane.focus({ preventScroll: true });
@@ -130,8 +135,9 @@ export const tennis: Demo = ({ stage, pane, t }) => {
   pane.addEventListener('keyup', onKey);
   const resize = new ResizeObserver(measure);
   resize.observe(canvas);
-  const auto = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : window.setTimeout(serve, 1100);
+  const auto = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : window.setTimeout(serveOnceOpen, 1100);
   return () => {
+    closed = true;
     clearTimeout(auto);
     cancelAnimationFrame(frame);
     resize.disconnect();
