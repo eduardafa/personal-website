@@ -3,7 +3,8 @@ interface Entry {
   place: string;
   years: string;
   text?: string;
-  points?: string[];
+  /** A line, or a topic and its line. */
+  points?: (string | [topic: string, text: string])[];
 }
 const entries = (list: Entry[]) => list;
 
@@ -21,19 +22,33 @@ export const about = {
       title: 'Software Developer, DevOps & Cloud',
       place: 'Enaimco, St. John’s, Canada',
       years: '2023 to now',
-      text: 'A digital twin platform for inspecting, maintaining and repairing offshore equipment.',
+      text: 'Enaimco builds a digital twin platform for offshore asset integrity: inspection, maintenance and repair.',
       points: [
-        'DevOps and cloud: I’m the main owner of the CI/CD pipeline, the Azure environments in Terraform, monitoring and the weekly release.',
-        'Back end: APIs in TypeScript and Node.js on MongoDB, and helping move them from Express to Fastify with domain-driven design.',
-        'Full stack and AI: features in React, and a RAG/LLM project in Python on the AI team.',
-        'A new backup strategy cut database costs by about 30%, and regular restore tests show the backups work.',
+        ['DevOps', 'I’m the primary owner of the GitHub Actions pipeline from merge to production, where I added automated security and code-quality checks with SonarQube. That includes Docker image builds, deployments and the weekly release.'],
+        ['Cloud', 'I run the dev, staging and production environments on Azure with Terraform, including their cost, and led the move to OIDC / workload identity federation.'],
+        ['Costs', 'A new MongoDB backup strategy cut database costs by about 30%, and by 55% on dev.'],
+        ['Reliability', 'I’m on the disaster recovery team and set up regular restore tests, so we know the backups work. I’m also part of the on-call rotation and incident response, with monitoring and alerts in New Relic and PostHog.'],
+        ['Back end', 'I build APIs in TypeScript and Node.js on MongoDB, and helped migrate from Express to Fastify with domain-driven design.'],
+        ['Performance', 'I review MongoDB query and index design, and sped up slow API endpoints and the loading of 3D models.'],
+        ['Full stack and AI', 'I’ve built product features in React, and worked on the AI team on a RAG/LLM project with Python, FastAPI and Docker.'],
+        ['Testing', 'Unit, integration and end-to-end tests with Mocha, Chai, Vitest and Playwright.'],
+        ['Teamwork', 'Code reviews, written specs, technical proposals and weekly updates. I use Claude Code daily and help the team adopt it.'],
       ],
     },
     {
       title: 'Back-end Developer',
       place: 'askLisa, Brazil (remote)',
       years: '2022',
-      text: 'Chatbots for Microsoft Teams and Slack, written in Go. I was also on the team that moved a Node.js API to Go.',
+      text: 'askLisa is a legal tech startup that gives immediate access to corporate information through its platform and chatbots.',
+      points: [
+        'Developed chatbots for Microsoft Teams and Slack in Go, with MongoDB and Redis, in a monolithic architecture.',
+        'Was part of the team that migrated a Node.js API to Go.',
+        'Developed and documented REST APIs.',
+        'Worked with the product team and stakeholders on new features and on scaling the product.',
+        'Deployed to production through a CI/CD pipeline, with SonarCloud for code quality and New Relic for monitoring.',
+        'Gained brief experience with Docker and AWS: S3, SQS, SNS, SES and EC2.',
+        'Worked in Scrum and Kanban, with Jira and Confluence.',
+      ],
     },
     {
       title: 'Researcher',
@@ -56,10 +71,10 @@ export const about = {
   ]),
   toolsTitle: 'What I work with',
   tools: [
-    { name: 'Code', items: 'TypeScript, Node.js, React, Go, Python' },
+    { name: 'Code', items: 'TypeScript, Node.js (Express, Fastify), React, Go, Python' },
     { name: 'DevOps and cloud', items: 'Azure, Terraform, GitHub Actions, Docker, AWS basics' },
-    { name: 'Data', items: 'MongoDB, Redis, PostgreSQL' },
-    { name: 'Quality and monitoring', items: 'Playwright, Vitest, SonarQube, New Relic, PostHog' },
+    { name: 'Data', items: 'MongoDB and MongoDB Atlas, Redis, PostgreSQL' },
+    { name: 'Quality and monitoring', items: 'Playwright, Vitest, Mocha, Chai, SonarQube, New Relic, PostHog' },
     { name: 'Also', items: 'Claude Code, Linear, Linux' },
   ],
 };
