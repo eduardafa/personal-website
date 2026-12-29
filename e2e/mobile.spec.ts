@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { showAbout } from '../src/i18n/ui';
 
-const phones = { small: [320, 568], normal: [390, 844], sideways: [844, 390], 'small sideways': [568, 320] } as const;
+const phones = { small: [320, 568], narrow: [360, 740], normal: [390, 844], sideways: [844, 390], 'small sideways': [568, 320] } as const;
 const pages = ['', 'projects/', 'projects/e-drum-practice-coach/', ...(showAbout ? ['about/'] : [])];
 /** What a finger needs in each demo. */
 const controls = { snapfit: '[data-side=bottom]', drums: '.go', tokenbar: '.used', tennis: '.court' };
@@ -20,7 +20,7 @@ for (const [name, [width, height]] of Object.entries(phones)) {
             sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
             // Rows on the projects page are tapped as a whole, and links inside text are exempt.
             small: [...document.querySelectorAll<HTMLElement>('a, button')]
-              .filter((el) => !el.closest('.prose, .project-rows h2, .skip, [hidden]') && el.getBoundingClientRect().height < 44)
+              .filter((el) => el.checkVisibility() && !el.closest('.prose, .project-rows h2, .skip') && el.getBoundingClientRect().height < 44)
               .map((el) => el.textContent),
           }));
           expect(found, prefix + path).toEqual({ sideways: 0, small: [] });

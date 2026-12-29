@@ -202,7 +202,7 @@ test('a hidden About page is gone from the menu, the terminal and the site', asy
   test.skip(showAbout, 'About is shown');
   for (const [home, help, about] of [['/', 'help', 'about'], ['/pt/', 'ajuda', 'sobre']] as const) {
     await page.goto(home);
-    await expect(page.locator('.site nav a')).toHaveCount(2);
+    await expect(page.locator('.site nav a', { hasText: /about|sobre/i })).toHaveCount(0);
     await run(page, help);
     await expect(page.locator('#log')).not.toContainText(about);
     await page.locator('#command').fill(about.slice(0, 3));
@@ -225,4 +225,22 @@ test('every page has its own language preview image for shared links', async ({ 
       expect([png.toString('latin1', 1, 4), png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(['PNG', 1200, 630]);
     }
   }
+});
+
+test('LinkedIn and GitHub are in the menu, and contact answers with a link', async ({ page }) => {
+  const linkedin = 'https://www.linkedin.com/in/eduardafa';
+  for (const [home, command] of [['/', 'contact'], ['/pt/', 'contato'], ['/', 'linkedin']] as const) {
+    await page.goto(home);
+    if (!showAbout) {
+      const menu = page.locator('.site');
+      await expect(menu.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', linkedin);
+      await expect(menu.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/eduardafa');
+    }
+    await run(page, command);
+    const answer = page.locator('#log a');
+    await expect(answer).toHaveAttribute('href', linkedin);
+    await expect(answer).toBeInViewport();
+  }
+  await run(page, 'github');
+  await expect(page.locator('#log a').last()).toHaveAttribute('href', 'https://github.com/eduardafa');
 });

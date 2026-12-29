@@ -32,3 +32,8 @@ EDU-159 has to be finished before the site goes live.
 
 The About page is hidden from the live site until its real text is ready. `showAbout` in `src/i18n/ui.ts` brings back
 the page, its menu link and the terminal's `about` command together.
+
+## Update, 2026-12-29
+
+The public contact is LinkedIn (Eduarda's choice), not an email address, which would attract spam. While About is
+hidden, LinkedIn and GitHub take its place in the menu (only LinkedIn on phones narrower than 360 px). The `contact` command always answers with it.

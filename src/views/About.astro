@@ -1,4 +1,5 @@
 ---
+import { links } from '../links';
 import Base from '../layouts/Base.astro';
 import { ui, type Lang } from '../i18n/ui';
 
@@ -35,6 +36,7 @@ const t = ui[lang];
 
     <h2>{t.contact}</h2>
     <p>{t.contactText}</p>
-    <p><a class="tap" href="https://github.com/eduardafa">GitHub</a></p>
+    <p><a class="tap" href={links.linkedin}>LinkedIn</a></p>
+    <p><a class="tap" href={links.github}>GitHub</a></p>
   </div>
 </Base>
