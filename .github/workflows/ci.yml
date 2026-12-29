@@ -32,18 +32,90 @@ jobs:
       - run: pnpm build
       # Uses the Google Chrome already on the runner.
       - run: pnpm test:e2e
-      # The deploy job ships exactly the build that passed the checks.
-      - if: github.event_name == 'push'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      # The preview and deploy jobs ship exactly the build that passed the checks.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist/
           if-no-files-found: error
           retention-days: 7
 
-  deploy:
+  # Firefox and WebKit, Safari's engine. Separate, so the browser downloads don't slow down the main checks.
+  other-browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+      ALL_BROWSERS: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps firefox webkit
+      - run: pnpm test:e2e --project=firefox --project=safari --project=iphone
+
+  # A live copy of each pull request, at an address that stays the same while it is open.
+  preview:
     needs: checks
-    # Only merges to main. Pull requests never get the Cloudflare token.
+    # Not for forks or Dependabot, which never get the Cloudflare token.
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write # the comment with the address
+    environment:
+      name: preview
+      url: ${{ steps.upload.outputs.url }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+      NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      # Uploads a version without making it live.
+      - id: upload
+        run: |
+          set -o pipefail
+          pnpm exec wrangler versions upload --preview-alias "pr-$NUMBER" | tee wrangler.log
+          url=$(grep -oE "https://pr-$NUMBER-[a-z0-9.-]+\.workers\.dev" wrangler.log | head -n1)
+          [ -n "$url" ] || { echo "::error::No preview address in the wrangler output."; exit 1; }
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Comment the address
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.upload.outputs.url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none \
+            --body "Preview: $URL (commit ${SHA:0:7})"
+
+  deploy:
+    needs: [checks, other-browsers]
+    # Only merges to main.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

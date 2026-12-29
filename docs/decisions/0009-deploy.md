@@ -10,11 +10,14 @@
 - There is no Worker script. Cloudflare serves the files, adds the trailing slash and shows the site's own 404 page.
 - The Cloudflare token is a secret of the `production` environment on GitHub, which only `main` can use. The account ID
   is a variable there, since it isn't sensitive.
+- Every pull request gets a live preview at `pr-<number>-portfolio.eduardafa.workers.dev`, as in the E-drum Practice
+  Coach. A comment on the pull request has the address. It appears after the Chrome tests, without waiting for the other
+  browsers. Previews are public to anyone with the address, and search engines are pointed to the real site.
+- The preview token is a separate secret, in the `preview` environment.
 - `pnpm run deploy` still deploys from a signed-in computer (`pnpm exec wrangler login`), for emergencies.
 
 ## Options considered
 
 - Deploying by hand only: how the first version went live. Easy to forget, so the site falls behind GitHub.
 - Cloudflare's own GitHub connection: no token to store, but it would deploy without waiting for the browser tests.
-- A preview site for every pull request, as the E-drum Practice Coach has: useful, and can be added later.
 - Cloudflare Pages: also free, but Workers is what the E-drum Practice Coach already uses.
