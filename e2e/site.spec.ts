@@ -173,6 +173,20 @@ test('tennis serves by itself, ends on a miss and can restart', async ({ page })
   await expect(again).toBeHidden();
 });
 
+test('tennis plays even when a key is pressed the moment it opens', async ({ page }) => {
+  // Presses the key as soon as the game is on the page, before the browser has laid it out.
+  await page.addInitScript(() => {
+    new MutationObserver((_, observer) => {
+      const button = document.querySelector('.go');
+      if (!button) return;
+      observer.disconnect();
+      button.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('/#tennis');
+  await expect(page.locator('.rally')).not.toHaveText('0', { timeout: 10_000 });
+});
+
 test('with reduced motion, tennis waits for the visitor to serve', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#tennis');

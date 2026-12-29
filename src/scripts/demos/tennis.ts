@@ -45,6 +45,15 @@ export const tennis: Demo = ({ stage, pane, t }) => {
     g.fillStyle = '#dfe96b';
     g.fillRect((ball?.x ?? 28) - 5, (ball?.y ?? middle(me)) - 11, 10, 22);
   };
+  const measure = () => {
+    const scale = devicePixelRatio || 1;
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    g.setTransform(scale, 0, 0, scale, 0, 0);
+    draw();
+  };
   const step = (now: number) => {
     const d = Math.min(0.04, (now - last) / 1000);
     last = now;
@@ -82,7 +91,10 @@ export const tennis: Demo = ({ stage, pane, t }) => {
     frame = requestAnimationFrame(step);
   };
   const serve = () => {
-    if (ball) return;
+    // The ball's speed comes from the court's width, which is 0 when the window starts to open.
+    // A key pressed that early moves the racket, and the automatic serve follows.
+    if (ball || pane.getAnimations().length) return;
+    measure();
     rally = 0;
     score.textContent = '0';
     agentWorks();
@@ -115,15 +127,7 @@ export const tennis: Demo = ({ stage, pane, t }) => {
   button.addEventListener('click', serve);
   pane.addEventListener('keydown', onKey);
   pane.addEventListener('keyup', onKey);
-  const resize = new ResizeObserver(() => {
-    const scale = devicePixelRatio || 1;
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    canvas.width = width * scale;
-    canvas.height = height * scale;
-    g.setTransform(scale, 0, 0, scale, 0, 0);
-    draw();
-  });
+  const resize = new ResizeObserver(measure);
   resize.observe(canvas);
   // Opening the demo is the start signal, except for people who ask for less motion.
   const auto = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : window.setTimeout(serve, 1100);
