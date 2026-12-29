@@ -212,3 +212,17 @@ test('a hidden About page is gone from the menu, the terminal and the site', asy
     expect((await page.goto(`${home}about/`))?.status()).toBe(404);
   }
 });
+
+test('every page has its own language preview image for shared links', async ({ page, request }) => {
+  const slugs = ['snapfit', 'e-drum-practice-coach', 'tokenbar', 'herdr-tennis'];
+  for (const lang of ['en', 'pt']) {
+    for (const path of ['', 'projects/', ...slugs.map((slug) => `projects/${slug}/`)]) {
+      await page.goto(`${lang === 'pt' ? '/pt/' : '/'}${path}`);
+      const image = new URL((await page.locator('meta[property="og:image"]').getAttribute('content'))!);
+      const name = slugs.find((slug) => path.includes(slug)) ?? 'home';
+      expect(image.pathname).toBe(`/preview/${lang}/${name}.png`);
+      const png = await (await request.get(image.pathname)).body();
+      expect([png.toString('latin1', 1, 4), png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(['PNG', 1200, 630]);
+    }
+  }
+});
