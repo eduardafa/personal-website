@@ -12,6 +12,8 @@
   right away.
 - **LinkedIn and GitHub are two small icons under the name.** Buttons were too loud, and a "links" section too much.
 - **Each tab has its own address**, such as `/about/#experience`, and the back button works.
+- **The last tab is called skills**, not tools, because it also lists practices such as DDD and TDD. "Keywords" sounded
+  written for search engines.
 - **It opens on the bio.** Without JavaScript, everything shows on one page.
 
 ## Options considered

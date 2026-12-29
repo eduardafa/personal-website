@@ -291,7 +291,7 @@ test('About opens one tab at a time, and each has its own address', async ({ pag
   const shown = page.locator('.panes > section:visible');
   await expect(shown).toHaveCount(1);
   await expect(shown).toContainText('I’m a software developer');
-  for (const [name, content] of [['experience', 'May 2022 to Dec 2022'], ['education', 'Master’s in Civil Engineering'], ['tools', 'Terraform']] as const) {
+  for (const [name, content] of [['experience', 'May 2022 to Dec 2022'], ['education', 'Master’s in Civil Engineering'], ['skills', 'Terraform']] as const) {
     await tab(name).click();
     await expect(page).toHaveURL(`/about/#${name}`);
     await expect(tab(name)).toHaveAttribute('aria-current', 'true');
@@ -311,9 +311,9 @@ test('About opens one tab at a time, and each has its own address', async ({ pag
 
 test('switching About tabs while one is typing leaves every command whole', async ({ page }) => {
   await page.goto('/about/');
-  for (const name of ['experience', 'education', 'tools', 'experience', 'about']) await page.locator('.tabs').getByRole('link', { name }).click();
+  for (const name of ['experience', 'education', 'skills', 'experience', 'about']) await page.locator('.tabs').getByRole('link', { name }).click();
   await expect(page.locator('.panes .output:visible')).toHaveCount(1);
-  await expect(page.locator('.command')).toHaveText(['cat about.txt', 'cat experience.txt', 'cat education.txt', 'ls tools']);
+  await expect(page.locator('.command')).toHaveText(['cat about.txt', 'cat experience.txt', 'cat education.txt', 'ls skills']);
 });
 
 test('About links to LinkedIn and GitHub', async ({ page }) => {

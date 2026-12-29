@@ -67,8 +67,8 @@ export const about = {
     { title: 'Specialization in Concrete Structures', place: 'Universidade Paulista', dates: '2016 to 2018' },
     { title: 'Bachelor’s in Civil Engineering', place: 'UNINOVAFAPI', dates: '2011 to 2016' },
   ]),
-  toolsTitle: 'Tools',
-  tools: [
+  skillsTitle: 'Skills',
+  skills: [
     { name: 'Code', items: 'TypeScript, Node.js (Express, Fastify), React, Go, Python (FastAPI), REST APIs' },
     { name: 'Practices', items: 'Domain-driven design (DDD), test-driven development (TDD), spec-driven development' },
     { name: 'DevOps and cloud', items: 'Azure, Terraform, GitHub Actions, Docker, AWS (S3, SQS, SNS, SES, EC2)' },

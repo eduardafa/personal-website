@@ -10,7 +10,7 @@ const tabs = [
   { id: 'bio', name: 'about', title: text.about, command: 'cat about.txt' },
   { id: 'experience', name: 'experience', title: about.experienceTitle, command: 'cat experience.txt' },
   { id: 'education', name: 'education', title: about.educationTitle, command: 'cat education.txt' },
-  { id: 'tools', name: 'tools', title: about.toolsTitle, command: 'ls tools' },
+  { id: 'skills', name: 'skills', title: about.skillsTitle, command: 'ls skills' },
 ];
 ---
 
@@ -37,9 +37,9 @@ const tabs = [
               {id === 'bio' && about.intro.map((paragraph) => <p>{paragraph}</p>)}
               {id === 'experience' && <Jobs entries={about.experience} />}
               {id === 'education' && <Jobs entries={about.education} />}
-              {id === 'tools' && (
+              {id === 'skills' && (
                 <dl>
-                  {about.tools.map(({ name, items }) => <div><dt class="dim">{name}</dt><dd>{items}</dd></div>)}
+                  {about.skills.map(({ name, items }) => <div><dt class="dim">{name}</dt><dd>{items}</dd></div>)}
                 </dl>
               )}
             </div>
