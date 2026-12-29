@@ -1,3 +1,4 @@
+import { links } from '../links';
 import { drums } from './demos/drums';
 import { snapfit } from './demos/snapfit';
 import { tennis } from './demos/tennis';
@@ -29,6 +30,7 @@ const aliases: Record<Slug, string[]> = {
 const verbs: Record<string, string> = {
   help: 'help', ajuda: 'help', open: 'open', abrir: 'open', close: 'close', exit: 'close', fechar: 'close',
   clear: 'clear', cls: 'clear', limpar: 'clear', about: 'about', sobre: 'about', ls: 'ls', whoami: 'whoami', github: 'github',
+  contact: 'contact', contato: 'contact', linkedin: 'contact',
 };
 
 const { t, about, projects } = JSON.parse(find(document, '#home-data').textContent!) as HomeData;
@@ -59,7 +61,7 @@ let wasNarrow = narrow();
 const plain = (text: string) => text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const suggestions = [
   ...projects.map(({ slug }) => `${t.commands.open} ${t.names[slug]}`),
-  t.commands.help, 'ls', 'whoami', 'github', ...(about ? [t.commands.about] : []), t.commands.close, t.commands.clear, 'cls',
+  t.commands.help, 'ls', 'whoami', t.commands.contact, 'github', ...(about ? [t.commands.about] : []), t.commands.close, t.commands.clear, 'cls',
   ...projects.map(({ slug }) => t.names[slug]),
 ];
 /** The other language's spellings, offered only when nothing above fits. */
@@ -146,12 +148,18 @@ function hide() {
   return true;
 }
 
-function print(command: string, answer: string) {
+/** Adds a command and its answer to the log. With a link, the answer becomes the link's text. */
+function print(command: string, answer: string, link?: string) {
   const entry = document.createElement('div');
   const line = document.createElement('p');
   const output = document.createElement('pre');
   line.textContent = `$ ${command}`;
-  output.textContent = answer;
+  if (link) {
+    const anchor = document.createElement('a');
+    anchor.href = link;
+    anchor.textContent = answer;
+    output.append(anchor);
+  } else output.textContent = answer;
   entry.append(line, output);
   log.append(entry);
   if (log.children.length > 50) log.firstElementChild?.remove();
@@ -162,7 +170,7 @@ function help() {
   const c = t.commands;
   const rows = [
     [`${c.open} ${t.nameArg}`, t.help.open], ['ls', t.help.ls], [c.close, t.help.close],
-    ...(about ? [[c.about, t.help.about]] : []), ['github', t.help.github], [`${c.clear}, cls`, t.help.clear], ...(touch ? [] : [['Tab', t.help.tab]]),
+    ...(about ? [[c.about, t.help.about]] : []), [c.contact, t.help.contact], ['github', t.help.github], [`${c.clear}, cls`, t.help.clear], ...(touch ? [] : [['Tab', t.help.tab]]),
   ];
   return rows.map(([name, text]) => name!.padEnd(14) + text).join('\n');
 }
@@ -180,7 +188,8 @@ function run(raw: string) {
   else if (verb === 'close') print(command, hide() ? t.closed : t.nothingOpen);
   else if (verb === 'ls') print(command, projects.map(({ slug }) => t.names[slug]).join('  '));
   else if (verb === 'whoami') print(command, t.whoami);
-  else if (verb === 'github') print(command, 'github.com/eduardafa');
+  else if (verb === 'github') print(command, 'github.com/eduardafa', links.github);
+  else if (verb === 'contact') print(command, 'linkedin.com/in/eduardafa', links.linkedin);
   else if (verb === 'help') print(command, help());
   else if (verb === 'about' && about) location.href = about;
   else if (verb === 'open') print(command, t.openWhat);

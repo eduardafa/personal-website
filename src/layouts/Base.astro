@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
+import { links } from '../links';
 import Flag from '../components/Flag.astro';
 import { path, showAbout, ui, type Lang } from '../i18n/ui';
 
@@ -79,6 +80,9 @@ const isCurrent = (p: string) => !noindex && (p === '' ? page === '' : page.star
             </a>
           ))
         }
+        {/* These stand in for the About page, which has its own contact section. */}
+        {!showAbout && <a href={links.linkedin}>LinkedIn</a>}
+        {!showAbout && <a class="github" href={links.github}>GitHub</a>}
       </nav>
       <a href={path(other, page)} lang={ui[other].htmlLang} hreflang={ui[other].htmlLang} aria-label={`${t.switchLanguage} (${other.toUpperCase()})`}>
         <Flag lang={other} />{other.toUpperCase()}
