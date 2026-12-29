@@ -78,6 +78,21 @@ export const about = {
     { title: 'Specialization in Concrete Structures', place: 'Universidade Paulista', dates: '2016 to 2018' },
     { title: 'Bachelor’s in Civil Engineering', place: 'UNINOVAFAPI', dates: '2011 to 2016' },
   ]),
+  career: [
+    ['Feb 2023', 'feat: join Enaimco, own DevOps and cloud'],
+    ['May 2022', 'feat: write Go at askLisa'],
+    ['Mar 2019', 'refactor: move from bridges to algorithms'],
+    ['May 2016', 'feat: become a civil structural engineer'],
+    ['Jan 2014', 'init: civil engineering intern'],
+  ],
+  glance: [
+    ['Role', 'Software Developer, DevOps & Cloud'],
+    ['Company', 'Enaimco'],
+    ['City', 'St. John’s, Canada'],
+    ['Uptime', '4+ years in software'],
+    ['Code', 'TypeScript, Node.js, Go, Python'],
+    ['Cloud', 'Azure, Terraform, GitHub Actions'],
+  ],
   skillsTitle: 'Skills',
   skills: [
     { name: 'Code', items: 'TypeScript, Node.js (Express, Fastify), React, Go, Python (FastAPI), REST APIs' },

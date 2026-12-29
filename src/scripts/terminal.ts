@@ -9,6 +9,9 @@ import { tour, type Stop } from './tour';
 export interface HomeData {
   t: Terminal;
   about: string;
+  career: string;
+  glance: string;
+  files: Record<string, { text: string; page: string }>;
   projects: { slug: Slug; title: string; tagline: string; stack: string; page: string; repo: string; live?: string; tour: Stop[] }[];
 }
 type Slug = keyof Terminal['names'];
@@ -27,13 +30,13 @@ const aliases: Record<Slug, string[]> = {
 };
 const verbs: Record<string, string> = {
   help: 'help', open: 'open', play: 'play', close: 'close', exit: 'close',
-  clear: 'clear', cls: 'clear', about: 'about', ls: 'ls', whoami: 'whoami', github: 'github',
+  clear: 'clear', cls: 'clear', about: 'about', cat: 'cat', git: 'git', neofetch: 'neofetch', ls: 'ls', whoami: 'whoami', github: 'github',
   contact: 'contact', linkedin: 'contact',
   resume: 'resume', cv: 'resume', sudo: 'sudo',
 };
 const unlisted = ['sudo', 'resume'];
 
-const { t, about, projects } = JSON.parse(find(document, '#home-data').textContent!) as HomeData;
+const { t, about, career, glance, files, projects } = JSON.parse(find(document, '#home-data').textContent!) as HomeData;
 const shell = find<HTMLElement>(document, '#shell');
 const term = find<HTMLElement>(document, '#terminal');
 const pane = find<HTMLElement>(document, '#demo');
@@ -48,9 +51,18 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
 const narrow = () => innerWidth < 560;
 const promptStripPx = 104;
+const drum = String.raw`   \\    //
+ .--\\--//--.
+(____________)
+|\  /\  /\  /|
+| \/  \/  \/ |
+|____________|
+ '----------'`;
 const placeholder = touch ? t.placeholderTouch : t.placeholder;
 
 const spent: number[] = [];
+const past: string[] = [];
+let recalled: { index: number; draft: string } | null = null;
 let open: Slug | null = null;
 let playing = false;
 let stop: (() => void) | null = null;
@@ -62,13 +74,18 @@ const plain = (text: string) => text.trim().toLowerCase().normalize('NFD').repla
 const suggestions = [
   ...projects.map(({ slug }) => `${t.commands.open} ${t.names[slug]}`),
   t.commands.help, 'ls', 'whoami', t.commands.contact, 'github', t.commands.about, t.commands.close, t.commands.clear, 'cls',
+  ...Object.keys(files).map((name) => `cat ${name}`), 'git log', 'neofetch',
   ...projects.map(({ slug }) => t.names[slug]),
   ...projects.map(({ slug }) => `${t.commands.play} ${t.names[slug]}`),
 ];
 const otherSpellings = [
   ...['open', 'play'].flatMap((verb) => projects.flatMap(({ slug }) => aliases[slug].map((name) => `${verb} ${name}`))),
+  ...Object.keys(files).filter((name) => !verbs[name]), 'ls skills',
   ...Object.keys(verbs).filter((word) => !unlisted.includes(verbs[word]!)),
 ];
+
+const fileName = (word: string) => word.replace(/\.txt$/, '');
+const findFile = (word: string) => (Object.hasOwn(files, fileName(word)) ? files[fileName(word)] : undefined);
 
 function findProject(word: string) {
   if (!word) return undefined;
@@ -92,6 +109,11 @@ function arrange() {
 function scrollToPrompt() {
   log.scrollTop = log.scrollHeight;
   term.scrollTop = term.scrollHeight;
+}
+function showLastAnswer() {
+  scrollToPrompt();
+  const answer = log.lastElementChild as HTMLElement | null;
+  if (answer && answer.offsetHeight > log.clientHeight) log.scrollTop += answer.getBoundingClientRect().top - log.getBoundingClientRect().top;
 }
 
 const startingPlace = (): Place => (narrow() ? { side: 'top', size: 1 / 3 } : { side: 'left', size: playing || innerWidth < 1000 ? 0.5 : 0.4 });
@@ -167,7 +189,7 @@ function hide() {
   return true;
 }
 
-function print(command: string, answer: string, link?: string) {
+function print(command: string, answer: string, link?: string, afterLink = '') {
   const entry = document.createElement('div');
   const line = document.createElement('p');
   const output = document.createElement('pre');
@@ -177,21 +199,22 @@ function print(command: string, answer: string, link?: string) {
     const anchor = document.createElement('a');
     anchor.href = link;
     anchor.textContent = link.replace(/^https:\/\/(www\.)?/, '');
-    output.append(anchor);
+    output.append(anchor, afterLink);
   }
   entry.append(line, output);
   log.append(entry);
   if (log.children.length > 50) log.firstElementChild?.remove();
-  spent.push(Math.ceil((command.length + answer.length) / 4));
+  spent.push(Math.ceil((command.length + output.textContent.length) / 4));
+  return output;
 }
 
 function help() {
   const c = t.commands;
   const rows = [
     [`${c.open} ${t.nameArg}`, t.help.open], ['ls', t.help.ls], [`${c.play} ${t.nameArg}`, t.help.play], [c.close, t.help.close],
-    [c.about, t.help.about], [c.contact, t.help.contact], ['github', t.help.github], [`${c.clear}, cls`, t.help.clear], ...(touch ? [] : [['Tab', t.help.tab]]),
+    [`cat ${t.nameArg}`, Object.keys(files).join(', ')], [`${c.contact}, github`, t.help.contact], ['git log', t.help.gitLog], ['neofetch', t.help.neofetch], [`${c.clear}, cls`, t.help.clear], ...(touch ? [] : [['Tab, Up', t.help.keys]]),
   ];
-  return rows.map(([name, text]) => name!.padEnd(14) + text).join('\n');
+  return rows.map(([name, text]) => name!.padEnd(17) + text).join('\n');
 }
 
 function run(raw: string) {
@@ -199,13 +222,28 @@ function run(raw: string) {
   if (!command) return;
   const [first = '', second = ''] = plain(command).split(/\s+/);
   const verb = verbs[first];
+  const file = verb === 'cat' || verb === 'ls' ? findFile(second) : verb ? undefined : findFile(first);
+  if (file) {
+    print(command, `${t.readMore} `, file.page, `\n${file.text}`);
+    showLastAnswer();
+    return;
+  }
   const project = verb === 'open' || verb === 'play' ? findProject(second) : verb ? undefined : findProject(first);
   if (project) {
     print(command, t.opened);
     show(project, verb === 'play');
   } else if (verb === 'clear') log.replaceChildren();
   else if (verb === 'close') print(command, hide() ? t.closed : t.nothingOpen);
+  else if (verb === 'cat') print(command, second ? `cat: ${second}: ${t.noFile}` : t.catWhat);
   else if (verb === 'ls') print(command, projects.map(({ slug }) => t.names[slug]).join('  '));
+  else if (verb === 'git') print(command, second === 'log' ? career : t.gitWhat);
+  else if (verb === 'neofetch') {
+    const art = document.createElement('span');
+    art.className = 'art';
+    art.setAttribute('aria-hidden', 'true');
+    art.textContent = drum;
+    print(command, glance).prepend(art);
+  }
   else if (verb === 'whoami') print(command, t.whoami);
   else if (verb === 'github') print(command, '', links.github);
   else if (verb === 'contact') print(command, '', links.linkedin);
@@ -220,7 +258,21 @@ function run(raw: string) {
   else if (verb === 'open') print(command, t.openWhat);
   else if (verb === 'play') print(command, t.playWhat);
   else print(command, `${first}: ${t.notFound}`);
-  scrollToPrompt();
+  showLastAnswer();
+}
+
+function remember(command: string) {
+  recalled = null;
+  if (command.trim() && command !== past.at(-1)) past.push(command);
+}
+
+function recall(step: 1 | -1) {
+  const index = (recalled?.index ?? past.length) + step;
+  if (index < 0 || index > past.length) return;
+  recalled = { index, draft: recalled?.draft ?? input.value };
+  input.value = past[index] ?? recalled.draft;
+  cycle = null;
+  drawPrompt();
 }
 
 let cycle: { typed: string; index: number } | null = null;
@@ -268,6 +320,7 @@ async function type(command: string) {
     await wait(120);
   }
   input.value = '';
+  remember(command);
   run(command);
   typing = false;
   drawPrompt();
@@ -290,10 +343,12 @@ form.addEventListener('submit', (e) => {
   const command = input.value;
   cycle = null;
   input.value = '';
+  remember(command);
   run(command);
   drawPrompt();
 });
 input.addEventListener('input', () => {
+  recalled = null;
   cycle = null;
   drawPrompt();
 });
@@ -305,6 +360,11 @@ input.addEventListener('focus', () => {
   drawPrompt();
 });
 input.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (!typing) recall(e.key === 'ArrowUp' ? -1 : 1);
+    return;
+  }
   const atEnd = input.selectionStart === input.value.length;
   const next = e.key === 'Tab' && !e.shiftKey;
   if (!next && !(e.key === 'ArrowRight' && atEnd && !cycle)) return;
@@ -323,6 +383,7 @@ options.addEventListener('click', (e) => {
   if (!text || typing) return;
   cycle = null;
   input.value = '';
+  remember(text);
   run(text);
   drawPrompt();
 });
