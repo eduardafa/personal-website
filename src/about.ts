@@ -63,7 +63,18 @@ export const about = {
   ]),
   educationTitle: 'Education',
   education: entries([
-    { title: 'Master’s in Civil Engineering, oil reservoir simulation', place: 'Universidade Federal de Pernambuco', dates: '2019 to 2022' },
+    {
+      title: 'Master’s in Civil Engineering',
+      place: 'Universidade Federal de Pernambuco, Brazil',
+      dates: '2019 to 2022',
+      text: 'My area was the management and simulation of oil reservoirs, with studies for organizations such as Petrobras (Brazil) and Energi Simulation (Canada).',
+      points: [
+        ['Research', 'Computational optimization of location and flow control management in oil reservoirs.'],
+        ['Methods', 'Genetic algorithms, sequential quadratic programming, sequential approximate optimization and adaptive surrogate models.'],
+        ['Programming', 'More than three years of development and research in MATLAB.'],
+        ['Scholarship', 'Funded by FACEPE, the science and technology foundation of the state of Pernambuco.'],
+      ],
+    },
     { title: 'Specialization in Concrete Structures', place: 'Universidade Paulista', dates: '2016 to 2018' },
     { title: 'Bachelor’s in Civil Engineering', place: 'UNINOVAFAPI', dates: '2011 to 2016' },
   ]),

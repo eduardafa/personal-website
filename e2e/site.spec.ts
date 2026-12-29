@@ -291,7 +291,7 @@ test('About opens one tab at a time, and each has its own address', async ({ pag
   const shown = page.locator('.panes > section:visible');
   await expect(shown).toHaveCount(1);
   await expect(shown).toContainText('I’m a software developer');
-  for (const [name, content] of [['experience', 'May 2022 to Dec 2022'], ['education', 'Master’s in Civil Engineering'], ['skills', 'Terraform']] as const) {
+  for (const [name, content] of [['experience', 'May 2022 to Dec 2022'], ['education', 'Funded by FACEPE'], ['skills', 'Terraform']] as const) {
     await tab(name).click();
     await expect(page).toHaveURL(`/about/#${name}`);
     await expect(tab(name)).toHaveAttribute('aria-current', 'true');

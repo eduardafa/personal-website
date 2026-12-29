@@ -59,6 +59,8 @@ About has its real text (EDU-159), replacing "Under construction".
   cloud first. Earlier jobs have one or two sentences.
 - **Skills list what the resumes and LinkedIn name, plus the practices Eduarda added.** Practices are apart from code, and
   monitoring is apart from quality. Jira, Confluence, SonarCloud, Scrum, Kanban and MATLAB are left out to keep it short.
+- **The master's has its own details in Education**: area, methods, programming and scholarship. The research job in
+  Experience stays short.
 - **Jobs show months**, because a year alone hides how long a short job was. Education shows only years.
 - **Left out:** certificates, the engineering job's full duties, phone and email.
 - **The resume files aren't in the repository**, which is public, because they contain a phone number and an email
