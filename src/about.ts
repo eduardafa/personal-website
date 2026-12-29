@@ -46,7 +46,7 @@ export const about = {
         'Developed and documented REST APIs.',
         'Worked with the product team and stakeholders on new features and on scaling the product.',
         'Deployed to production through a CI/CD pipeline, with SonarCloud for code quality and New Relic for monitoring.',
-        'Gained brief experience with Docker and AWS: S3, SQS, SNS, SES and EC2.',
+        'Worked with Docker and AWS: S3, SQS, SNS, SES and EC2.',
         'Worked in Scrum and Kanban, with Jira and Confluence.',
       ],
     },
@@ -72,7 +72,7 @@ export const about = {
   toolsTitle: 'What I work with',
   tools: [
     { name: 'Code', items: 'TypeScript, Node.js (Express, Fastify), React, Go, Python' },
-    { name: 'DevOps and cloud', items: 'Azure, Terraform, GitHub Actions, Docker, AWS basics' },
+    { name: 'DevOps and cloud', items: 'Azure, Terraform, GitHub Actions, Docker, AWS' },
     { name: 'Data', items: 'MongoDB and MongoDB Atlas, Redis, PostgreSQL' },
     { name: 'Quality and monitoring', items: 'Playwright, Vitest, Mocha, Chai, SonarQube, New Relic, PostHog' },
     { name: 'Also', items: 'Claude Code, Linear, Linux' },
