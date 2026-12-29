@@ -313,7 +313,7 @@ test('About says it is under construction and links to LinkedIn and GitHub, whic
     await expect(page.getByRole('heading', { name: notice })).toBeVisible();
     const main = page.locator('main');
     await expect(main).not.toContainText('[');
-    await expect(main.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardafa');
+    await expect(main.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardandrade');
     await expect(main.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/eduardafa');
   }
 });
@@ -340,7 +340,7 @@ test('every page has its own language preview image for shared links', async ({ 
 });
 
 test('contact and github answer with a link', async ({ page }) => {
-  const linkedin = 'https://www.linkedin.com/in/eduardafa';
+  const linkedin = 'https://www.linkedin.com/in/eduardandrade';
   for (const [home, command] of [['/', 'contact'], ['/pt/', 'contato'], ['/', 'linkedin']] as const) {
     await page.goto(home);
     await run(page, command);
@@ -362,7 +362,7 @@ test('sudo and resume answer like a terminal, and stay out of help and suggestio
     await run(page, help);
     await expect(answer).not.toContainText(/sudo|resume|curriculo/);
     await run(page, hire);
-    await expect(answer.getByRole('link')).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardafa');
+    await expect(answer.getByRole('link')).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardandrade');
     await run(page, 'sudo rm -rf /');
     await expect(answer).toContainText('sudoers');
     await run(page, resume);
