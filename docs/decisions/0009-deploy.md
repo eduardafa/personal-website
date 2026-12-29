@@ -8,6 +8,8 @@
 - A merge to `main` deploys to `portfolio.eduardafa.workers.dev`, only if the type check, build and browser tests
   pass. The deployed files are the ones that were tested. Afterwards, the workflow checks that the live site answers.
 - There is no Worker script. Cloudflare serves the files, adds the trailing slash and shows the site's own 404 page.
+- GitHub only allows a merge to `main` after the `checks` (types, build, Chrome) and `other-browsers` (Firefox, Safari's
+  engine, iPhone) jobs pass. The preview isn't required, because Dependabot's pull requests don't get one.
 - The Cloudflare token is a secret of the `production` environment on GitHub, which only `main` can use. The account ID
   is a variable there, since it isn't sensitive.
 - Every pull request gets a live preview at `pr-<number>-portfolio.eduardafa.workers.dev`, as in the E-drum Practice
