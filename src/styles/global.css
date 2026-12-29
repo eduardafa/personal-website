@@ -125,14 +125,38 @@ main:focus { outline: none; }
 .seed .demo-body { opacity: 0; transition: none; }
 .demo-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .demo-top h2 { font-size: 1.25rem; line-height: 1.3; padding-top: 8px; }
-.demo-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.demo-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
 .demo-links a, .tap { display: inline-flex; align-items: center; min-height: 44px; }
 .demo-links [hidden] { display: none; }
-.demo-links #demo-live { color: var(--ink); font-weight: 700; }
+/* The app needs a large screen to fit here. Elsewhere, only its link is offered. */
+@media not all and (min-width: 1100px) and (min-height: 640px) { #demo-try { display: none; } }
+@media (min-width: 1100px) and (min-height: 640px) {
+  .row:has(#demo-try:not([hidden])) #demo-stack { display: none; } /* Room for four links in one row. */
+  #demo-try:not([hidden]) ~ #demo-live { border-color: #4a5255; background: var(--raised); color: var(--ink); font-weight: inherit; }
+}
+#stage iframe { flex: 1; width: 100%; border: 0; border-radius: 6px; background: #fff; }
+.trying .demo-body { gap: 12px; padding-block: 14px; }
 /* Above the row's own link. */
 .project-rows .live { position: relative; z-index: 1; }
 .demo-body > .row { align-items: center; }
 #stage { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+/* The tour: pictures of the real project, moved and zoomed by the script. */
+.view { position: relative; flex: 1; min-height: 90px; overflow: hidden; border-radius: 6px; cursor: pointer; }
+.view img { position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1); }
+.view.still img { transition: none; }
+/* Two lines, so the picture stays the same size from stop to stop. */
+.caption { min-height: 3.2em; text-wrap: balance; }
+.steps { display: flex; gap: 8px; margin-block: -12px; }
+.steps button { flex: 0 1 64px; min-width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.steps i { display: block; height: 4px; border-radius: 2px; background: linear-gradient(var(--cursor), var(--cursor)) no-repeat 0 / 0 100% #4a5255; }
+.steps.named { flex-wrap: wrap; gap: 4px 12px; margin-block: 0; }
+.steps.named button { flex: none; height: auto; min-height: 44px; font: inherit; font-size: 0.8125rem; line-height: 1; color: var(--dim); }
+.steps.named i { margin-bottom: 8px; }
+.steps.named button:hover, .steps.named [aria-current] { color: inherit; }
+.steps button:hover i { background-color: #727a76; }
+.steps [aria-current] i { background-size: 100% 100%; }
+.steps.playing [aria-current] i { animation: fill var(--pause) linear; }
+@keyframes fill { from { background-size: 0 100%; } }
 .big { font-size: clamp(1.625rem, 3vw, 2.5rem); line-height: 1.2; font-weight: 650; text-align: center; }
 
 .arrows { display: grid; grid-template: 'a top b' 56px 'left bottom right' 56px / 56px 56px 56px; gap: 8px; justify-content: center; }
@@ -171,13 +195,18 @@ main:focus { outline: none; }
   .arrows { grid-template: 'top bottom' 56px / 56px 56px; }
   .arrows .left, .arrows .right { display: none; }
   .demo-body { gap: 14px; padding-block: 16px; }
+  .caption { min-height: 4.8em; }
+  /* Named stops take two rows here, so the picture gets the tagline's place. */
+  #demo:has(.named) #demo-hint { display: none; }
 }
 /* Little height, such as a phone on its side: the controls matter more than the details. */
 @container (max-height: 420px) {
   .demo-body { gap: 8px; padding-block: 8px; }
   #demo-hint { font-size: 0.875rem; line-height: 1.4; }
-  #demo-stack { display: none; }
+  #demo-stack, #demo:has(.view) #demo-hint, #demo-live:not([hidden]) ~ #demo-repo { display: none; }
   #stage { gap: 8px; }
+  .steps.named { flex-wrap: nowrap; flex: none; overflow-x: auto; scrollbar-width: none; }
+  .caption { min-height: 2.8em; font-size: 0.875rem; line-height: 1.4; }
   .big { font-size: 1.375rem; }
   .arrows { grid-template: 'left top bottom right' 48px / 48px 48px 48px 48px; }
   .beats i { width: 18px; height: 18px; }
@@ -189,8 +218,10 @@ main:focus { outline: none; }
 @container (max-height: 300px) {
   .beats, .ends { display: none; }
   #demo-title { font-size: 0.9375rem; line-height: 1.3; }
-  .court { min-height: 84px; }
-  #stage .row { font-size: 0.875rem; }
+  .court { min-height: 72px; }
+  .view { min-height: 72px; }
+  #stage .row { font-size: 0.875rem; flex-wrap: nowrap; white-space: nowrap; }
+  #stage .row > :first-child { overflow: hidden; text-overflow: ellipsis; }
 }
 @container (max-height: 420px) and (max-width: 400px) {
   .arrows { grid-template: 'left top bottom right' 48px / auto auto auto auto; }
@@ -201,10 +232,6 @@ main:focus { outline: none; }
 @media (max-width: 430px) {
   .site { padding: 0 10px; gap: 0; font-size: 0.875rem; }
   .site a { padding: 0 5px; }
-}
-/* No room for it on the narrowest phones, where the `github` command still works. */
-@media (max-width: 359px) {
-  .site .github { display: none; }
 }
 
 /* Regular pages */
@@ -223,15 +250,13 @@ main:focus { outline: none; }
 .project-rows h2 a::after { content: ''; position: absolute; inset: 0; }
 .project-rows li { position: relative; display: grid; gap: 8px 28px; padding: 24px 0; border-top: 1px solid var(--line); }
 .page .project-rows h2 { margin: 0; }
-.project-rows img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 6px; }
-.stack, .period { color: var(--dim); font-size: 0.9375rem; }
-.jobs { list-style: none; margin: 0; padding: 0; }
-.jobs li { display: grid; gap: 0 28px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.page .jobs p { margin: 0.25rem 0; }
+.project-rows img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: left top; border-radius: 6px; }
+.stack { color: var(--dim); font-size: 0.9375rem; }
+.construction { margin-top: 1.5rem; padding: 20px 24px 12px; border: 1px dashed var(--dim); border-radius: 8px; }
+.construction h2 { margin-top: 0; }
 .not-found + .not-found { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
 @media (min-width: 700px) {
   .project-rows li { grid-template-columns: 260px minmax(0, 1fr); align-items: center; }
-  .jobs li { grid-template-columns: 140px minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {

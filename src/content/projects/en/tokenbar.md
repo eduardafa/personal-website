@@ -5,7 +5,16 @@ tagline: "Claude and Codex limits in your panel, before you hit them."
 order: 3
 stack: ["Python", "Rust", "GTK 4", "libcosmic"]
 image: ../../../assets/projects/tokenbar.png
-imageAlt: "TokenBar's popup with session and weekly limits and a daily cost chart, using demo data."
+imageAlt: "TokenBar's popup with session and weekly limits, using demo data."
+tour:
+  - text: "It opens from your Linux panel, one click away."
+    area: [0, 0, 100, 100]
+  - text: "How much of each limit is used, when it resets, and whether it will last."
+    area: [20.5, 48, 59, 52]
+  - text: "What your usage would cost, day by day."
+    area: [0, 0, 100, 100]
+    image: ../../../assets/projects/tokenbar-cost.png
+    imageAlt: "TokenBar's daily cost chart, using demo data."
 repo: https://github.com/eduardafa/tokenbar-linux
 ---
 

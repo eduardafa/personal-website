@@ -14,3 +14,4 @@ What was chosen, why, what else was considered, and what it costs.
 | [0008](0008-cursor-terminal.md) | Look: a quiet terminal whose cursor becomes each project | Accepted |
 | [0009](0009-deploy.md) | Every merge to `main` deploys to Cloudflare Workers | Accepted |
 | [0010](0010-preview-images.md) | Preview images are drawn by a script and committed | Accepted |
+| [0011](0011-real-projects.md) | Opening a project shows the real thing, and the games are extras | Accepted |

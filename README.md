@@ -1,10 +1,10 @@
 # Personal website
 
-Eduarda França's website: a quiet terminal whose cursor grows into a live demo of each project, plus regular
+Eduarda França's website: a quiet terminal whose cursor grows into a tour of each project, plus regular
 pages for projects and an about page. In English and Brazilian Portuguese.
 
 Built with [Astro](https://astro.build) and TypeScript. No UI framework, and no JavaScript beyond the
-home page's terminal and demos.
+home page's terminal, tours and games.
 
 ## Run it
 
@@ -33,9 +33,11 @@ Merging to `main` publishes the site once the checks pass. `pnpm run deploy` doe
 
 1. Add its two Markdown files. `tagline` is the short line on the home page.
 2. Add its command name to `terminal.names` in `src/i18n/ui.ts`, in both languages.
-3. Write its demo in `src/scripts/demos/` and list it in `src/scripts/terminal.ts`.
+3. Under `tour`, list what to show: a line of text and an `area` of the picture in percent (left, top, width, height).
+   Use a picture at least 1600 px wide, because the tour zooms in.
+4. Write its small game in `src/scripts/games/` and list it in `src/scripts/terminal.ts`.
 
-Links such as `/#tennis` open a demo right away.
+Links such as `/#tennis` open a project right away, and `/#play-tennis` its game.
 
 ## How it is organized
 
@@ -44,6 +46,7 @@ Links such as `/#tennis` open a demo right away.
 | `src/pages/` | Thin route files; `/pt/` mirrors the English pages |
 | `src/views/` | The actual pages, shared by both languages |
 | `src/scripts/terminal.ts` | Commands, the cursor and how the screen is shared |
-| `src/scripts/demos/` | One file per project demo |
+| `src/scripts/tour.ts` | Moves through a project's pictures |
+| `src/scripts/games/` | One small game per project |
 | `src/styles/global.css` | Colors, type and layout |
 | `docs/decisions/` | [Why things are the way they are](docs/decisions/README.md) |

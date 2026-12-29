@@ -21,7 +21,7 @@ const projects = await getProjects(lang);
       {
         projects.map(({ slug, entry: { data } }) => (
           <li>
-            <Image src={data.image} alt="" widths={[320, 640]} sizes="(min-width: 700px) 280px, 90vw" />
+            <Image src={data.image} alt="" width={640} height={400} fit="cover" position="left top" widths={[320, 640]} sizes="(min-width: 700px) 280px, 90vw" />
             <div>
               <h2><a href={path(lang, `projects/${slug}/`)}>{data.title}</a></h2>
               <p>{data.summary}</p>

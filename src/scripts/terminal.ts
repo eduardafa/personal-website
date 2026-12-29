@@ -1,19 +1,20 @@
 import { links } from '../links';
-import { drums } from './demos/drums';
-import { snapfit } from './demos/snapfit';
-import { tennis } from './demos/tennis';
-import { tokenbar } from './demos/tokenbar';
-import { find, type Demo, type Place, type Terminal } from './demos/types';
+import { drums } from './games/drums';
+import { snapfit } from './games/snapfit';
+import { tennis } from './games/tennis';
+import { tokenbar } from './games/tokenbar';
+import { find, type Demo, type Place, type Terminal } from './games/types';
+import { tour, type Stop } from './tour';
 
 export interface HomeData {
   t: Terminal;
-  /** Missing while the About page is hidden. */
-  about?: string;
-  projects: { slug: Slug; title: string; stack: string; page: string; repo: string; live?: string; }[];
+  about: string;
+  projects: { slug: Slug; title: string; tagline: string; stack: string; page: string; repo: string; live?: string; tour: Stop[] }[];
 }
 type Slug = keyof Terminal['names'];
 
-const demos: Record<Slug, { demo: Demo; hint: 'snapfit' | 'drums' | 'tokenbar' | 'tennis' }> = {
+/** Small games based on the projects. They are not the projects, and say so. */
+const games: Record<Slug, { demo: Demo; hint: 'snapfit' | 'drums' | 'tokenbar' | 'tennis' }> = {
   snapfit: { demo: snapfit, hint: 'snapfit' },
   'e-drum-practice-coach': { demo: drums, hint: 'drums' },
   tokenbar: { demo: tokenbar, hint: 'tokenbar' },
@@ -28,7 +29,7 @@ const aliases: Record<Slug, string[]> = {
 };
 /** Every spelling of a command works in both languages. */
 const verbs: Record<string, string> = {
-  help: 'help', ajuda: 'help', open: 'open', abrir: 'open', close: 'close', exit: 'close', fechar: 'close',
+  help: 'help', ajuda: 'help', open: 'open', abrir: 'open', play: 'play', jogar: 'play', close: 'close', exit: 'close', fechar: 'close',
   clear: 'clear', cls: 'clear', limpar: 'clear', about: 'about', sobre: 'about', ls: 'ls', whoami: 'whoami', github: 'github',
   contact: 'contact', contato: 'contact', linkedin: 'contact',
   resume: 'resume', curriculo: 'resume', cv: 'resume', sudo: 'sudo',
@@ -46,6 +47,7 @@ const input = find<HTMLInputElement>(document, '#command');
 const ghost = find<HTMLElement>(document, '#ghost');
 const cursor = find<HTMLElement>(document, '#cursor');
 const options = find<HTMLElement>(document, '#options');
+const tryButton = find<HTMLButtonElement>(document, '#demo-try');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
 /** An upright phone. Sideways phones and tablets have room for two columns. Matches the CSS breakpoint. */
@@ -56,6 +58,7 @@ const placeholder = touch ? t.placeholderTouch : t.placeholder;
 
 const spent: number[] = [];
 let open: Slug | null = null;
+let playing = false;
 let stop: (() => void) | null = null;
 let place: Place = { side: 'left', size: 0.5 };
 let typing = false;
@@ -64,13 +67,14 @@ let wasNarrow = narrow();
 const plain = (text: string) => text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const suggestions = [
   ...projects.map(({ slug }) => `${t.commands.open} ${t.names[slug]}`),
-  t.commands.help, 'ls', 'whoami', t.commands.contact, 'github', ...(about ? [t.commands.about] : []), t.commands.close, t.commands.clear, 'cls',
+  t.commands.help, 'ls', 'whoami', t.commands.contact, 'github', t.commands.about, t.commands.close, t.commands.clear, 'cls',
   ...projects.map(({ slug }) => t.names[slug]),
+  ...projects.map(({ slug }) => `${t.commands.play} ${t.names[slug]}`),
 ];
 /** The other language's spellings, offered only when nothing above fits. */
 const others = [
-  ...['open', 'abrir'].flatMap((verb) => projects.flatMap(({ slug }) => aliases[slug].map((name) => `${verb} ${name}`))),
-  ...Object.keys(verbs).filter((word) => !unlisted.includes(verbs[word]!) && (about || verbs[word] !== 'about')),
+  ...['open', 'abrir', 'play', 'jogar'].flatMap((verb) => projects.flatMap(({ slug }) => aliases[slug].map((name) => `${verb} ${name}`))),
+  ...Object.keys(verbs).filter((word) => !unlisted.includes(verbs[word]!)),
 ];
 
 function findProject(word: string) {
@@ -79,14 +83,14 @@ function findProject(word: string) {
   return exact ?? (word.length > 1 ? projects.find(({ slug }) => [slug, ...aliases[slug]].some((a) => a.startsWith(word))) : undefined);
 }
 
-/** Puts the terminal in its place and gives the demo the rest. */
+/** Puts the terminal in its place and gives the open project the rest. */
 function arrange() {
   const put = (el: HTMLElement, x: number, y: number, w: number, h: number) =>
     Object.assign(el.style, { left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` });
   if (!open) return put(term, 0, 0, 1, 1);
   const { side } = place;
-  // On an upright phone the demo gets everything but the prompt. Snapfit needs the terminal in view.
-  const strip = narrow() && open !== 'snapfit';
+  // On an upright phone the project gets everything but the prompt. Snapfit's game needs the terminal in view.
+  const strip = narrow() && !(playing && open === 'snapfit');
   const size = strip ? promptStrip / shell.clientHeight : place.size;
   const rest = 1 - size;
   if (side === 'left') put(term, 0, 0, size, 1), put(pane, size, 0, rest, 1);
@@ -99,13 +103,15 @@ function scrollToPrompt() {
   term.scrollTop = term.scrollHeight;
 }
 
-const startingPlace = (): Place => (narrow() ? { side: 'top', size: 1 / 3 } : { side: 'left', size: 0.5 });
+const startingPlace = (): Place => (narrow() ? { side: 'top', size: 1 / 3 } : { side: 'left', size: playing || innerWidth < 1000 ? 0.5 : 0.4 });
 
-/** Opens a project's demo, growing out of the cursor. */
-function show(project: HomeData['projects'][number]) {
+/** Opens a project's tour or its game, growing out of the cursor. */
+function show(project: HomeData['projects'][number], game: boolean) {
   stop?.();
-  const { demo, hint } = demos[project.slug];
-  if (!open || narrow()) place = startingPlace();
+  const { demo, hint } = games[project.slug];
+  const changed = game !== playing;
+  playing = game;
+  if (!open || changed || narrow() || pane.classList.contains('trying')) place = startingPlace();
   if (!open) {
     const from = cursor.getBoundingClientRect();
     const base = shell.getBoundingClientRect();
@@ -115,26 +121,49 @@ function show(project: HomeData['projects'][number]) {
     });
   }
   open = project.slug;
-  find(pane, '#demo-title').textContent = project.title;
+  find(pane, '#demo-title').textContent = game ? `${t.justForFun}: ${t.names[project.slug]}` : project.title;
   const words: { hint: string; hintTouch?: string } = t[hint];
-  find(pane, '#demo-hint').textContent = (touch && words.hintTouch) || words.hint;
+  find(pane, '#demo-hint').textContent = game ? `${(touch && words.hintTouch) || words.hint} ${t.notReal}` : project.tagline;
   find(pane, '#demo-stack').textContent = project.stack;
   find<HTMLAnchorElement>(pane, '#demo-page').href = project.page;
   find<HTMLAnchorElement>(pane, '#demo-repo').href = project.repo;
   const live = find<HTMLAnchorElement>(pane, '#demo-live');
   live.hidden = !project.live;
   if (project.live) live.href = project.live;
+  tryButton.hidden = game || !project.live;
   // A fresh stage drops the last demo's listeners.
   const stage = document.createElement('div');
   stage.id = 'stage';
   find(pane, '#stage').replaceWith(stage);
+  pane.classList.remove('trying');
   pane.hidden = false;
   cursor.classList.add('gone');
   pane.getBoundingClientRect(); // Applies the starting size before it animates.
   pane.classList.remove('seed');
   arrange();
   pane.scrollTop = 0;
-  stop = demo({ stage, pane, t, spent, narrow, place: () => place, move: (next) => ((place = next), arrange()) });
+  stop = game
+    ? demo({ stage, pane, t, spent, narrow, place: () => place, move: (next) => ((place = next), arrange()) })
+    : tour(stage, pane, project.tour, t.stops);
+  pane.focus({ preventScroll: true });
+}
+
+/** Swaps the open project's tour for the app itself. It loads only now, because it's a whole other site. */
+function tryHere() {
+  const project = projects.find(({ slug }) => slug === open);
+  if (!project?.live) return;
+  stop?.();
+  stop = null;
+  const frame = document.createElement('iframe');
+  Object.assign(frame, { src: project.live, title: project.title, allow: 'midi; autoplay' });
+  // Lets the app hear the keyboard without another click.
+  frame.addEventListener('load', () => frame.focus());
+  find(pane, '#stage').replaceChildren(frame);
+  find(pane, '#demo-hint').textContent = t.tryHint;
+  pane.classList.add('trying');
+  tryButton.hidden = true;
+  place = { side: 'left', size: 0.25 };
+  arrange();
   pane.focus({ preventScroll: true });
 }
 
@@ -144,6 +173,7 @@ function hide() {
   stop = null;
   open = null;
   pane.hidden = true;
+  find(pane, '#stage').replaceChildren(); // Stops an app that was open here.
   cursor.classList.remove('gone');
   arrange();
   // On a touch screen, focusing the prompt would open the keyboard.
@@ -173,8 +203,8 @@ function print(command: string, answer: string, link?: string) {
 function help() {
   const c = t.commands;
   const rows = [
-    [`${c.open} ${t.nameArg}`, t.help.open], ['ls', t.help.ls], [c.close, t.help.close],
-    ...(about ? [[c.about, t.help.about]] : []), [c.contact, t.help.contact], ['github', t.help.github], [`${c.clear}, cls`, t.help.clear], ...(touch ? [] : [['Tab', t.help.tab]]),
+    [`${c.open} ${t.nameArg}`, t.help.open], ['ls', t.help.ls], [`${c.play} ${t.nameArg}`, t.help.play], [c.close, t.help.close],
+    [c.about, t.help.about], [c.contact, t.help.contact], ['github', t.help.github], [`${c.clear}, cls`, t.help.clear], ...(touch ? [] : [['Tab', t.help.tab]]),
   ];
   return rows.map(([name, text]) => name!.padEnd(14) + text).join('\n');
 }
@@ -184,10 +214,10 @@ function run(raw: string) {
   if (!command) return;
   const [first = '', second = ''] = plain(command).split(/\s+/);
   const verb = verbs[first];
-  const project = verb === 'open' ? findProject(second) : verb ? undefined : findProject(first);
+  const project = verb === 'open' || verb === 'play' ? findProject(second) : verb ? undefined : findProject(first);
   if (project) {
     print(command, t.opened);
-    show(project);
+    show(project, verb === 'play');
   } else if (verb === 'clear') log.replaceChildren();
   else if (verb === 'close') print(command, hide() ? t.closed : t.nothingOpen);
   else if (verb === 'ls') print(command, projects.map(({ slug }) => t.names[slug]).join('  '));
@@ -201,8 +231,9 @@ function run(raw: string) {
     else print(command, t.notSudoer);
   }
   else if (verb === 'help') print(command, help());
-  else if (verb === 'about' && about) location.href = about;
+  else if (verb === 'about') location.href = about;
   else if (verb === 'open') print(command, t.openWhat);
+  else if (verb === 'play') print(command, t.playWhat);
   else print(command, `${first}: ${t.notFound}`);
   scrollToPrompt();
 }
@@ -260,6 +291,11 @@ async function type(command: string) {
   drawPrompt();
 }
 
+// Starts loading a project's pictures while the visitor is still deciding.
+find(document, '#project-links').addEventListener('pointerover', (e) => {
+  const slug = (e.target as Element).closest('a')?.dataset.slug;
+  for (const { image } of projects.find((p) => p.slug === slug)?.tour ?? []) new Image().src = image.src;
+});
 find(document, '#project-links').addEventListener('click', (event) => {
   const e = event as MouseEvent;
   const slug = (e.target as Element).closest('a')?.dataset.slug as Slug | undefined;
@@ -312,6 +348,7 @@ options.addEventListener('click', (e) => {
   run(text);
   drawPrompt();
 });
+tryButton.addEventListener('click', tryHere);
 find(pane, '#demo-close').addEventListener('click', () => run(t.commands.close));
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && open) run(t.commands.close);
@@ -338,6 +375,7 @@ term.addEventListener('transitionend', () => open && scrollToPrompt());
 arrange();
 drawPrompt();
 if (!touch) input.focus({ preventScroll: true });
-// A link such as /#tennis opens that demo right away.
-const linked = findProject(plain(decodeURIComponent(location.hash.slice(1))));
-if (linked) void type(`${t.commands.open} ${t.names[linked.slug]}`);
+// A link such as /#tennis opens that project right away, and /#play-tennis its game.
+const [, play, name = ''] = plain(decodeURIComponent(location.hash)).match(/^#(play-)?(.*)$/) ?? [];
+const linked = findProject(name);
+if (linked) void type(`${play ? t.commands.play : t.commands.open} ${t.names[linked.slug]}`);

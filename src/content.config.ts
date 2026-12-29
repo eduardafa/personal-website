@@ -15,7 +15,23 @@ const projects = defineCollection({
       stack: z.array(z.string()),
       image: image(),
       imageAlt: z.string(),
+      /** What the home page shows of the project: each stop is a line of text and a part of the picture. */
+      tour: z
+        .array(
+          z.object({
+            /** Shown on the stop's button, for projects with named parts such as tabs. */
+            name: z.string().optional(),
+            text: z.string(),
+            /** In percent: left, top, width, height. */
+            area: z.tuple([z.number(), z.number(), z.number(), z.number()]),
+            /** Another picture for this stop. */
+            image: image().optional(),
+            imageAlt: z.string().optional(),
+          }),
+        )
+        .min(1),
       repo: z.url(),
+      /** The app itself. The home page can also open it in a frame, so the app has to allow this site. */
       live: z.url().optional(),
     }),
 });
