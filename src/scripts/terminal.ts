@@ -47,6 +47,7 @@ const input = find<HTMLInputElement>(document, '#command');
 const ghost = find<HTMLElement>(document, '#ghost');
 const cursor = find<HTMLElement>(document, '#cursor');
 const options = find<HTMLElement>(document, '#options');
+const tryButton = find<HTMLButtonElement>(document, '#demo-try');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
 /** An upright phone. Sideways phones and tablets have room for two columns. Matches the CSS breakpoint. */
@@ -110,7 +111,7 @@ function show(project: HomeData['projects'][number], game: boolean) {
   const { demo, hint } = games[project.slug];
   const changed = game !== playing;
   playing = game;
-  if (!open || changed || narrow()) place = startingPlace();
+  if (!open || changed || narrow() || pane.classList.contains('trying')) place = startingPlace();
   if (!open) {
     const from = cursor.getBoundingClientRect();
     const base = shell.getBoundingClientRect();
@@ -129,10 +130,12 @@ function show(project: HomeData['projects'][number], game: boolean) {
   const live = find<HTMLAnchorElement>(pane, '#demo-live');
   live.hidden = !project.live;
   if (project.live) live.href = project.live;
+  tryButton.hidden = game || !project.live;
   // A fresh stage drops the last demo's listeners.
   const stage = document.createElement('div');
   stage.id = 'stage';
   find(pane, '#stage').replaceWith(stage);
+  pane.classList.remove('trying');
   pane.hidden = false;
   cursor.classList.add('gone');
   pane.getBoundingClientRect(); // Applies the starting size before it animates.
@@ -145,12 +148,32 @@ function show(project: HomeData['projects'][number], game: boolean) {
   pane.focus({ preventScroll: true });
 }
 
+/** Swaps the open project's tour for the app itself. It loads only now, because it's a whole other site. */
+function tryHere() {
+  const project = projects.find(({ slug }) => slug === open);
+  if (!project?.live) return;
+  stop?.();
+  stop = null;
+  const frame = document.createElement('iframe');
+  Object.assign(frame, { src: project.live, title: project.title, allow: 'midi; autoplay' });
+  // Lets the app hear the keyboard without another click.
+  frame.addEventListener('load', () => frame.focus());
+  find(pane, '#stage').replaceChildren(frame);
+  find(pane, '#demo-hint').textContent = t.tryHint;
+  pane.classList.add('trying');
+  tryButton.hidden = true;
+  place = { side: 'left', size: 0.25 };
+  arrange();
+  pane.focus({ preventScroll: true });
+}
+
 function hide() {
   if (!open) return false;
   stop?.();
   stop = null;
   open = null;
   pane.hidden = true;
+  find(pane, '#stage').replaceChildren(); // Stops an app that was open here.
   cursor.classList.remove('gone');
   arrange();
   // On a touch screen, focusing the prompt would open the keyboard.
@@ -325,6 +348,7 @@ options.addEventListener('click', (e) => {
   run(text);
   drawPrompt();
 });
+tryButton.addEventListener('click', tryHere);
 find(pane, '#demo-close').addEventListener('click', () => run(t.commands.close));
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && open) run(t.commands.close);

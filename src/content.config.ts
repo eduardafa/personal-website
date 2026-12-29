@@ -31,6 +31,7 @@ const projects = defineCollection({
         )
         .min(1),
       repo: z.url(),
+      /** The app itself. The home page can also open it in a frame, so the app has to allow this site. */
       live: z.url().optional(),
     }),
 });

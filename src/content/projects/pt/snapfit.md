@@ -2,7 +2,7 @@
 title: "Snapfit"
 summary: "Encaixe janelas em metades, terços e cantos no desktop COSMIC com um só atalho, como o Rectangle no Mac."
 tagline: "Encaixe janelas no COSMIC com um só atalho."
-order: 3
+order: 2
 stack: ["Rust", "libcosmic", "Wayland"]
 image: ../../../assets/projects/snapfit-shortcuts.png
 imageAlt: "A aba de atalhos do Snapfit: 24 posições de janela, cada uma com um desenho e suas teclas."

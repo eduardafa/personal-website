@@ -17,9 +17,12 @@ Herdr Tennis looked like Pong, and TokenBar like a single bar.
   motion it doesn't play by itself.
 - **The page stays dark and quiet**, so the color comes from the projects.
 - **The E-drum Practice Coach gets a large "Open the app" button**, since it's the one people can use right away.
+- **"Try it here" opens the coach inside the page**, on screens of at least 1100 by 640. It loads only when asked. The
+  coach allows only the live portfolio address to frame it, so it stays blank in pull request previews. "Open the app"
+  stays, because signing in may not work inside another site, and phones are too small for the frame.
 - **The games stay as extras**, behind `play tennis`, `play drums` and so on. Each says it is not the real project.
-- **Projects go from the most to the least complex:** E-drum Practice Coach, Eduarda's main project, then Herdr Tennis,
-  Snapfit and TokenBar. The intro names them in the same order.
+- **Projects go from the most to the least complex:** E-drum Practice Coach, Eduarda's main project, then Snapfit,
+  TokenBar and Herdr Tennis, which Eduarda calls very simple. The intro names them in the same order.
 - **Stops live in the project's Markdown**, as a line of text and an area of the picture in percent.
 - **Pictures are captured at two or three times the normal size**, from the current version of each app, so zooming
   stays sharp.

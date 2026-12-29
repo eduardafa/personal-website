@@ -2,7 +2,7 @@
 title: "Herdr Tennis"
 summary: "How I work: my coding agents, pull requests, Linear issues and notes in one window, so I can focus instead of switching tools."
 tagline: "How I work: agents, PRs and issues in one place."
-order: 2
+order: 4
 stack: ["JavaScript", "SVG", "GitHub CLI"]
 image: ../../../assets/projects/herdr-tennis.png
 imageAlt: "Herdr with the tennis layout: five agents on a court, and tabs for terminals, post-its, pull requests, diffs, worktrees, Linear and releases."

@@ -112,11 +112,11 @@ test('the Portuguese terminal understands Portuguese, English and accents', asyn
 });
 
 test('the main project comes first everywhere', async ({ page }) => {
-  const order = ['E-drum Practice Coach', 'Herdr Tennis', 'Snapfit', 'TokenBar for Linux'];
+  const order = ['E-drum Practice Coach', 'Snapfit', 'TokenBar for Linux', 'Herdr Tennis'];
   await page.goto('/');
   await expect(page.locator('#project-links b')).toHaveText(order);
   await run(page, 'ls');
-  await expect(page.locator('#log pre')).toHaveText('drums  tennis  snapfit  tokenbar');
+  await expect(page.locator('#log pre')).toHaveText('drums  snapfit  tokenbar  tennis');
   await page.goto('/projects/');
   await expect(page.locator('.project-rows h2')).toHaveText(order);
 });
@@ -274,6 +274,34 @@ test('the E-drum Practice Coach links to the live app everywhere it appears', as
   await page.goto('/#tennis');
   await expect(page.locator('#demo')).toBeVisible();
   await expect(page.locator('#demo-live')).toBeHidden();
+});
+
+test('the E-drum Practice Coach can be tried inside the site, and loads only when asked', async ({ page, isMobile }) => {
+  const app = 'https://e-drum-practice-coach.eduardafa.workers.dev/';
+  let loads = 0;
+  await page.route(`${app}**`, (route) => {
+    loads++;
+    return route.fulfill({ contentType: 'text/html', body: '<h1>The app</h1>' });
+  });
+  await page.goto('/#drums');
+  const tryHere = page.getByRole('button', { name: 'Try it here' });
+  await expect(page.locator('.view')).toBeVisible();
+  if (isMobile) return expect(tryHere).toBeHidden(); // Too small for the app.
+  expect(loads).toBe(0);
+  await tryHere.click();
+  await expect(page.frameLocator('#stage iframe').getByRole('heading', { name: 'The app' })).toBeVisible();
+  await expect(page.locator('#stage iframe')).toHaveAttribute('allow', /midi/);
+  await expect(page.locator('#demo-hint')).toContainText('Space (kick)');
+  await expect(tryHere).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Open the app' })).toBeVisible();
+  // Closing it stops the app, and opening the project again starts with the tour.
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await run(page, 'open drums');
+  await expect(page.locator('.view')).toBeVisible();
+  await expect(tryHere).toBeVisible();
+  await run(page, 'open tennis');
+  await expect(tryHere).toBeHidden();
 });
 
 test('About says it is under construction and links to LinkedIn and GitHub, which are not in the menu', async ({ page }) => {
