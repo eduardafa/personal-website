@@ -97,9 +97,12 @@ export const tennis: Demo = ({ stage, pane, t }) => {
     score.textContent = '0';
     agentWorks();
     ball = { x: 30, y: middle(me), vx: width * 0.55, vy: (Math.random() - 0.5) * height * 0.7 };
-    pane.focus({ preventScroll: true });
     button.classList.add('waiting');
     run();
+  };
+  const serveAndTakeFocus = () => {
+    serve();
+    pane.focus({ preventScroll: true });
   };
   const follow = (e: PointerEvent) => {
     me = clamp((e.clientY - canvas.getBoundingClientRect().top - racket / 2) / (height - racket));
@@ -120,9 +123,9 @@ export const tennis: Demo = ({ stage, pane, t }) => {
   canvas.addEventListener('pointermove', follow);
   canvas.addEventListener('pointerdown', (e) => {
     follow(e);
-    serve();
+    serveAndTakeFocus();
   });
-  button.addEventListener('click', serve);
+  button.addEventListener('click', serveAndTakeFocus);
   pane.addEventListener('keydown', onKey);
   pane.addEventListener('keyup', onKey);
   const resize = new ResizeObserver(measure);

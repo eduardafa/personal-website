@@ -136,6 +136,15 @@ test('with reduced motion, a tour waits for the visitor', async ({ page }) => {
   await expect(page.locator('.steps button').first()).toHaveAttribute('aria-current', 'step');
 });
 
+test('the automatic serve does not interrupt typing a command', async ({ page }) => {
+  await page.goto('/');
+  await run(page, 'play tennis');
+  await page.locator('#command').pressSequentially('open ');
+  await expect(page.locator('#stage .button')).toHaveClass(/waiting/);
+  await page.keyboard.type('drums');
+  await expect(page.locator('#command')).toHaveValue('open drums');
+});
+
 test('games say they are not the real project', async ({ page }) => {
   await page.goto('/');
   await run(page, 'play tennis');
