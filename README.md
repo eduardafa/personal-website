@@ -47,4 +47,3 @@ Links such as `/#tennis` open a project right away, and `/#play-tennis` its game
 | `src/scripts/tour.ts` | Moves through a project's pictures |
 | `src/scripts/games/` | One small game per project |
 | `src/styles/global.css` | Colors, type and layout |
-| `docs/decisions/` | [Why things are the way they are](docs/decisions/README.md) |
