@@ -20,19 +20,19 @@ const games: Record<Slug, { demo: Demo; hint: 'snapfit' | 'drums' | 'tokenbar' |
   tokenbar: { demo: tokenbar, hint: 'tokenbar' },
   'herdr-tennis': { demo: tennis, hint: 'tennis' },
 };
-/** Extra words that open a project, in either language. */
+/** Extra words that open a project. */
 const aliases: Record<Slug, string[]> = {
   snapfit: ['snap'],
-  'e-drum-practice-coach': ['drums', 'drum', 'edrum', 'coach', 'bateria'],
+  'e-drum-practice-coach': ['drums', 'drum', 'edrum', 'coach'],
   tokenbar: ['token', 'tokens'],
-  'herdr-tennis': ['tennis', 'tenis', 'herdr'],
+  'herdr-tennis': ['tennis', 'herdr'],
 };
-/** Every spelling of a command works in both languages. */
+/** Every spelling of a command. */
 const verbs: Record<string, string> = {
-  help: 'help', ajuda: 'help', open: 'open', abrir: 'open', play: 'play', jogar: 'play', close: 'close', exit: 'close', fechar: 'close',
-  clear: 'clear', cls: 'clear', limpar: 'clear', about: 'about', sobre: 'about', ls: 'ls', whoami: 'whoami', github: 'github',
-  contact: 'contact', contato: 'contact', linkedin: 'contact',
-  resume: 'resume', curriculo: 'resume', cv: 'resume', sudo: 'sudo',
+  help: 'help', open: 'open', play: 'play', close: 'close', exit: 'close',
+  clear: 'clear', cls: 'clear', about: 'about', ls: 'ls', whoami: 'whoami', github: 'github',
+  contact: 'contact', linkedin: 'contact',
+  resume: 'resume', cv: 'resume', sudo: 'sudo',
 };
 /** Left out of the suggestions: a surprise, and a command with nothing to show yet. */
 const unlisted = ['sudo', 'resume'];
@@ -71,9 +71,9 @@ const suggestions = [
   ...projects.map(({ slug }) => t.names[slug]),
   ...projects.map(({ slug }) => `${t.commands.play} ${t.names[slug]}`),
 ];
-/** The other language's spellings, offered only when nothing above fits. */
+/** Other spellings, offered only when nothing above fits. */
 const others = [
-  ...['open', 'abrir', 'play', 'jogar'].flatMap((verb) => projects.flatMap(({ slug }) => aliases[slug].map((name) => `${verb} ${name}`))),
+  ...['open', 'play'].flatMap((verb) => projects.flatMap(({ slug }) => aliases[slug].map((name) => `${verb} ${name}`))),
   ...Object.keys(verbs).filter((word) => !unlisted.includes(verbs[word]!)),
 ];
 
@@ -226,7 +226,7 @@ function run(raw: string) {
   else if (verb === 'contact') print(command, '', links.linkedin);
   else if (verb === 'resume') print(command, `${first}: eduarda.pdf: ${t.noFile}`);
   else if (verb === 'sudo') {
-    const hire = /^sudo (hire|contratar) eduarda\b/.test(plain(command));
+    const hire = /^sudo hire eduarda\b/.test(plain(command));
     if (hire) print(command, `${t.hired}\n`, links.linkedin);
     else print(command, t.notSudoer);
   }

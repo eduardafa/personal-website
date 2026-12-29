@@ -1,19 +1,13 @@
 import type { APIRoute } from 'astro';
-import { getProjects } from '../i18n/projects';
-import { path } from '../i18n/ui';
+import { getProjects } from '../projects';
 
-/** Every page in both languages, so search engines find them and pair the translations. */
+/** Every page, so search engines find them. */
 export const GET: APIRoute = async ({ site }) => {
-  const projects = (await getProjects('en')).map(({ slug }) => `projects/${slug}/`);
-  const pages = ['', 'projects/', ...projects, 'about/'];
-  const url = (lang: 'en' | 'pt', page: string) => new URL(path(lang, page), site).href;
-  const entries = pages.flatMap((page) => {
-    const pair = `<xhtml:link rel="alternate" hreflang="en" href="${url('en', page)}"/><xhtml:link rel="alternate" hreflang="pt-BR" href="${url('pt', page)}"/>`;
-    return (['en', 'pt'] as const).map((lang) => `<url><loc>${url(lang, page)}</loc>${pair}</url>`);
-  });
+  const projects = (await getProjects()).map(({ id }) => `projects/${id}/`);
+  const entries = ['', 'projects/', ...projects, 'about/'].map((page) => `<url><loc>${new URL(page, site).href}</loc></url>`);
   return new Response(
     `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${entries.join('\n')}
 </urlset>
 `,

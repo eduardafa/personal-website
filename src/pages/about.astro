@@ -1,5 +1,44 @@
 ---
-import About from '../views/About.astro';
+import { about } from '../about';
+import Base from '../layouts/Base.astro';
+import { links } from '../links';
+import { text } from '../text';
+
+const history = [
+  { title: about.experienceTitle, entries: about.experience },
+  { title: about.educationTitle, entries: about.education },
+];
 ---
 
-<About lang="en" />
+<Base title={text.about} description={about.description} page="about/">
+  <div class="page">
+    <h1>{text.about}</h1>
+    <p class="lead">{about.lead}</p>
+    <p class="actions">
+      <a class="button" href={links.linkedin}>LinkedIn</a>
+      <a class="button" href={links.github}>GitHub</a>
+    </p>
+    <div class="prose">{about.intro.map((paragraph) => <p>{paragraph}</p>)}</div>
+    {history.map(({ title, entries }) => (
+      <section class="history">
+        <h2>{title}</h2>
+        <ul>
+          {entries.map((entry) => (
+            <li>
+              <p class="years">{entry.years}</p>
+              <div>
+                <h3>{entry.title}</h3>
+                <p class="place">{entry.place}</p>
+                {entry.text && <p>{entry.text}</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <h2>{about.toolsTitle}</h2>
+    <dl class="tools">
+      {about.tools.map(({ name, items }) => <div><dt>{name}</dt><dd>{items}</dd></div>)}
+    </dl>
+  </div>
+</Base>

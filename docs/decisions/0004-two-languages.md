@@ -1,6 +1,6 @@
 # 0004: English at `/`, Portuguese at `/pt/`, missing translations fail the build
 
-- Status: Accepted
+- Status: Superseded by [0012](0012-english-only.md)
 - Date: 2026-12-28
 - Ticket: EDU-152
 

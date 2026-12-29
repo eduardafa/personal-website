@@ -1,0 +1,3 @@
+# The site was also in Portuguese until December 2026. Old links go to the same page in English.
+/pt / 301
+/pt/* /:splat 301

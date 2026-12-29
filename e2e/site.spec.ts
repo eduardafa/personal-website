@@ -10,32 +10,20 @@ async function run(page: Page, command: string) {
 const terminal = (page: Page) =>
   page.locator('#terminal').evaluate((el) => [el.style.left, el.style.top, el.style.width, el.style.height].map((v) => Math.round(parseFloat(v))));
 
-test('every page loads without errors or sideways scrolling, in both languages', async ({ page }) => {
+test('every page loads without errors or sideways scrolling', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   // Safari logs that it ignores interactive-widget, which is there for Chrome and Firefox on Android.
   page.on('console', (m) => m.type() === 'error' && !m.text().includes('interactive-widget') && errors.push(m.text()));
-  for (const prefix of ['/', '/pt/']) {
-    for (const path of pages) {
-      expect((await page.goto(prefix + path))?.status()).toBe(200);
-      await expect(page.locator('h1')).toHaveCount(1);
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(overflow, prefix + path).toBeLessThanOrEqual(0);
-    }
+  for (const path of pages) {
+    expect((await page.goto(`/${path}`))?.status()).toBe(200);
+    await expect(page.locator('h1')).toHaveCount(1);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, path).toBeLessThanOrEqual(0);
   }
   expect(errors).toEqual([]);
-});
-
-test('the language switch keeps you on the same page', async ({ page }) => {
-  await page.goto('/projects/snapfit/');
-  await expect(page.locator('.site > a')).toHaveText('PT');
-  await page.getByRole('link', { name: 'Português' }).click();
-  await expect(page).toHaveURL('/pt/projects/snapfit/');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
-  await page.getByRole('link', { name: 'English' }).click();
-  await expect(page).toHaveURL('/projects/snapfit/');
 });
 
 test('clicking a project types the command and opens the project, and Escape closes it', async ({ page }, info) => {
@@ -66,10 +54,10 @@ test('commands answer, complete with Tab and never run as HTML', async ({ page }
 });
 
 test('the name and projects stay in place while the log scrolls, and cls clears it', async ({ page }) => {
-  await page.goto('/pt/'); // The longer texts.
+  await page.goto('/');
   const places = () => Promise.all(['h1', '#project-links', '#project-links li:last-child'].map(async (s) => (await page.locator(s).boundingBox())!.y));
   const before = await places();
-  for (let i = 0; i < 12; i++) await run(page, i % 2 ? 'whoami' : 'ajuda');
+  for (let i = 0; i < 12; i++) await run(page, i % 2 ? 'whoami' : 'help');
   expect(await places()).toEqual(before);
   await expect(page.locator('#log > :last-child')).toBeInViewport();
   await expect(page.locator('#command')).toBeInViewport();
@@ -97,20 +85,6 @@ test('Tab goes through the suggestions, and clicking one runs it', async ({ page
   await expect(prompt).not.toBeFocused();
 });
 
-test('the Portuguese terminal understands Portuguese, English and accents', async ({ page }) => {
-  await page.goto('/pt/');
-  await run(page, 'abrir tênis');
-  await expect(page.getByRole('region', { name: 'Herdr Tennis' })).toBeVisible();
-  await run(page, 'open bateria');
-  await expect(page.getByRole('region', { name: 'E-drum Practice Coach' })).toBeVisible();
-  await run(page, 'jogar bateria');
-  await expect(page.getByRole('button', { name: 'Começar a batida' })).toBeVisible();
-  await run(page, 'fechar');
-  await expect(page.locator('#demo')).toBeHidden();
-  await run(page, 'sobre');
-  await expect(page).toHaveURL('/pt/about/');
-});
-
 test('the main project comes first everywhere', async ({ page }) => {
   const order = ['E-drum Practice Coach', 'Snapfit', 'TokenBar for Linux', 'Herdr Tennis'];
   await page.goto('/');
@@ -122,8 +96,8 @@ test('the main project comes first everywhere', async ({ page }) => {
 });
 
 test('opening a project shows its real pictures, and every stop can be reached', async ({ page }) => {
-  for (const [home, slug] of [['/', 'snapfit'], ['/pt/', 'drums'], ['/', 'tokenbar'], ['/pt/', 'tennis']] as const) {
-    await page.goto(`${home}#${slug}`);
+  for (const slug of ['snapfit', 'drums', 'tokenbar', 'tennis']) {
+    await page.goto(`/#${slug}`);
     const steps = page.locator('.steps button');
     await expect(steps.first()).toBeVisible();
     for (let i = 0; i < (await steps.count()); i++) {
@@ -305,21 +279,15 @@ test('the E-drum Practice Coach can be tried inside the site, and loads only whe
 });
 
 test('About shows experience, education and tools, and links to LinkedIn and GitHub, which are not in the menu', async ({ page }) => {
-  for (const [home, about, sections] of [
-    ['/', 'About', ['Experience', 'Education', 'What I work with']],
-    ['/pt/', 'Sobre', ['Experiência', 'Formação', 'Com o que trabalho']],
-  ] as const) {
-    await page.goto(home);
-    await expect(page.locator('.site').getByRole('link', { name: /LinkedIn|GitHub/ })).toHaveCount(0);
-    await page.locator('.site').getByRole('link', { name: about }).click();
-    await expect(page).toHaveURL(`${home}about/`);
-    const main = page.locator('main');
-    await expect(main.getByRole('heading', { level: 2 })).toHaveText(sections);
-    await expect(main.locator('.history li')).toHaveCount(7);
-    await expect(main).not.toContainText('[');
-    await expect(main.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardandrade');
-    await expect(main.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/eduardafa');
-  }
+  await page.goto('/');
+  await expect(page.locator('.site').getByRole('link', { name: /LinkedIn|GitHub/ })).toHaveCount(0);
+  await page.locator('.site').getByRole('link', { name: 'About' }).click();
+  await expect(page).toHaveURL('/about/');
+  const main = page.locator('main');
+  await expect(main.getByRole('heading', { level: 2 })).toHaveText(['Experience', 'Education', 'What I work with']);
+  await expect(main.locator('.history li')).toHaveCount(7);
+  await expect(main.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardandrade');
+  await expect(main.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/eduardafa');
 });
 
 test('the Herdr Tennis tour names and shows every tab', async ({ page }) => {
@@ -329,24 +297,21 @@ test('the Herdr Tennis tour names and shows every tab', async ({ page }) => {
   await expect(page.getByRole('img', { name: 'The Linear tab' })).toBeVisible();
 });
 
-test('every page has its own language preview image for shared links', async ({ page, request }) => {
+test('every page has a preview image for shared links', async ({ page, request }) => {
   const slugs = ['snapfit', 'e-drum-practice-coach', 'tokenbar', 'herdr-tennis'];
-  for (const lang of ['en', 'pt']) {
-    for (const path of ['', 'projects/', ...slugs.map((slug) => `projects/${slug}/`)]) {
-      await page.goto(`${lang === 'pt' ? '/pt/' : '/'}${path}`);
-      const image = new URL((await page.locator('meta[property="og:image"]').getAttribute('content'))!);
-      const name = slugs.find((slug) => path.includes(slug)) ?? 'home';
-      expect(image.pathname).toBe(`/preview/${lang}/${name}.png`);
-      const png = await (await request.get(image.pathname)).body();
-      expect([png.toString('latin1', 1, 4), png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(['PNG', 1200, 630]);
-    }
+  for (const path of ['', 'projects/', 'about/', ...slugs.map((slug) => `projects/${slug}/`)]) {
+    await page.goto(`/${path}`);
+    const image = new URL((await page.locator('meta[property="og:image"]').getAttribute('content'))!);
+    expect(image.pathname).toBe(`/preview/${slugs.find((slug) => path.includes(slug)) ?? 'home'}.png`);
+    const png = await (await request.get(image.pathname)).body();
+    expect([png.toString('latin1', 1, 4), png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(['PNG', 1200, 630]);
   }
 });
 
 test('contact and github answer with a link', async ({ page }) => {
   const linkedin = 'https://www.linkedin.com/in/eduardandrade';
-  for (const [home, command] of [['/', 'contact'], ['/pt/', 'contato'], ['/', 'linkedin']] as const) {
-    await page.goto(home);
+  for (const command of ['contact', 'linkedin']) {
+    await page.goto('/');
     await run(page, command);
     const answer = page.locator('#log a');
     await expect(answer).toHaveAttribute('href', linkedin);
@@ -357,24 +322,19 @@ test('contact and github answer with a link', async ({ page }) => {
 });
 
 test('sudo and resume answer like a terminal, and stay out of help and suggestions', async ({ page }) => {
-  for (const [home, help, hire, resume, missing] of [
-    ['/', 'help', 'sudo hire eduarda', 'resume', 'No such file'],
-    ['/pt/', 'ajuda', 'sudo contratar eduarda', 'currículo', 'Arquivo ou diretório não encontrado'],
-  ] as const) {
-    await page.goto(home);
-    const answer = page.locator('#log > :last-child pre');
-    await run(page, help);
-    await expect(answer).not.toContainText(/sudo|resume|curriculo/);
-    await run(page, hire);
-    await expect(answer.getByRole('link')).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardandrade');
-    await run(page, 'sudo rm -rf /');
-    await expect(answer).toContainText('sudoers');
-    await run(page, resume);
-    await expect(answer).toContainText(`eduarda.pdf: ${missing}`);
-    for (const start of ['su', 'res', 'cur']) {
-      await page.locator('#command').fill(start);
-      await expect(page.locator('#options button')).toHaveCount(0);
-    }
+  await page.goto('/');
+  const answer = page.locator('#log > :last-child pre');
+  await run(page, 'help');
+  await expect(answer).not.toContainText(/sudo|resume/);
+  await run(page, 'sudo hire eduarda');
+  await expect(answer.getByRole('link')).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardandrade');
+  await run(page, 'sudo rm -rf /');
+  await expect(answer).toContainText('sudoers');
+  await run(page, 'resume');
+  await expect(answer).toContainText('eduarda.pdf: No such file');
+  for (const start of ['su', 'res', 'cv']) {
+    await page.locator('#command').fill(start);
+    await expect(page.locator('#options button')).toHaveCount(0);
   }
 });
 
@@ -382,6 +342,6 @@ test('the sitemap lists pages that exist, and robots.txt points to it', async ({
   expect(await (await request.get('/robots.txt')).text()).toContain('/sitemap.xml');
   const xml = await (await request.get('/sitemap.xml')).text();
   const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => new URL(url!).pathname);
-  expect(paths).toContain('/pt/projects/snapfit/');
+  expect(paths).toContain('/projects/snapfit/');
   for (const path of paths) expect((await request.get(path)).status(), path).toBe(200);
 });

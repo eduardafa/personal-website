@@ -1,5 +1,93 @@
 ---
-import Home from '../views/Home.astro';
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { getProjects } from '../projects';
+import { text as t } from '../text';
+import type { HomeData } from '../scripts/terminal';
+
+const projects = await getProjects();
+/** The whole picture in full size, because the tour zooms in. It loads only when a project is opened. */
+const picture = async (src: ImageMetadata, alt: string) => ({
+  src: (await getImage({ src, format: 'webp', quality: 90 })).src,
+  width: src.width,
+  height: src.height,
+  alt,
+});
+const data = {
+  t: t.terminal,
+  about: '/about/',
+  projects: await Promise.all(projects.map(async ({ id: slug, data: project }) => ({
+    slug: slug as HomeData['projects'][number]['slug'],
+    title: project.title,
+    tagline: project.tagline,
+    stack: project.stack.slice(0, 3).join(', '),
+    page: `/projects/${slug}/`,
+    repo: project.repo,
+    live: project.live,
+    tour: await Promise.all(
+      project.tour.map(async ({ name, text, area, image, imageAlt }) => ({
+        name,
+        text,
+        area,
+        image: await picture(image ?? project.image, imageAlt ?? project.imageAlt),
+      })),
+    ),
+  }))),
+} satisfies HomeData;
+// "<" is escaped so no text can close the script tag.
+const json = JSON.stringify(data).replaceAll('<', '\\u003c');
 ---
 
-<Home lang="en" />
+<Base home>
+  <div id="shell">
+    <div id="terminal" tabindex="-1">
+      <div class="session">
+        <div class="hello">
+          <h1>Eduarda França</h1>
+          <p class="dim">{t.intro}</p>
+        </div>
+        <ul id="project-links" aria-label={t.projects}>
+          {
+            projects.map(({ id: slug, data: project }) => (
+              <li>
+                <a href={`/projects/${slug}/`} data-slug={slug}>
+                  <b>{project.title}</b>
+                  <span>{project.tagline}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <div id="log" class="js-only" aria-live="polite"></div>
+        <form id="prompt" class="js-only">
+          <span class="dim" aria-hidden="true">$</span>
+          <div class="line">
+            <input id="command" aria-label={t.terminal.command} maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" enterkeyhint="go" spellcheck="false" />
+            <span id="ghost" aria-hidden="true"></span>
+            <span id="cursor" aria-hidden="true"></span>
+          </div>
+        </form>
+        <div id="options" class="js-only" role="group" aria-label={t.terminal.suggestions}></div>
+      </div>
+    </div>
+    <section id="demo" tabindex="-1" aria-labelledby="demo-title" hidden>
+      <div class="demo-body">
+        <div class="demo-top">
+          <h2 id="demo-title"></h2>
+          <button type="button" class="button" id="demo-close">{t.terminal.closeButton}</button>
+        </div>
+        <p id="demo-hint" class="dim"></p>
+        <div id="stage"></div>
+        <p class="row dim">
+          <span id="demo-stack"></span>
+          <span class="demo-links"><button type="button" id="demo-try" class="button go" hidden>{t.tryHere}</button> <a id="demo-live" class="button go" hidden>{t.open}</a> <a id="demo-page">{t.terminal.more}</a> <a id="demo-repo">{t.source}</a></span>
+        </p>
+      </div>
+    </section>
+  </div>
+  <script type="application/json" id="home-data" is:inline set:html={json} />
+</Base>
+
+<script>
+  import '../scripts/terminal';
+</script>

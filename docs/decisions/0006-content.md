@@ -56,7 +56,7 @@ About has its real text (EDU-159), replacing "Under construction".
   different about Eduarda.
 - **Years, not months**, and one or two sentences for each job. LinkedIn has the full list.
 - **Left out:** certificates, the engineering job's full duties, disaster recovery details, phone and email.
-- **The text is in `src/about.ts`**, both languages side by side, so a missing translation fails the type check.
+- **The text is in `src/about.ts`**, apart from the page's layout.
 
 Considered: the full LinkedIn text (long, and already one click away), a timeline drawing, skill bars or percentages
 (they don't mean anything), and a photo.

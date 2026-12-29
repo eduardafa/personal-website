@@ -15,31 +15,27 @@ for (const [name, [width, height]] of Object.entries(phones)) {
     test.use({ viewport: { width, height } });
 
     test('pages fit the width, and links and buttons are big enough to tap', async ({ page }) => {
-      for (const prefix of ['/', '/pt/']) {
-        for (const path of pages) {
-          await page.goto(prefix + path);
-          const found = await page.evaluate(() => ({
-            sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-            // Rows on the projects page are tapped as a whole, and links inside text are exempt.
-            small: [...document.querySelectorAll<HTMLElement>('a, button')]
-              .filter((el) => el.checkVisibility() && !el.closest('.prose, .project-rows h2, .skip') && el.getBoundingClientRect().height < 44)
-              .map((el) => el.textContent),
-          }));
-          expect(found, prefix + path).toEqual({ sideways: 0, small: [] });
-        }
+      for (const path of pages) {
+        await page.goto(`/${path}`);
+        const found = await page.evaluate(() => ({
+          sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          // Rows on the projects page are tapped as a whole, and links inside text are exempt.
+          small: [...document.querySelectorAll<HTMLElement>('a, button')]
+            .filter((el) => el.checkVisibility() && !el.closest('.prose, .project-rows h2, .skip') && el.getBoundingClientRect().height < 44)
+            .map((el) => el.textContent),
+        }));
+        expect(found, path).toEqual({ sideways: 0, small: [] });
       }
     });
 
     for (const [demo, control] of Object.entries(controls)) {
       test(`${demo} fits on screen`, async ({ page }) => {
-        for (const home of ['/', '/pt/']) {
-          await page.goto(`${home}#${demo}`);
-          await expect(page.locator('#demo')).toBeVisible();
-          await page.waitForTimeout(700); // The pane's opening animation.
-          for (const part of await page.locator(control).all()) await expect(part).toBeInViewport({ ratio: 1 });
-          await expect(page.locator('#demo-close')).toBeInViewport({ ratio: 1 });
-          await expect(page.locator('#command')).toBeInViewport();
-        }
+        await page.goto(`/#${demo}`);
+        await expect(page.locator('#demo')).toBeVisible();
+        await page.waitForTimeout(700); // The pane's opening animation.
+        for (const part of await page.locator(control).all()) await expect(part).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('#demo-close')).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('#command')).toBeInViewport();
       });
     }
   });

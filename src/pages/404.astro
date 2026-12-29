@@ -1,18 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
-import { path, ui } from '../i18n/ui';
+import { text } from '../text';
 ---
 
-<Base lang="en" title={ui.en.notFoundTitle} noindex>
+<Base title={text.notFoundTitle} noindex>
   <div class="page">
-    {
-      (['en', 'pt'] as const).map((lang) => (
-        <section class="not-found" lang={ui[lang].htmlLang}>
-          <h1>{ui[lang].notFoundTitle}</h1>
-          <p>{ui[lang].notFoundText}</p>
-          <p><a href={path(lang)}>{ui[lang].notFoundLink}</a></p>
-        </section>
-      ))
-    }
+    <h1>{text.notFoundTitle}</h1>
+    <p>{text.notFoundText}</p>
+    <p><a href="/">{text.notFoundLink}</a></p>
   </div>
 </Base>

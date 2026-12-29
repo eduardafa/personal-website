@@ -5,5 +5,4 @@ export default defineConfig({
   trailingSlash: 'always',
   // The bar Astro shows at the bottom of the page in `pnpm dev`. Visitors never see it.
   devToolbar: { enabled: false },
-  i18n: { locales: ['en', 'pt'], defaultLocale: 'en' },
 });

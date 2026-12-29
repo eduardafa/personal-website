@@ -1,10 +1,10 @@
 /**
- * Draws the pictures shown when a link to the site is shared: one for the home page and one per project, in both
- * languages. Run `pnpm preview-images` after changing a title, a tagline or the intro, and commit the result.
+ * Draws the pictures shown when a link to the site is shared: one for the home page and one per
+ * project. Run `pnpm preview-images` after changing a title, a tagline or the intro, and commit the result.
  */
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
-import { ui, type Lang } from '../src/i18n/ui.ts';
+import { text } from '../src/text.ts';
 
 const font = readFileSync('node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2', 'base64');
 const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
@@ -40,21 +40,18 @@ async function draw(file: string, ...content: Parameters<typeof html>) {
   console.log(file);
 }
 
-for (const lang of ['en', 'pt'] satisfies Lang[]) {
-  const t = ui[lang];
-  const folder = `src/content/projects/${lang}`;
-  mkdirSync(`public/preview/${lang}`, { recursive: true });
-  await draw(`public/preview/${lang}/home.png`, 'Eduarda França', t.intro, '', 'portfolio');
-  for (const name of readdirSync(folder)) {
-    const slug = name.replace('.md', '');
-    const source = readFileSync(`${folder}/${name}`, 'utf8');
-    const field = (key: string) => {
-      const value = source.match(new RegExp(`^${key}: "(.*)"$`, 'm'))?.[1];
-      if (!value) throw new Error(`No ${key} in ${name}`);
-      return value;
-    };
-    const command = `${t.terminal.commands.open} ${t.terminal.names[slug as keyof typeof t.terminal.names]}`;
-    await draw(`public/preview/${lang}/${slug}.png`, field('title'), field('tagline'), command, 'Eduarda França');
-  }
+const folder = 'src/content/projects';
+mkdirSync('public/preview', { recursive: true });
+await draw('public/preview/home.png', 'Eduarda França', text.intro, '', 'portfolio');
+for (const name of readdirSync(folder)) {
+  const slug = name.replace('.md', '');
+  const source = readFileSync(`${folder}/${name}`, 'utf8');
+  const field = (key: string) => {
+    const value = source.match(new RegExp(`^${key}: "(.*)"$`, 'm'))?.[1];
+    if (!value) throw new Error(`No ${key} in ${name}`);
+    return value;
+  };
+  const command = `${text.terminal.commands.open} ${text.terminal.names[slug as keyof typeof text.terminal.names]}`;
+  await draw(`public/preview/${slug}.png`, field('title'), field('tagline'), command, 'Eduarda França');
 }
 await browser.close();

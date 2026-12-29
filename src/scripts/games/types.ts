@@ -1,6 +1,6 @@
-import type { Strings } from '../../i18n/ui';
+import type { text } from '../../text';
 
-export type Terminal = Strings['terminal'];
+export type Terminal = (typeof text)['terminal'];
 export type Side = 'left' | 'right' | 'top' | 'bottom';
 
 /** Where the terminal sits. The demo fills the rest. */
