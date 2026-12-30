@@ -74,7 +74,7 @@ const plain = (text: string) => text.trim().toLowerCase().normalize('NFD').repla
 const suggestions = [
   ...projects.map(({ slug }) => `${t.commands.open} ${t.names[slug]}`),
   t.commands.help, 'ls', 'whoami', t.commands.contact, 'github', t.commands.about, t.commands.close, t.commands.clear, 'cls',
-  ...Object.keys(files).map((name) => `cat ${name}`), 'git log', 'neofetch',
+  ...Object.keys(files).map((name) => `cat ${name}`), 'git log', 'neofetch', t.sudoHire,
   ...projects.map(({ slug }) => t.names[slug]),
   ...projects.map(({ slug }) => `${t.commands.play} ${t.names[slug]}`),
 ];
@@ -211,10 +211,10 @@ function print(command: string, answer: string, link?: string, afterLink = '') {
 function help() {
   const c = t.commands;
   const rows = [
-    [`${c.open} ${t.nameArg}`, t.help.open], ['ls', t.help.ls], [`${c.play} ${t.nameArg}`, t.help.play], [c.close, t.help.close],
+    [`${c.open} ${t.nameArg}`, t.help.open], [t.sudoHire, t.help.hire], ['ls', t.help.ls], [`${c.play} ${t.nameArg}`, t.help.play], [c.close, t.help.close],
     [`cat ${t.nameArg}`, Object.keys(files).join(', ')], [`${c.contact}, github`, t.help.contact], ['git log', t.help.gitLog], ['neofetch', t.help.neofetch], [`${c.clear}, cls`, t.help.clear], ...(touch ? [] : [['Tab, Up', t.help.keys]]),
   ];
-  return rows.map(([name, text]) => name!.padEnd(17) + text).join('\n');
+  return rows.map(([name, text]) => name!.padEnd(19) + text).join('\n');
 }
 
 function run(raw: string) {
@@ -249,8 +249,7 @@ function run(raw: string) {
   else if (verb === 'contact') print(command, '', links.linkedin);
   else if (verb === 'resume') print(command, `${first}: eduarda.pdf: ${t.noFile}`);
   else if (verb === 'sudo') {
-    const hire = /^sudo hire eduarda\b/.test(plain(command));
-    if (hire) print(command, `${t.hired}\n`, links.linkedin);
+    if (second === 'hire') print(command, `${t.hired}\n`, links.linkedin);
     else print(command, t.notSudoer);
   }
   else if (verb === 'help') print(command, help());
