@@ -35,7 +35,7 @@ const verbs: Record<string, string> = {
   resume: 'resume', cv: 'resume', sudo: 'sudo',
   pwd: 'pwd', cd: 'cd', echo: 'echo', date: 'date', history: 'history', rm: 'rm', vim: 'vim', vi: 'vim',
 };
-const unlisted = ['sudo', 'resume', 'pwd', 'cd', 'echo', 'date', 'history', 'rm', 'vim'];
+const unlisted = ['sudo', 'resume', 'pwd', 'echo', 'date', 'history', 'rm', 'vim'];
 
 const { t, about, career, glance, files, projects } = JSON.parse(find(document, '#home-data').textContent!) as HomeData;
 const shell = find<HTMLElement>(document, '#shell');
@@ -63,6 +63,7 @@ const drum = String.raw`   \\    //
 const spent: number[] = [];
 const past: string[] = [];
 let recalled: { index: number; draft: string } | null = null;
+let folder: Slug | 'home' = 'home';
 let open: Slug | null = null;
 let playing = false;
 let stop: (() => void) | null = null;
@@ -71,12 +72,17 @@ let typing = false;
 let wasNarrow = narrow();
 
 const hired = () => past.some((command) => plain(command).startsWith('sudo hire'));
-const placeholder = () => (past.length && !hired() ? t.placeholderNext : t.placeholder);
+const promptSign = () => (folder === 'home' ? '$' : `${t.names[folder]} $`);
+const placeholder = () => {
+  if (folder !== 'home') return t.placeholderFolder;
+  return past.length && !hired() ? t.placeholderNext : t.placeholder;
+};
 const plain = (text: string) => text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const suggestions = [
   ...projects.map(({ slug }) => `${t.commands.open} ${t.names[slug]}`),
   t.commands.help, 'ls', 'whoami', t.commands.contact, 'github', t.commands.about, t.commands.close, t.commands.clear, 'cls',
   ...Object.keys(files).map((name) => `cat ${name}`), 'git log', 'neofetch', t.sudoHire,
+  ...projects.map(({ slug }) => `cd ${t.names[slug]}`), 'cd ..',
   ...projects.map(({ slug }) => t.names[slug]),
   ...projects.map(({ slug }) => `${t.commands.play} ${t.names[slug]}`),
 ];
@@ -89,10 +95,11 @@ const otherSpellings = [
 const fileName = (word: string) => word.replace(/\.txt$/, '');
 const findFile = (word: string) => (Object.hasOwn(files, fileName(word)) ? files[fileName(word)] : undefined);
 
+const namedProject = (word: string) => projects.find(({ slug }) => [slug, t.names[slug], ...aliases[slug]].includes(word));
+
 function findProject(word: string) {
   if (!word) return undefined;
-  const exact = projects.find(({ slug }) => slug === word || aliases[slug].includes(word));
-  return exact ?? (word.length > 1 ? projects.find(({ slug }) => [slug, ...aliases[slug]].some((a) => a.startsWith(word))) : undefined);
+  return namedProject(word) ?? (word.length > 1 ? projects.find(({ slug }) => [slug, ...aliases[slug]].some((a) => a.startsWith(word))) : undefined);
 }
 
 function arrange() {
@@ -195,7 +202,7 @@ function print(command: string, answer: string, link?: string, afterLink = '') {
   const entry = document.createElement('div');
   const line = document.createElement('p');
   const output = document.createElement('pre');
-  line.textContent = `$ ${command}`;
+  line.textContent = `${promptSign()} ${command}`;
   output.textContent = answer;
   if (link) {
     const anchor = document.createElement('a');
@@ -213,7 +220,7 @@ function print(command: string, answer: string, link?: string, afterLink = '') {
 function help() {
   const c = t.commands;
   const rows = [
-    ['ls', t.help.ls],
+    [`ls, cd ${t.names['e-drum-practice-coach']}`, t.help.ls],
     [`${c.open} ${t.names['e-drum-practice-coach']}`, t.help.open],
     ['cat experience', t.help.cat],
     [t.sudoHire, t.help.hire],
@@ -226,11 +233,38 @@ function help() {
   return rows.map(([name, text]) => name!.padEnd(19) + text).join('\n');
 }
 
-function changeFolder(command: string, folder: string) {
-  const page = findFile(folder)?.page;
-  if (page) location.href = page;
-  else if (['', '~', '/', '.', '..'].includes(folder)) print(command, t.noPlaceLikeHome);
-  else print(command, `cd: ${folder}: ${t.noFile}`);
+function followPath(path: string): Slug | 'home' | undefined {
+  let here: Slug | 'home' = /^[~/]/.test(path) ? 'home' : folder;
+  for (const part of path.replace(t.folder, '').split('/')) {
+    if (['', '.'].includes(part)) continue;
+    const project = namedProject(part);
+    if (['~', '..'].includes(part)) here = 'home';
+    else if (project) here = project.slug;
+    else return undefined;
+  }
+  return here;
+}
+
+function changeFolder(command: string, path: string) {
+  const next = followPath(path || '~');
+  if (!next) return print(command, `cd: ${path}: ${findFile(path) ? t.notFolder : t.noFile}`);
+  print(command, next === 'home' && folder === 'home' ? t.noPlaceLikeHome : '');
+  folder = next;
+  find(form, '#folder').textContent = promptSign();
+}
+
+function list(command: string, path: string) {
+  const place = followPath(path || '.');
+  if (!place) print(command, `ls: ${path}: ${t.noFile}`);
+  else if (place === 'home') print(command, `${projects.map(({ slug }) => `${t.names[slug]}/`).join('  ')}\n${Object.keys(files).map((name) => `${name}.txt`).join('  ')}`);
+  else print(command, 'README.md');
+}
+
+function findReadme(path: string) {
+  const [, parent] = path.match(/^(.*?)readme(\.md)?$/) ?? [];
+  const place = parent === undefined ? undefined : followPath(parent);
+  const project = projects.find(({ slug }) => slug === place);
+  return project && { text: `${project.tagline}\n${project.stack}`, page: project.page };
 }
 
 function run(raw: string) {
@@ -238,20 +272,20 @@ function run(raw: string) {
   if (!command) return;
   const [first = '', second = ''] = plain(command).split(/\s+/);
   const verb = verbs[first];
-  const file = verb === 'cat' || verb === 'ls' ? findFile(second) : verb ? undefined : findFile(first);
+  const file = verb === 'cat' ? (findFile(second) ?? findReadme(second)) : verb === 'ls' ? findFile(second) : verb ? undefined : findFile(first);
   if (file) {
     print(command, `${t.readMore} `, file.page, `\n${file.text}`);
     showLastAnswer();
     return;
   }
-  const project = verb === 'open' || verb === 'play' || verb === 'cd' ? findProject(second) : verb ? undefined : findProject(first);
+  const project = verb === 'open' || verb === 'play' ? findProject(second || folder) : verb ? undefined : findProject(first);
   if (project) {
     print(command, t.opened);
     show(project, verb === 'play');
   } else if (verb === 'clear') log.replaceChildren();
   else if (verb === 'close') print(command, hide() ? t.closed : t.nothingOpen);
-  else if (verb === 'cat') print(command, second ? `cat: ${second}: ${t.noFile}` : t.catWhat);
-  else if (verb === 'ls') print(command, projects.map(({ slug }) => t.names[slug]).join('  '));
+  else if (verb === 'cat') print(command, second ? `cat: ${second}: ${followPath(second) ? t.isFolder : t.noFile}` : t.catWhat);
+  else if (verb === 'ls') list(command, second);
   else if (verb === 'git') print(command, second === 'log' ? career : t.gitWhat);
   else if (verb === 'neofetch') {
     const art = document.createElement('span');
@@ -268,7 +302,7 @@ function run(raw: string) {
     if (second === 'hire') print(command, `${t.hired}\n`, links.linkedin);
     else print(command, t.notSudoer);
   }
-  else if (verb === 'pwd') print(command, t.folder);
+  else if (verb === 'pwd') print(command, folder === 'home' ? t.folder : `${t.folder}/${t.names[folder]}`);
   else if (verb === 'cd') changeFolder(command, second);
   else if (verb === 'echo') print(command, command.slice(first.length).trim().replace(/^(["'])(.*)\1$/, '$2'));
   else if (verb === 'date') print(command, new Date().toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' }));

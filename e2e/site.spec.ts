@@ -85,7 +85,7 @@ test('the main project comes first everywhere', async ({ page }) => {
   const order = ['E-drum Practice Coach', 'Snapfit', 'TokenBar for Linux', 'Herdr Tennis'];
   await page.goto('/');
   await run(page, 'ls');
-  await expect(page.locator('#log pre')).toHaveText('drums  snapfit  tokenbar  tennis');
+  await expect(page.locator('#log pre')).toContainText('drums/  snapfit/  tokenbar/  tennis/');
   await page.goto('/projects/');
   await expect(page.locator('.project-rows h2')).toHaveText(order);
 });
@@ -467,10 +467,37 @@ test('everyday commands answer without being listed in help', async ({ page }) =
   await expect(answer).toContainText('8  history');
   await run(page, 'help');
   await expect(answer).not.toContainText(/pwd|echo|history|vim/);
-  await run(page, 'cd drums');
+});
+
+test('cd moves between folders, and only open opens a project', async ({ page }) => {
+  await page.goto('/');
+  const answer = page.locator('#log > :last-child pre');
+  const folder = page.locator('#folder');
+  for (const [command, prompt, reply] of [
+    ['cd drums', 'drums $', ''],
+    ['pwd', 'drums $', '/home/eduarda/portfolio/drums'],
+    ['ls', 'drums $', 'README.md'],
+    ['cat README.md', 'drums $', 'hears every drum hit'],
+    ['cd ../tennis/', 'tennis $', ''],
+    ['cat ../snapfit/readme.md', 'tennis $', 'Snap windows'],
+    ['cd ..', '$', ''],
+    ['ls', '$', 'experience.txt'],
+    ['ls snapfit', '$', 'README.md'],
+    ['cat drums', '$', 'Is a directory'],
+    ['cat readme', '$', 'No such file'],
+    ['cd experience', '$', 'Not a directory'],
+    ['cd ~/tokenbar', 'tokenbar $', ''],
+    ['cd', '$', ''],
+    ['cd /home/eduarda/portfolio/drums', 'drums $', ''],
+  ] as const) {
+    await run(page, command);
+    await expect(folder, command).toHaveText(prompt);
+    await expect(answer, command).toContainText(reply);
+  }
+  await expect(page.locator('#demo')).toBeHidden();
+  await expect(page.locator('#ghost')).toContainText('type open');
+  await run(page, 'open');
   await expect(page.locator('#demo-title')).toHaveText('E-drum Practice Coach');
-  await run(page, 'cd experience');
-  await expect(page).toHaveURL(/\/about\/#experience$/);
 });
 
 test('the sitemap lists pages that exist, and robots.txt points to it', async ({ request }) => {
