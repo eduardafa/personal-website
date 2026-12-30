@@ -425,18 +425,22 @@ test('git log tells the career, and neofetch shows a glance', async ({ page }, i
   else await expect(drum).toBeVisible();
 });
 
-test('sudo and resume answer like a terminal, and stay out of help and suggestions', async ({ page }) => {
+test('hire needs sudo, and hire, sudo and resume stay out of help', async ({ page }) => {
   await page.goto('/');
   const answer = page.locator('#log > :last-child pre');
   await run(page, 'help');
-  await expect(answer).not.toContainText(/sudo|resume/);
-  await run(page, 'sudo hire eduarda');
+  await expect(answer).not.toContainText(/hire|sudo|resume/);
+  await run(page, 'hire');
+  await expect(answer).toContainText('Permission denied');
+  await page.locator('#command').fill('su');
+  await expect(page.locator('#options button')).toHaveText(['sudo hire eduarda']);
+  await page.locator('#options button').click();
   await expect(answer.getByRole('link')).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardandrade');
   await run(page, 'sudo rm -rf /');
   await expect(answer).toContainText('sudoers');
   await run(page, 'resume');
   await expect(answer).toContainText('eduarda.pdf: No such file');
-  for (const start of ['su', 'res', 'cv']) {
+  for (const start of ['res', 'cv']) {
     await page.locator('#command').fill(start);
     await expect(page.locator('#options button')).toHaveCount(0);
   }

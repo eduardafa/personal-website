@@ -32,7 +32,7 @@ const verbs: Record<string, string> = {
   help: 'help', open: 'open', play: 'play', close: 'close', exit: 'close',
   clear: 'clear', cls: 'clear', about: 'about', cat: 'cat', git: 'git', neofetch: 'neofetch', ls: 'ls', whoami: 'whoami', github: 'github',
   contact: 'contact', linkedin: 'contact',
-  resume: 'resume', cv: 'resume', sudo: 'sudo',
+  resume: 'resume', cv: 'resume', hire: 'hire', sudo: 'sudo',
 };
 const unlisted = ['sudo', 'resume'];
 
@@ -80,7 +80,7 @@ const suggestions = [
 ];
 const otherSpellings = [
   ...['open', 'play'].flatMap((verb) => projects.flatMap(({ slug }) => aliases[slug].map((name) => `${verb} ${name}`))),
-  ...Object.keys(files).filter((name) => !verbs[name]), 'ls skills',
+  ...Object.keys(files).filter((name) => !verbs[name]), 'ls skills', t.sudoHire,
   ...Object.keys(verbs).filter((word) => !unlisted.includes(verbs[word]!)),
 ];
 
@@ -248,9 +248,9 @@ function run(raw: string) {
   else if (verb === 'github') print(command, '', links.github);
   else if (verb === 'contact') print(command, '', links.linkedin);
   else if (verb === 'resume') print(command, `${first}: eduarda.pdf: ${t.noFile}`);
+  else if (verb === 'hire') print(command, `${t.hireDenied} ${t.sudoHire}`);
   else if (verb === 'sudo') {
-    const hire = /^sudo hire eduarda\b/.test(plain(command));
-    if (hire) print(command, `${t.hired}\n`, links.linkedin);
+    if (verbs[second] === 'hire') print(command, `${t.hired}\n`, links.linkedin);
     else print(command, t.notSudoer);
   }
   else if (verb === 'help') print(command, help());

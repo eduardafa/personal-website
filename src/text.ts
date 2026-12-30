@@ -22,6 +22,8 @@ export const text = {
     closed: 'Closed.',
     nothingOpen: 'Nothing is open.',
     noFile: 'No such file or directory',
+    sudoHire: 'sudo hire eduarda',
+    hireDenied: 'Permission denied. Good idea, though. Try:',
     hired: 'Permission granted. Excellent decision. Next step:',
     notSudoer: 'visitor is not in the sudoers file. This incident will be reported.',
     openWhat: 'Open what? Try: open tennis',
