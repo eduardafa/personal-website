@@ -14,7 +14,7 @@ export const text = {
     suggestions: 'Suggestions',
     placeholder: 'type help',
     placeholderFolder: 'type open',
-    placeholderNext: 'now try sudo hire eduarda',
+    placeholderNext: 'try sudo hire eduarda',
     commands: { help: 'help', open: 'open', play: 'play', close: 'close', clear: 'clear', about: 'about', contact: 'contact' },
     names: { snapfit: 'snapfit', 'e-drum-practice-coach': 'drums', tokenbar: 'tokenbar', 'herdr-tennis': 'tennis' },
     help: { ls: 'look around', open: 'see a project', cat: 'read about me', hire: 'work with me', contact: 'find me', career: 'my career', play: 'a tiny game', clear: 'start over', keys: 'complete, repeat' },

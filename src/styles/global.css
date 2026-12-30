@@ -243,7 +243,7 @@ main:focus { outline: none; }
 html:not(.js) .panes > section + section { margin-top: 3rem; }
 .js .panes > section { scroll-margin-top: 100vh; }
 .command { min-height: 1.6em; margin-bottom: 1.25rem; }
-.command::before { content: '$ '; color: var(--dim); }
+.command::before { content: '~ $ '; color: var(--dim); }
 .typing .command::after { content: ''; display: inline-block; width: 1ch; height: 1.25em; margin-left: 2px; background: var(--cursor); vertical-align: text-bottom; }
 .output > p + p { margin-top: 0.9rem; }
 .jobs { padding: 0; list-style: none; }

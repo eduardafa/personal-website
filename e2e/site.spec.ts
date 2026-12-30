@@ -314,7 +314,7 @@ test('switching About tabs while one is typing leaves every command whole', asyn
   await page.goto('/about/');
   for (const name of ['experience', 'education', 'skills', 'experience', 'about']) await page.locator('.tabs').getByRole('link', { name }).click();
   await expect(page.locator('.panes .output:visible')).toHaveCount(1);
-  await expect(page.locator('.command')).toHaveText(['cat about.txt', 'cat experience.txt', 'cat education.txt', 'ls skills']);
+  await expect(page.locator('.command')).toHaveText(['cat about.txt', 'cat experience.txt', 'cat education.txt', 'cat skills.txt']);
 });
 
 test('About links to LinkedIn and GitHub', async ({ page }) => {
@@ -370,7 +370,7 @@ test('cat reads the About sections in the terminal', async ({ page }) => {
   for (const [name, content, address] of sections) {
     const command = `cat ${name}.txt`;
     await run(page, command);
-    await expect(page.locator('#log > :last-child p')).toHaveText(`$ ${command}`);
+    await expect(page.locator('#log > :last-child p')).toHaveText(`~ $ ${command}`);
     await expect(page.locator('#log > :last-child p')).toBeInViewport();
     await expect(answer).toContainText(content);
     await expect(answer.getByRole('link')).toHaveAttribute('href', address);
@@ -425,7 +425,7 @@ test('sudo hire is easy to find, and resume stays out of help', async ({ page })
   const hint = page.locator('#ghost');
   await expect(hint).toHaveText(/^\s*type help$/);
   await run(page, 'help');
-  await expect(hint).toContainText('now try sudo hire eduarda');
+  await expect(hint).toContainText('try sudo hire eduarda');
   await expect(answer).toContainText('sudo hire eduarda');
   await expect(answer).not.toContainText('resume');
   await page.locator('#command').fill('su');
@@ -469,32 +469,33 @@ test('cd moves between folders, and only open opens a project', async ({ page })
   const answer = page.locator('#log > :last-child pre');
   const folder = page.locator('#folder');
   for (const [command, prompt, reply] of [
-    ['cd drums', 'drums $', ''],
-    ['pwd', 'drums $', '/home/eduarda/drums'],
-    ['ls', 'drums $', 'README.md'],
-    ['cat README.md', 'drums $', 'hears every drum hit'],
-    ['cat about.txt', 'drums $', 'No such file'],
-    ['cat ../about.txt', 'drums $', 'software developer'],
-    ['cd tennis', 'drums $', 'No such file'],
-    ['open snapfit', 'drums $', 'open: snapfit: No such file'],
-    ['play tennis', 'drums $', 'play: tennis: No such file'],
-    ['cd ../tennis/', 'tennis $', ''],
-    ['cat ../snapfit/readme.md', 'tennis $', 'Snap windows'],
-    ['cd ..', '$', ''],
-    ['ls', '$', 'experience.txt'],
-    ['ls snapfit', '$', 'README.md'],
-    ['cat drums', '$', 'Is a directory'],
-    ['cat readme.md', '$', 'No such file'],
-    ['cat experience', '$', 'cat: experience: No such file'],
-    ['experience', '$', 'command not found'],
-    ['drums', '$', 'Is a directory'],
-    ['ls -la skills.txt', '$', 'skills.txt'],
-    ['cd /', '$', 'no place like home'],
-    ['ls ..', '$', 'Permission denied'],
-    ['cd experience.txt', '$', 'Not a directory'],
-    ['cd ~/tokenbar', 'tokenbar $', ''],
-    ['cd', '$', ''],
-    ['cd /home/eduarda/drums', 'drums $', ''],
+    ['cd drums', '~/drums $', ''],
+    ['pwd', '~/drums $', '/home/eduarda/drums'],
+    ['ls', '~/drums $', 'README.md'],
+    ['cat README.md', '~/drums $', 'hears every drum hit'],
+    ['cat about.txt', '~/drums $', 'No such file'],
+    ['cat ../about.txt', '~/drums $', 'software developer'],
+    ['cd tennis', '~/drums $', 'No such file'],
+    ['open snapfit', '~/drums $', 'open: snapfit: No such file'],
+    ['play tennis', '~/drums $', 'play: tennis: No such file'],
+    ['cd ../tennis/', '~/tennis $', ''],
+    ['cat ../snapfit/readme.md', '~/tennis $', 'Snap windows'],
+    ['cd ..', '~ $', ''],
+    ['ls', '~ $', 'experience.txt'],
+    ['ls snapfit', '~ $', 'README.md'],
+    ['cat drums', '~ $', 'Is a directory'],
+    ['cat readme.md', '~ $', 'No such file'],
+    ['cat experience', '~ $', 'cat: experience: No such file'],
+    ['experience', '~ $', 'command not found'],
+    ['drums', '~ $', 'Is a directory'],
+    ['ls -la skills.txt', '~ $', 'skills.txt'],
+    ['cd /', '~ $', 'no place like home'],
+    ['ls ..', '~ $', 'Permission denied'],
+    ['cd experience.txt', '~ $', 'Not a directory'],
+    ['cd ~/tokenbar', '~/tokenbar $', ''],
+    ['cd', '~ $', ''],
+    ['cd ~', '~ $', ''],
+    ['cd /home/eduarda/drums', '~/drums $', ''],
   ] as const) {
     await run(page, command);
     await expect(folder, command).toHaveText(prompt);

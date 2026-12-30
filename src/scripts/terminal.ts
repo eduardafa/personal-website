@@ -72,7 +72,7 @@ let typing = false;
 let wasNarrow = narrow();
 
 const hired = () => past.some((command) => plain(command).startsWith('sudo hire'));
-const promptSign = () => (folder === 'home' ? '$' : `${t.names[folder]} $`);
+const promptSign = () => (folder === 'home' ? '~ $' : `~/${t.names[folder]} $`);
 const placeholder = () => {
   if (folder !== 'home') return t.placeholderFolder;
   return past.length && !hired() ? t.placeholderNext : t.placeholder;
