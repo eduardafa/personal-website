@@ -20,10 +20,10 @@ const data = {
   career: about.career.map((commit) => commit.join('  ')).join('\n'),
   glance: ['eduarda@portfolio', ...about.glance.map(([name, value]) => `${name}: ${value}`)].join('\n'),
   files: {
-    about: { text: about.intro.join('\n\n'), page: '/about/' },
-    experience: { text: list(about.experience), page: '/about/#experience' },
-    education: { text: list(about.education), page: '/about/#education' },
-    skills: { text: about.skills.map(({ name, items }) => `${name}: ${items}`).join('\n'), page: '/about/#skills' },
+    'about.txt': { text: about.intro.join('\n\n'), page: '/about/' },
+    'experience.txt': { text: list(about.experience), page: '/about/#experience' },
+    'education.txt': { text: list(about.education), page: '/about/#education' },
+    'skills.txt': { text: about.skills.map(({ name, items }) => `${name}: ${items}`).join('\n'), page: '/about/#skills' },
   },
   projects: await Promise.all(projects.map(async ({ id: slug, data: project }) => ({
     slug: slug as HomeData['projects'][number]['slug'],

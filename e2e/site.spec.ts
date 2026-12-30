@@ -368,27 +368,22 @@ test('cat reads the About sections in the terminal', async ({ page }) => {
   const answer = page.locator('#log > :last-child pre');
   const sections = [['about', 'I’m a software developer', '/about/'], ['experience', 'May 2022 to Dec 2022', '/about/#experience'], ['education', 'Master’s in Civil Engineering', '/about/#education'], ['skills', 'Terraform', '/about/#skills']] as const;
   for (const [name, content, address] of sections) {
-    for (const command of [`cat ${name}`, `cat ${name}.txt`]) {
-      await run(page, command);
-      await expect(page.locator('#log > :last-child p')).toHaveText(`$ ${command}`);
-      await expect(page.locator('#log > :last-child p')).toBeInViewport();
-      await expect(answer).toContainText(content);
-      await expect(answer.getByRole('link')).toHaveAttribute('href', address);
-      await expect(answer.getByRole('link')).toBeInViewport();
-    }
-  }
-  for (const command of ['ls skills', 'experience']) {
+    const command = `cat ${name}.txt`;
     await run(page, command);
-    await expect(answer.getByRole('link')).toBeVisible();
+    await expect(page.locator('#log > :last-child p')).toHaveText(`$ ${command}`);
+    await expect(page.locator('#log > :last-child p')).toBeInViewport();
+    await expect(answer).toContainText(content);
+    await expect(answer.getByRole('link')).toHaveAttribute('href', address);
+    await expect(answer.getByRole('link')).toBeInViewport();
   }
   await run(page, 'cat');
-  await expect(answer).toHaveText('Read what? Try: cat experience');
+  await expect(answer).toHaveText('Read what? Try: cat about.txt');
   await run(page, 'cat constructor');
   await expect(answer).toHaveText('cat: constructor: No such file or directory');
   await page.locator('#command').fill('cat ex');
   await page.locator('#command').press('Tab');
-  await expect(page.locator('#command')).toHaveValue('cat experience');
-  await run(page, 'cat experience');
+  await expect(page.locator('#command')).toHaveValue('cat experience.txt');
+  await run(page, 'cat experience.txt');
   await answer.getByRole('link').click();
   await expect(page.locator('.panes > section:visible')).toContainText('Enaimco');
 });
@@ -452,7 +447,7 @@ test('everyday commands answer without being listed in help', async ({ page }) =
   await page.goto('/');
   const answer = page.locator('#log > :last-child pre');
   for (const [command, reply] of [
-    ['pwd', '/home/eduarda/portfolio'],
+    ['pwd', '/home/eduarda'],
     ['echo "Hello There"', 'Hello There'],
     ['date', String(new Date().getFullYear())],
     ['cd ..', 'no place like home'],
@@ -475,20 +470,29 @@ test('cd moves between folders, and only open opens a project', async ({ page })
   const folder = page.locator('#folder');
   for (const [command, prompt, reply] of [
     ['cd drums', 'drums $', ''],
-    ['pwd', 'drums $', '/home/eduarda/portfolio/drums'],
+    ['pwd', 'drums $', '/home/eduarda/drums'],
     ['ls', 'drums $', 'README.md'],
     ['cat README.md', 'drums $', 'hears every drum hit'],
+    ['cat about.txt', 'drums $', 'No such file'],
+    ['cat ../about.txt', 'drums $', 'software developer'],
+    ['cd tennis', 'drums $', 'No such file'],
     ['cd ../tennis/', 'tennis $', ''],
     ['cat ../snapfit/readme.md', 'tennis $', 'Snap windows'],
     ['cd ..', '$', ''],
     ['ls', '$', 'experience.txt'],
     ['ls snapfit', '$', 'README.md'],
     ['cat drums', '$', 'Is a directory'],
-    ['cat readme', '$', 'No such file'],
-    ['cd experience', '$', 'Not a directory'],
+    ['cat readme.md', '$', 'No such file'],
+    ['cat experience', '$', 'cat: experience: No such file'],
+    ['experience', '$', 'command not found'],
+    ['drums', '$', 'Is a directory'],
+    ['ls -la skills.txt', '$', 'skills.txt'],
+    ['cd /', '$', 'no place like home'],
+    ['ls ..', '$', 'Permission denied'],
+    ['cd experience.txt', '$', 'Not a directory'],
     ['cd ~/tokenbar', 'tokenbar $', ''],
     ['cd', '$', ''],
-    ['cd /home/eduarda/portfolio/drums', 'drums $', ''],
+    ['cd /home/eduarda/drums', 'drums $', ''],
   ] as const) {
     await run(page, command);
     await expect(folder, command).toHaveText(prompt);
@@ -496,6 +500,9 @@ test('cd moves between folders, and only open opens a project', async ({ page })
   }
   await expect(page.locator('#demo')).toBeHidden();
   await expect(page.locator('#ghost')).toContainText('type open');
+  await page.locator('#command').fill('cat r');
+  await page.locator('#command').press('Tab');
+  await expect(page.locator('#command')).toHaveValue('cat README.md');
   await run(page, 'open');
   await expect(page.locator('#demo-title')).toHaveText('E-drum Practice Coach');
 });
