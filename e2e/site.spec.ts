@@ -493,8 +493,8 @@ test('cd moves between folders, and only open opens a project', async ({ page })
     ['ls ..', 'eduarda@portfolio:~$', 'Permission denied'],
     ['cd experience.txt', 'eduarda@portfolio:~$', 'Not a directory'],
     ['cd ~/tokenbar', 'eduarda@portfolio:~/tokenbar$', ''],
-    ['cd', 'eduarda@portfolio:~$', ''],
-    ['cd ~', 'eduarda@portfolio:~$', ''],
+    ['cd', 'eduarda@portfolio:~$', 'no place like home'],
+    ['cd ~', 'eduarda@portfolio:~$', 'no place like home'],
     ['cd /home/eduarda/drums', 'eduarda@portfolio:~/drums$', ''],
   ] as const) {
     await run(page, command);

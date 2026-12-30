@@ -258,7 +258,7 @@ function changeFolder(command: string, path: string) {
   const next = followPath(path || '~');
   if (next === 'above') return print(command, t.noPlaceLikeHome);
   if (!next) return print(command, `cd: ${path}: ${findFile(path) ? t.notFolder : t.noFile}`);
-  print(command, '');
+  print(command, ['', '~', '~/'].includes(path) ? t.noPlaceLikeHome : '');
   folder = next;
   find(sign, 'b').textContent = folderPath();
 }
