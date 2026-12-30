@@ -425,13 +425,13 @@ test('git log tells the career, and neofetch shows a glance', async ({ page }, i
   else await expect(drum).toBeVisible();
 });
 
-test('hire needs sudo, and hire, sudo and resume stay out of help', async ({ page }) => {
+test('sudo hire is easy to find, and resume stays out of help', async ({ page }) => {
   await page.goto('/');
   const answer = page.locator('#log > :last-child pre');
+  await expect(page.locator('#ghost')).toContainText('sudo hire eduarda');
   await run(page, 'help');
-  await expect(answer).not.toContainText(/hire|sudo|resume/);
-  await run(page, 'hire');
-  await expect(answer).toContainText('Permission denied');
+  await expect(answer).toContainText('sudo hire eduarda');
+  await expect(answer).not.toContainText('resume');
   await page.locator('#command').fill('su');
   await expect(page.locator('#options button')).toHaveText(['sudo hire eduarda']);
   await page.locator('#options button').click();
