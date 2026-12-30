@@ -79,19 +79,14 @@ const placeholder = () => {
 };
 const plain = (text: string) => text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const suggestions = [
-  ...projects.map(({ slug }) => `${t.commands.open} ${t.names[slug]}`),
   t.commands.help, 'ls', 'whoami', t.commands.contact, 'github', t.commands.about, t.commands.close, t.commands.clear, 'cls',
   'git log', 'neofetch', t.sudoHire,
-  ...projects.map(({ slug }) => `${t.commands.play} ${t.names[slug]}`),
 ];
 const pathSuggestions = () =>
   folder === 'home'
-    ? [...Object.keys(files).map((name) => `cat ${name}`), ...projects.map(({ slug }) => `cd ${t.names[slug]}`)]
-    : ['cat README.md', 'cd ..'];
-const otherSpellings = [
-  ...['open', 'play'].flatMap((verb) => projects.flatMap(({ slug }) => aliases[slug].map((name) => `${verb} ${name}`))),
-  ...Object.keys(verbs).filter((word) => !unlisted.includes(verbs[word]!)),
-];
+    ? [...Object.keys(files).map((name) => `cat ${name}`), ...['cd', t.commands.open, t.commands.play].flatMap((verb) => projects.map(({ slug }) => `${verb} ${t.names[slug]}`))]
+    : [t.commands.open, t.commands.play, 'cat README.md', 'cd ..'];
+const otherSpellings = Object.keys(verbs).filter((word) => !unlisted.includes(verbs[word]!));
 
 function findProject(word: string) {
   if (!word) return undefined;
@@ -298,7 +293,7 @@ function run(raw: string) {
     showLastAnswer();
     return;
   }
-  const project = verb === 'open' || verb === 'play' ? (findProject(second) ?? projects.find(({ slug }) => slug === followPath(second))) : undefined;
+  const project = verb === 'open' || verb === 'play' ? projects.find(({ slug }) => slug === followPath(second)) : undefined;
   if (project) {
     print(command, t.opened);
     show(project, verb === 'play');
@@ -331,6 +326,7 @@ function run(raw: string) {
   else if (verb === 'vim') print(command, t.vim);
   else if (verb === 'help') print(command, help());
   else if (verb === 'about') location.href = about;
+  else if ((verb === 'open' || verb === 'play') && second && !followPath(second)) print(command, `${verb}: ${second}: ${t.noFile}`);
   else if (verb === 'open') print(command, t.openWhat);
   else if (verb === 'play') print(command, t.playWhat);
   else print(command, `${first}: ${followPath(first) ? t.isFolder : t.notFound}`);

@@ -476,6 +476,8 @@ test('cd moves between folders, and only open opens a project', async ({ page })
     ['cat about.txt', 'drums $', 'No such file'],
     ['cat ../about.txt', 'drums $', 'software developer'],
     ['cd tennis', 'drums $', 'No such file'],
+    ['open snapfit', 'drums $', 'open: snapfit: No such file'],
+    ['play tennis', 'drums $', 'play: tennis: No such file'],
     ['cd ../tennis/', 'tennis $', ''],
     ['cat ../snapfit/readme.md', 'tennis $', 'Snap windows'],
     ['cd ..', '$', ''],
@@ -505,6 +507,8 @@ test('cd moves between folders, and only open opens a project', async ({ page })
   await expect(page.locator('#command')).toHaveValue('cat README.md');
   await run(page, 'open');
   await expect(page.locator('#demo-title')).toHaveText('E-drum Practice Coach');
+  await run(page, 'open ../snapfit');
+  await expect(page.locator('#demo-title')).toHaveText('Snapfit');
 });
 
 test('the sitemap lists pages that exist, and robots.txt points to it', async ({ request }) => {
