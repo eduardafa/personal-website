@@ -55,18 +55,6 @@ const json = JSON.stringify(data).replaceAll('<', '\\u003c');
           <h1>Eduarda França</h1>
           <p class="dim">{t.intro}</p>
         </div>
-        <ul id="project-links" aria-label={t.projects}>
-          {
-            projects.map(({ id: slug, data: project }) => (
-              <li>
-                <a href={`/projects/${slug}/`} data-slug={slug}>
-                  <b>{project.title}</b>
-                  <span>{project.tagline}</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
         <div id="log" class="js-only" aria-live="polite"></div>
         <form id="prompt" class="js-only">
           <span class="dim" aria-hidden="true">$</span>
