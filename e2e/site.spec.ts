@@ -427,14 +427,17 @@ test('git log tells the career, and neofetch shows a glance', async ({ page }, i
 test('sudo hire is easy to find, and resume stays out of help', async ({ page }) => {
   await page.goto('/');
   const answer = page.locator('#log > :last-child pre');
-  await expect(page.locator('#ghost')).toContainText('help, or sudo hire eduarda');
+  const hint = page.locator('#ghost');
+  await expect(hint).toHaveText(/^\s*type help$/);
   await run(page, 'help');
+  await expect(hint).toContainText('now try sudo hire eduarda');
   await expect(answer).toContainText('sudo hire eduarda');
   await expect(answer).not.toContainText('resume');
   await page.locator('#command').fill('su');
   await expect(page.locator('#options button')).toHaveText(['sudo hire eduarda']);
   await page.locator('#options button').click();
   await expect(answer.getByRole('link')).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardandrade');
+  await expect(hint).toHaveText(/^\s*type help$/);
   await run(page, 'sudo rm -rf /');
   await expect(answer).toContainText('sudoers');
   await run(page, 'resume');

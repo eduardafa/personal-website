@@ -59,7 +59,6 @@ const drum = String.raw`   \\    //
 | \/  \/  \/ |
 |____________|
  '----------'`;
-const placeholder = touch ? t.placeholderTouch : t.placeholder;
 
 const spent: number[] = [];
 const past: string[] = [];
@@ -71,6 +70,8 @@ let place: Place = { side: 'left', size: 0.5 };
 let typing = false;
 let wasNarrow = narrow();
 
+const hired = () => past.some((command) => plain(command).startsWith('sudo hire'));
+const placeholder = () => (past.length && !hired() ? t.placeholderNext : t.placeholder);
 const plain = (text: string) => text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const suggestions = [
   ...projects.map(({ slug }) => `${t.commands.open} ${t.names[slug]}`),
@@ -310,7 +311,7 @@ function drawPrompt() {
   const value = input.value;
   const found = typing ? [] : matches(cycle?.typed ?? value);
   const rest = cycle ? '' : (found[0]?.slice(value.length) ?? '');
-  ghost.textContent = value ? ' '.repeat(value.length) + rest : `  ${placeholder}`;
+  ghost.textContent = value ? ' '.repeat(value.length) + rest : `  ${placeholder()}`;
   cursor.style.left = `${input.selectionStart ?? value.length}ch`;
   options.replaceChildren(
     ...found.map((text, i) => {

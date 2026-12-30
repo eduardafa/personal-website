@@ -12,8 +12,8 @@ export const text = {
   terminal: {
     command: 'Command',
     suggestions: 'Suggestions',
-    placeholder: 'type help, or sudo hire eduarda',
-    placeholderTouch: 'help, or sudo hire eduarda',
+    placeholder: 'type help',
+    placeholderNext: 'now try sudo hire eduarda',
     commands: { help: 'help', open: 'open', play: 'play', close: 'close', clear: 'clear', about: 'about', contact: 'contact' },
     names: { snapfit: 'snapfit', 'e-drum-practice-coach': 'drums', tokenbar: 'tokenbar', 'herdr-tennis': 'tennis' },
     help: { ls: 'my projects', open: 'see a project', cat: 'read about me', hire: 'work with me', contact: 'find me', career: 'my career', play: 'a tiny game', clear: 'start over', keys: 'complete, repeat' },
