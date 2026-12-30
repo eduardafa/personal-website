@@ -18,7 +18,7 @@ export interface HomeData {
 }
 type Slug = keyof Terminal['names'];
 type Folder = Slug | 'home';
-type Part = string | { link: string } | { run: string; text?: string; folder?: boolean } | { drawing: keyof typeof drawings };
+type Part = string | { link: string } | { run: string; text?: string; folder?: boolean } | { drawing: keyof typeof drawings } | { mascot: true } | { accent: string };
 interface Entry { path: string; command: string; answer: Part[] }
 
 const games: Record<Slug, { demo: Demo; hint: 'snapfit' | 'drums' | 'tokenbar' | 'tennis' }> = {
@@ -207,10 +207,16 @@ function draw(part: Part) {
     button.classList.toggle('folder', !!part.folder);
     return button;
   }
+  if ('accent' in part) {
+    const accent = document.createElement('span');
+    accent.className = 'accent';
+    accent.textContent = part.accent;
+    return accent;
+  }
   const art = document.createElement('span');
-  art.className = 'art';
+  art.className = 'mascot' in part ? 'mascot' : 'art';
   art.setAttribute('aria-hidden', 'true');
-  art.textContent = drawings[part.drawing];
+  if ('drawing' in part) art.textContent = drawings[part.drawing];
   return art;
 }
 
@@ -327,6 +333,12 @@ function list(command: string, path: string) {
   else print(command, { run: `cat ${t.names[place]}/README.md`, text: 'README.md' });
 }
 
+function claude(command: string, question: string) {
+  const { header, question: usualQuestion, hire, onlyDrawing, done } = t.claude;
+  const answer = question ? onlyDrawing : hire;
+  print(command, { mascot: true }, `${header}\n${folderPath()}\n\n> ${question || usualQuestion}\n\n● ${answer}\n\n`, { accent: '✻' }, ` ${done}`);
+}
+
 function today() {
   const [weekday, month, day, year, time] = new Date().toString().split(' ');
   return [weekday, month, day, time, year].join(' ');
@@ -359,7 +371,7 @@ function run(raw: string) {
   else if (verb === 'ls') list(command, second);
   else if (verb === 'git') print(command, second === 'log' ? career : t.gitWhat);
   else if (verb === 'neofetch') print(command, { drawing: 'e-drum-practice-coach' }, glance);
-  else if (verb === 'claude') print(command, { drawing: 'claude' }, second ? t.claudeAsked : t.claude);
+  else if (verb === 'claude') claude(command, command.slice(first.length).trim());
   else if (verb === 'whoami') print(command, t.whoami);
   else if (verb === 'github') print(command, { link: links.github });
   else if (verb === 'contact') print(command, { link: links.linkedin });
@@ -386,7 +398,8 @@ function run(raw: string) {
     if (guess) print(command, `${first}: ${t.notFound} ${t.didYouMean} `, { run: [guess, ...command.split(/\s+/).slice(1)].join(' ') }, '?');
     else print(command, `${first}: ${t.notFound} ${t.tryNext} `, { run: t.commands.help }, '.');
   }
-  showLastAnswer();
+  if (verb === 'claude') scrollToPrompt();
+  else showLastAnswer();
 }
 
 function remember(command: string) {

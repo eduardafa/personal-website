@@ -537,9 +537,19 @@ test('claude answers with a drawing and a joke', async ({ page }) => {
   const answer = page.locator('#log > :last-child pre');
   await run(page, 'claude');
   await expect(answer).toContainText('You should hire Eduarda');
-  await expect(answer.locator('.art')).toBeVisible();
-  await run(page, 'claude fix my bug');
+  await expect(answer.locator('.mascot')).toBeVisible();
+  await run(page, 'cd drums');
+  await run(page, 'claude fix my Bug');
+  await expect(answer).toContainText('~/drums');
+  await expect(answer).toContainText('> fix my Bug');
   await expect(answer).toContainText("I'm only a drawing");
+});
+
+test('the end of the claude joke shows on a short screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 420 });
+  await page.goto('/');
+  await run(page, 'claude');
+  await expect(page.locator('#log .accent')).toBeInViewport();
 });
 
 test('names in ls and help run when clicked, from any folder', async ({ page }) => {
