@@ -446,6 +446,31 @@ test('sudo hire is easy to find, and resume stays out of help', async ({ page })
   }
 });
 
+test('everyday commands answer without being listed in help', async ({ page }) => {
+  await page.goto('/');
+  const answer = page.locator('#log > :last-child pre');
+  for (const [command, reply] of [
+    ['pwd', '/home/eduarda/portfolio'],
+    ['echo "Hello There"', 'Hello There'],
+    ['date', String(new Date().getFullYear())],
+    ['cd ..', 'no place like home'],
+    ['cd nowhere', 'cd: nowhere: No such file'],
+    ['rm -rf /', 'read-only'],
+    ['vim', 'Just kidding'],
+    ['history', '1  pwd'],
+  ] as const) {
+    await run(page, command);
+    await expect(answer).toContainText(reply);
+  }
+  await expect(answer).toContainText('8  history');
+  await run(page, 'help');
+  await expect(answer).not.toContainText(/pwd|echo|history|vim/);
+  await run(page, 'cd drums');
+  await expect(page.locator('#demo-title')).toHaveText('E-drum Practice Coach');
+  await run(page, 'cd experience');
+  await expect(page).toHaveURL(/\/about\/#experience$/);
+});
+
 test('the sitemap lists pages that exist, and robots.txt points to it', async ({ request }) => {
   expect(await (await request.get('/robots.txt')).text()).toContain('/sitemap.xml');
   const xml = await (await request.get('/sitemap.xml')).text();

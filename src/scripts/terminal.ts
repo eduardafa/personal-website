@@ -33,8 +33,9 @@ const verbs: Record<string, string> = {
   clear: 'clear', cls: 'clear', about: 'about', cat: 'cat', git: 'git', neofetch: 'neofetch', ls: 'ls', whoami: 'whoami', github: 'github',
   contact: 'contact', linkedin: 'contact',
   resume: 'resume', cv: 'resume', sudo: 'sudo',
+  pwd: 'pwd', cd: 'cd', echo: 'echo', date: 'date', history: 'history', rm: 'rm', vim: 'vim', vi: 'vim',
 };
-const unlisted = ['sudo', 'resume'];
+const unlisted = ['sudo', 'resume', 'pwd', 'cd', 'echo', 'date', 'history', 'rm', 'vim'];
 
 const { t, about, career, glance, files, projects } = JSON.parse(find(document, '#home-data').textContent!) as HomeData;
 const shell = find<HTMLElement>(document, '#shell');
@@ -211,10 +212,23 @@ function print(command: string, answer: string, link?: string, afterLink = '') {
 function help() {
   const c = t.commands;
   const rows = [
-    [`${c.open} ${t.nameArg}`, t.help.open], [t.sudoHire, t.help.hire], ['ls', t.help.ls], [`${c.play} ${t.nameArg}`, t.help.play], [c.close, t.help.close],
-    [`cat ${t.nameArg}`, Object.keys(files).join(', ')], [`${c.contact}, github`, t.help.contact], ['git log', t.help.gitLog], ['neofetch', t.help.neofetch], [`${c.clear}, cls`, t.help.clear], ...(touch ? [] : [['Tab, Up', t.help.keys]]),
+    [`${c.open} ${t.names['e-drum-practice-coach']}`, t.help.open],
+    ['cat experience', t.help.cat],
+    [t.sudoHire, t.help.hire],
+    [`${c.contact}, github`, t.help.contact],
+    ['git log, neofetch', t.help.career],
+    [`${c.play} ${t.names['herdr-tennis']}`, t.help.play],
+    [c.clear, t.help.clear],
+    ...(touch ? [] : [['Tab, Up', t.help.keys]]),
   ];
   return rows.map(([name, text]) => name!.padEnd(19) + text).join('\n');
+}
+
+function changeFolder(command: string, folder: string) {
+  const page = findFile(folder)?.page;
+  if (page) location.href = page;
+  else if (['', '~', '/', '.', '..'].includes(folder)) print(command, t.noPlaceLikeHome);
+  else print(command, `cd: ${folder}: ${t.noFile}`);
 }
 
 function run(raw: string) {
@@ -228,7 +242,7 @@ function run(raw: string) {
     showLastAnswer();
     return;
   }
-  const project = verb === 'open' || verb === 'play' ? findProject(second) : verb ? undefined : findProject(first);
+  const project = verb === 'open' || verb === 'play' || verb === 'cd' ? findProject(second) : verb ? undefined : findProject(first);
   if (project) {
     print(command, t.opened);
     show(project, verb === 'play');
@@ -252,6 +266,13 @@ function run(raw: string) {
     if (second === 'hire') print(command, `${t.hired}\n`, links.linkedin);
     else print(command, t.notSudoer);
   }
+  else if (verb === 'pwd') print(command, t.folder);
+  else if (verb === 'cd') changeFolder(command, second);
+  else if (verb === 'echo') print(command, command.slice(first.length).trim().replace(/^(["'])(.*)\1$/, '$2'));
+  else if (verb === 'date') print(command, new Date().toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' }));
+  else if (verb === 'history') print(command, past.map((earlier, i) => `${String(i + 1).padStart(3)}  ${earlier}`).join('\n'));
+  else if (verb === 'rm') print(command, t.readOnly);
+  else if (verb === 'vim') print(command, t.vim);
   else if (verb === 'help') print(command, help());
   else if (verb === 'about') location.href = about;
   else if (verb === 'open') print(command, t.openWhat);
