@@ -52,7 +52,7 @@ test('commands answer, complete with Tab and never run as HTML', async ({ page }
 
 test('the name and intro stay in place while the log scrolls, and cls clears it', async ({ page }) => {
   await page.goto('/');
-  const places = () => Promise.all(['h1', '.hello p'].map(async (s) => (await page.locator(s).boundingBox())!.y));
+  const places = () => Promise.all(['h1', '.hello p:last-child'].map(async (s) => (await page.locator(s).boundingBox())!.y));
   const before = await places();
   for (let i = 0; i < 12; i++) await run(page, i % 2 ? 'whoami' : 'help');
   expect(await places()).toEqual(before);
@@ -79,6 +79,11 @@ test('Tab goes through the suggestions, and clicking one runs it', async ({ page
   await prompt.fill('');
   await prompt.press('Tab');
   await expect(prompt).not.toBeFocused();
+});
+
+test('Home says what Eduarda does', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.hello')).toContainText('Software Developer, DevOps & Cloud');
 });
 
 test('the main project comes first everywhere', async ({ page }) => {
@@ -428,6 +433,8 @@ test('sudo hire is easy to find, and resume stays out of help', async ({ page })
   await expect(hint).toContainText('try sudo hire eduarda');
   await expect(answer).toContainText('sudo hire eduarda');
   await expect(answer).not.toContainText('resume');
+  await run(page, 'whoami');
+  await expect(hint).toHaveText(/^\s*type help$/);
   await page.locator('#command').fill('su');
   await expect(page.locator('#options button')).toHaveText(['sudo hire eduarda']);
   await page.locator('#options button').click();

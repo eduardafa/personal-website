@@ -72,11 +72,11 @@ let place: Place = { side: 'left', size: 0.5 };
 let typing = false;
 let wasNarrow = narrow();
 
-const hired = () => past.some((command) => plain(command).startsWith('sudo hire'));
 const folderPath = () => (folder === 'home' ? '~' : `~/${t.names[folder]}`);
 const placeholder = () => {
   if (folder !== 'home') return t.placeholderFolder;
-  return past.length && !hired() ? t.placeholderNext : t.placeholder;
+  const afterFirstCommand = past.length === 1 && !plain(past[0]!).startsWith('sudo hire');
+  return afterFirstCommand ? t.placeholderNext : t.placeholder;
 };
 const plain = (text: string) => text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const suggestions = [
@@ -315,7 +315,7 @@ function run(raw: string) {
   else if (verb === 'contact') print(command, '', links.linkedin);
   else if (verb === 'resume') print(command, `${first}: eduarda.pdf: ${t.noFile}`);
   else if (verb === 'sudo') {
-    if (second === 'hire') print(command, `${t.hired}\n`, links.linkedin);
+    if (second === 'hire') print(command, `${t.hired} `, links.linkedin);
     else print(command, t.notSudoer);
   }
   else if (verb === 'pwd') print(command, folder === 'home' ? t.folder : `${t.folder}/${t.names[folder]}`);
