@@ -25,9 +25,8 @@ test('every page loads without errors or sideways scrolling', async ({ page }) =
   expect(errors).toEqual([]);
 });
 
-test('clicking a project types the command and opens the project, and Escape closes it', async ({ page }, info) => {
-  await page.goto('/');
-  await page.getByRole('link', { name: 'TokenBar for Linux' }).click();
+test('a direct link types the command and opens the project, and Escape closes it', async ({ page }, info) => {
+  await page.goto('/#tokenbar');
   await expect(page.locator('#log')).toContainText('$ open tokenbar');
   const demo = page.getByRole('region', { name: 'TokenBar for Linux' });
   await expect(demo).toBeVisible();
@@ -51,9 +50,9 @@ test('commands answer, complete with Tab and never run as HTML', async ({ page }
   await expect(page.locator('#command')).toHaveValue('open tennis');
 });
 
-test('the name and projects stay in place while the log scrolls, and cls clears it', async ({ page }) => {
+test('the name and intro stay in place while the log scrolls, and cls clears it', async ({ page }) => {
   await page.goto('/');
-  const places = () => Promise.all(['h1', '#project-links', '#project-links li:last-child'].map(async (s) => (await page.locator(s).boundingBox())!.y));
+  const places = () => Promise.all(['h1', '.hello p:last-child'].map(async (s) => (await page.locator(s).boundingBox())!.y));
   const before = await places();
   for (let i = 0; i < 12; i++) await run(page, i % 2 ? 'whoami' : 'help');
   expect(await places()).toEqual(before);
@@ -82,12 +81,16 @@ test('Tab goes through the suggestions, and clicking one runs it', async ({ page
   await expect(prompt).not.toBeFocused();
 });
 
+test('Home says what Eduarda does', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.hello')).toContainText('Software Developer, DevOps & Cloud');
+});
+
 test('the main project comes first everywhere', async ({ page }) => {
   const order = ['E-drum Practice Coach', 'Snapfit', 'TokenBar for Linux', 'Herdr Tennis'];
   await page.goto('/');
-  await expect(page.locator('#project-links b')).toHaveText(order);
   await run(page, 'ls');
-  await expect(page.locator('#log pre')).toHaveText('drums  snapfit  tokenbar  tennis');
+  await expect(page.locator('#log pre')).toContainText('drums/  snapfit/  tokenbar/  tennis/');
   await page.goto('/projects/');
   await expect(page.locator('.project-rows h2')).toHaveText(order);
 });
@@ -113,7 +116,7 @@ test('a tour plays once by itself, and stops as soon as the visitor chooses', as
   await page.clock.install();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  await page.getByRole('link', { name: 'TokenBar for Linux' }).click();
+  await run(page, 'open tokenbar');
   await page.clock.runFor(2000);
   const steps = page.locator('.steps button');
   const current = (i: number) => expect(steps.nth(i)).toHaveAttribute('aria-current', 'step');
@@ -242,7 +245,8 @@ test('without JavaScript, projects are ordinary links', async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto('http://localhost:4329/');
   await expect(page.locator('#command')).toBeHidden();
-  await page.getByRole('link', { name: 'Snapfit' }).click();
+  await page.getByRole('link', { name: 'Projects' }).click();
+  await page.getByRole('link', { name: 'Snapfit' }).first().click();
   await expect(page).toHaveURL('http://localhost:4329/projects/snapfit/');
 });
 
@@ -315,7 +319,7 @@ test('switching About tabs while one is typing leaves every command whole', asyn
   await page.goto('/about/');
   for (const name of ['experience', 'education', 'skills', 'experience', 'about']) await page.locator('.tabs').getByRole('link', { name }).click();
   await expect(page.locator('.panes .output:visible')).toHaveCount(1);
-  await expect(page.locator('.command')).toHaveText(['cat about.txt', 'cat experience.txt', 'cat education.txt', 'ls skills']);
+  await expect(page.locator('.command')).toHaveText(['cat about.txt', 'cat experience.txt', 'cat education.txt', 'cat skills.txt']);
 });
 
 test('About links to LinkedIn and GitHub', async ({ page }) => {
@@ -369,27 +373,22 @@ test('cat reads the About sections in the terminal', async ({ page }) => {
   const answer = page.locator('#log > :last-child pre');
   const sections = [['about', 'I’m a software developer', '/about/'], ['experience', 'May 2022 to Dec 2022', '/about/#experience'], ['education', 'Master’s in Civil Engineering', '/about/#education'], ['skills', 'Terraform', '/about/#skills']] as const;
   for (const [name, content, address] of sections) {
-    for (const command of [`cat ${name}`, `cat ${name}.txt`]) {
-      await run(page, command);
-      await expect(page.locator('#log > :last-child p')).toHaveText(`$ ${command}`);
-      await expect(page.locator('#log > :last-child p')).toBeInViewport();
-      await expect(answer).toContainText(content);
-      await expect(answer.getByRole('link')).toHaveAttribute('href', address);
-      await expect(answer.getByRole('link')).toBeInViewport();
-    }
-  }
-  for (const command of ['ls skills', 'experience']) {
+    const command = `cat ${name}.txt`;
     await run(page, command);
-    await expect(answer.getByRole('link')).toBeVisible();
+    await expect(page.locator('#log > :last-child p')).toHaveText(`eduarda@portfolio:~$ ${command}`);
+    await expect(page.locator('#log > :last-child p')).toBeInViewport();
+    await expect(answer).toContainText(content);
+    await expect(answer.getByRole('link')).toHaveAttribute('href', address);
+    await expect(answer.getByRole('link')).toBeInViewport();
   }
   await run(page, 'cat');
-  await expect(answer).toHaveText('Read what? Try: cat experience');
+  await expect(answer).toHaveText('Read what? Try: cat about.txt');
   await run(page, 'cat constructor');
   await expect(answer).toHaveText('cat: constructor: No such file or directory');
   await page.locator('#command').fill('cat ex');
   await page.locator('#command').press('Tab');
-  await expect(page.locator('#command')).toHaveValue('cat experience');
-  await run(page, 'cat experience');
+  await expect(page.locator('#command')).toHaveValue('cat experience.txt');
+  await run(page, 'cat experience.txt');
   await answer.getByRole('link').click();
   await expect(page.locator('.panes > section:visible')).toContainText('Enaimco');
 });
@@ -428,14 +427,19 @@ test('git log tells the career, and neofetch shows a glance', async ({ page }, i
 test('sudo hire is easy to find, and resume stays out of help', async ({ page }) => {
   await page.goto('/');
   const answer = page.locator('#log > :last-child pre');
-  await expect(page.locator('#ghost')).toContainText('sudo hire eduarda');
+  const hint = page.locator('#ghost');
+  await expect(hint).toHaveText(/^\s*type help$/);
   await run(page, 'help');
+  await expect(hint).toContainText('try sudo hire eduarda');
   await expect(answer).toContainText('sudo hire eduarda');
   await expect(answer).not.toContainText('resume');
+  await run(page, 'whoami');
+  await expect(hint).toHaveText(/^\s*type help$/);
   await page.locator('#command').fill('su');
   await expect(page.locator('#options button')).toHaveText(['sudo hire eduarda']);
   await page.locator('#options button').click();
   await expect(answer.getByRole('link')).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardandrade');
+  await expect(hint).toHaveText(/^\s*type help$/);
   await run(page, 'sudo rm -rf /');
   await expect(answer).toContainText('sudoers');
   await run(page, 'resume');
@@ -444,6 +448,90 @@ test('sudo hire is easy to find, and resume stays out of help', async ({ page })
     await page.locator('#command').fill(start);
     await expect(page.locator('#options button')).toHaveCount(0);
   }
+});
+
+test('everyday commands answer without being listed in help', async ({ page }) => {
+  await page.goto('/');
+  const answer = page.locator('#log > :last-child pre');
+  for (const [command, reply] of [
+    ['pwd', '/home/eduarda'],
+    ['echo "Hello There"', 'Hello There'],
+    ['date', String(new Date().getFullYear())],
+    ['cd ..', 'no place like home'],
+    ['cd nowhere', 'cd: nowhere: No such file'],
+    ['rm -rf /', 'read-only'],
+    ['vim', 'Just kidding'],
+    ['history', '1  pwd'],
+  ] as const) {
+    await run(page, command);
+    await expect(answer).toContainText(reply);
+  }
+  await expect(answer).toContainText('8  history');
+  await run(page, 'help');
+  await expect(answer).not.toContainText(/pwd|echo|history|vim/);
+});
+
+test('clicking anywhere in the terminal lets the visitor type, and text can still be selected', async ({ page }) => {
+  await page.goto('/');
+  const prompt = page.locator('#command');
+  const { width, height } = page.viewportSize()!;
+  await run(page, 'whoami');
+  for (const [x, y] of [[width - 20, height - 20], [width / 2, height * 0.8]] as const) {
+    await prompt.blur();
+    await page.mouse.click(x, y);
+    await expect(prompt).toBeFocused();
+  }
+  await page.locator('#log pre').dblclick({ position: { x: 25, y: 10 } });
+  expect(await page.evaluate(() => getSelection()!.toString().trim())).toBe('visitor');
+  await expect(prompt).not.toBeFocused();
+});
+
+test('cd moves between folders, and only open opens a project', async ({ page }) => {
+  await page.goto('/');
+  const answer = page.locator('#log > :last-child pre');
+  const folder = page.locator('#prompt .sign');
+  for (const [command, prompt, reply] of [
+    ['cd drums', 'eduarda@portfolio:~/drums$', ''],
+    ['pwd', 'eduarda@portfolio:~/drums$', '/home/eduarda/drums'],
+    ['ls', 'eduarda@portfolio:~/drums$', 'README.md'],
+    ['cat README.md', 'eduarda@portfolio:~/drums$', 'hears every drum hit'],
+    ['cat about.txt', 'eduarda@portfolio:~/drums$', 'No such file'],
+    ['cat ../about.txt', 'eduarda@portfolio:~/drums$', 'software developer'],
+    ['cd tennis', 'eduarda@portfolio:~/drums$', 'No such file'],
+    ['open snapfit', 'eduarda@portfolio:~/drums$', 'open: snapfit: No such file'],
+    ['play tennis', 'eduarda@portfolio:~/drums$', 'play: tennis: No such file'],
+    ['cd ../tennis/', 'eduarda@portfolio:~/tennis$', ''],
+    ['cat ../snapfit/readme.md', 'eduarda@portfolio:~/tennis$', 'Snap windows'],
+    ['cd ..', 'eduarda@portfolio:~$', ''],
+    ['ls', 'eduarda@portfolio:~$', 'experience.txt'],
+    ['ls snapfit', 'eduarda@portfolio:~$', 'README.md'],
+    ['cat drums', 'eduarda@portfolio:~$', 'Is a directory'],
+    ['cat readme.md', 'eduarda@portfolio:~$', 'No such file'],
+    ['cat experience', 'eduarda@portfolio:~$', 'cat: experience: No such file'],
+    ['experience', 'eduarda@portfolio:~$', 'command not found'],
+    ['drums', 'eduarda@portfolio:~$', 'Is a directory'],
+    ['ls -la skills.txt', 'eduarda@portfolio:~$', 'skills.txt'],
+    ['cd /', 'eduarda@portfolio:~$', 'no place like home'],
+    ['ls ..', 'eduarda@portfolio:~$', 'Permission denied'],
+    ['cd experience.txt', 'eduarda@portfolio:~$', 'Not a directory'],
+    ['cd ~/tokenbar', 'eduarda@portfolio:~/tokenbar$', ''],
+    ['cd', 'eduarda@portfolio:~$', 'no place like home'],
+    ['cd ~', 'eduarda@portfolio:~$', 'no place like home'],
+    ['cd /home/eduarda/drums', 'eduarda@portfolio:~/drums$', ''],
+  ] as const) {
+    await run(page, command);
+    await expect(folder, command).toHaveText(prompt);
+    await expect(answer, command).toContainText(reply);
+  }
+  await expect(page.locator('#demo')).toBeHidden();
+  await expect(page.locator('#ghost')).toContainText('type open');
+  await page.locator('#command').fill('cat r');
+  await page.locator('#command').press('Tab');
+  await expect(page.locator('#command')).toHaveValue('cat README.md');
+  await run(page, 'open');
+  await expect(page.locator('#demo-title')).toHaveText('E-drum Practice Coach');
+  await run(page, 'open ../snapfit');
+  await expect(page.locator('#demo-title')).toHaveText('Snapfit');
 });
 
 test('the sitemap lists pages that exist, and robots.txt points to it', async ({ request }) => {

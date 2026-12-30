@@ -7,7 +7,10 @@ export interface Entry {
 }
 const entries = (list: Entry[]) => list;
 
+const role = 'Software Developer, DevOps & Cloud';
+
 export const about = {
+  role,
   description: 'Eduarda França, software developer in St. John’s, Canada: back-end systems and the cloud infrastructure under them.',
   lead: 'I build back-end systems and run the cloud infrastructure under them.',
   intro: [
@@ -17,7 +20,7 @@ export const about = {
   experienceTitle: 'Experience',
   experience: entries([
     {
-      title: 'Software Developer, DevOps & Cloud',
+      title: role,
       place: 'Enaimco, St. John’s, Canada',
       dates: 'Feb 2023 to now',
       text: 'Enaimco builds a digital twin platform for offshore asset integrity: inspection, maintenance and repair.',
@@ -86,7 +89,7 @@ export const about = {
     ['Jan 2014', 'init: civil engineering intern'],
   ],
   glance: [
-    ['Role', 'Software Developer, DevOps & Cloud'],
+    ['Role', role],
     ['Company', 'Enaimco'],
     ['City', 'St. John’s, Canada'],
     ['Uptime', '4+ years in software'],

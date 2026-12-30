@@ -1,6 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import Prompt from '../components/Prompt.astro';
 import { about, type Entry } from '../about';
 import { getProjects } from '../projects';
 import { text as t } from '../text';
@@ -20,10 +21,10 @@ const data = {
   career: about.career.map((commit) => commit.join('  ')).join('\n'),
   glance: ['eduarda@portfolio', ...about.glance.map(([name, value]) => `${name}: ${value}`)].join('\n'),
   files: {
-    about: { text: about.intro.join('\n\n'), page: '/about/' },
-    experience: { text: list(about.experience), page: '/about/#experience' },
-    education: { text: list(about.education), page: '/about/#education' },
-    skills: { text: about.skills.map(({ name, items }) => `${name}: ${items}`).join('\n'), page: '/about/#skills' },
+    'about.txt': { text: about.intro.join('\n\n'), page: '/about/' },
+    'experience.txt': { text: list(about.experience), page: '/about/#experience' },
+    'education.txt': { text: list(about.education), page: '/about/#education' },
+    'skills.txt': { text: about.skills.map(({ name, items }) => `${name}: ${items}`).join('\n'), page: '/about/#skills' },
   },
   projects: await Promise.all(projects.map(async ({ id: slug, data: project }) => ({
     slug: slug as HomeData['projects'][number]['slug'],
@@ -53,23 +54,12 @@ const json = JSON.stringify(data).replaceAll('<', '\\u003c');
       <div class="session">
         <div class="hello">
           <h1>Eduarda França</h1>
+          <p>{about.role}</p>
           <p class="dim">{t.intro}</p>
         </div>
-        <ul id="project-links" aria-label={t.projects}>
-          {
-            projects.map(({ id: slug, data: project }) => (
-              <li>
-                <a href={`/projects/${slug}/`} data-slug={slug}>
-                  <b>{project.title}</b>
-                  <span>{project.tagline}</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
         <div id="log" class="js-only" aria-live="polite"></div>
         <form id="prompt" class="js-only">
-          <span class="dim" aria-hidden="true">$</span>
+          <Prompt />
           <div class="line">
             <input id="command" aria-label={t.terminal.command} maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" enterkeyhint="go" spellcheck="false" />
             <span id="ghost" aria-hidden="true"></span>

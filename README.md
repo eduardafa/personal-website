@@ -30,7 +30,7 @@ Merging to `main` publishes the site once the checks pass. `pnpm run deploy` doe
 
 ## Add a project
 
-1. Add its Markdown file. `tagline` is the short line on the home page.
+1. Add its Markdown file. `tagline` is the short line shown when the project opens in the terminal.
 2. Add its command name to `terminal.names` in `src/text.ts`.
 3. Under `tour`, list what to show: a line of text and an `area` of the picture in percent (left, top, width, height).
    Use a picture at least 1600 px wide, because the tour zooms in.
