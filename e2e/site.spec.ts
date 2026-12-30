@@ -464,6 +464,21 @@ test('everyday commands answer without being listed in help', async ({ page }) =
   await expect(answer).not.toContainText(/pwd|echo|history|vim/);
 });
 
+test('clicking anywhere in the terminal lets the visitor type, and text can still be selected', async ({ page }) => {
+  await page.goto('/');
+  const prompt = page.locator('#command');
+  const { width, height } = page.viewportSize()!;
+  await run(page, 'whoami');
+  for (const [x, y] of [[width - 20, height - 20], [width / 2, height * 0.8]] as const) {
+    await prompt.blur();
+    await page.mouse.click(x, y);
+    await expect(prompt).toBeFocused();
+  }
+  await page.locator('#log pre').dblclick({ position: { x: 25, y: 10 } });
+  expect(await page.evaluate(() => getSelection()!.toString().trim())).toBe('visitor');
+  await expect(prompt).not.toBeFocused();
+});
+
 test('cd moves between folders, and only open opens a project', async ({ page }) => {
   await page.goto('/');
   const answer = page.locator('#log > :last-child pre');

@@ -417,6 +417,11 @@ input.addEventListener('input', () => {
 document.addEventListener('selectionchange', () => {
   if (document.activeElement === input) cursor.style.left = `${input.selectionStart ?? 0}ch`;
 });
+term.addEventListener('click', (e) => {
+  const selectingText = !getSelection()?.isCollapsed;
+  if (selectingText || (e.target as Element).closest('a, button, input')) return;
+  input.focus({ preventScroll: true });
+});
 input.addEventListener('focus', () => {
   cursor.classList.remove('gone');
   drawPrompt();

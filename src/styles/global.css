@@ -57,6 +57,7 @@ main:focus { outline: none; }
 .session { width: 100%; display: flex; flex-direction: column; gap: 24px; }
 .session > * { flex: none; }
 #terminal { padding: 24px var(--gutter); }
+.js #terminal { cursor: text; }
 .hello { display: grid; gap: 10px; }
 .hello p { text-wrap: balance; }
 #log { flex: 0 1 auto; min-height: 3.25rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
