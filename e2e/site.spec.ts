@@ -25,9 +25,8 @@ test('every page loads without errors or sideways scrolling', async ({ page }) =
   expect(errors).toEqual([]);
 });
 
-test('clicking a project types the command and opens the project, and Escape closes it', async ({ page }, info) => {
-  await page.goto('/');
-  await page.getByRole('link', { name: 'TokenBar for Linux' }).click();
+test('a direct link types the command and opens the project, and Escape closes it', async ({ page }, info) => {
+  await page.goto('/#tokenbar');
   await expect(page.locator('#log')).toContainText('$ open tokenbar');
   const demo = page.getByRole('region', { name: 'TokenBar for Linux' });
   await expect(demo).toBeVisible();
@@ -51,9 +50,9 @@ test('commands answer, complete with Tab and never run as HTML', async ({ page }
   await expect(page.locator('#command')).toHaveValue('open tennis');
 });
 
-test('the name and projects stay in place while the log scrolls, and cls clears it', async ({ page }) => {
+test('the name and intro stay in place while the log scrolls, and cls clears it', async ({ page }) => {
   await page.goto('/');
-  const places = () => Promise.all(['h1', '#project-links', '#project-links li:last-child'].map(async (s) => (await page.locator(s).boundingBox())!.y));
+  const places = () => Promise.all(['h1', '.hello p'].map(async (s) => (await page.locator(s).boundingBox())!.y));
   const before = await places();
   for (let i = 0; i < 12; i++) await run(page, i % 2 ? 'whoami' : 'help');
   expect(await places()).toEqual(before);
@@ -85,7 +84,6 @@ test('Tab goes through the suggestions, and clicking one runs it', async ({ page
 test('the main project comes first everywhere', async ({ page }) => {
   const order = ['E-drum Practice Coach', 'Snapfit', 'TokenBar for Linux', 'Herdr Tennis'];
   await page.goto('/');
-  await expect(page.locator('#project-links b')).toHaveText(order);
   await run(page, 'ls');
   await expect(page.locator('#log pre')).toHaveText('drums  snapfit  tokenbar  tennis');
   await page.goto('/projects/');
@@ -113,7 +111,7 @@ test('a tour plays once by itself, and stops as soon as the visitor chooses', as
   await page.clock.install();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  await page.getByRole('link', { name: 'TokenBar for Linux' }).click();
+  await run(page, 'open tokenbar');
   await page.clock.runFor(2000);
   const steps = page.locator('.steps button');
   const current = (i: number) => expect(steps.nth(i)).toHaveAttribute('aria-current', 'step');
@@ -242,7 +240,8 @@ test('without JavaScript, projects are ordinary links', async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto('http://localhost:4329/');
   await expect(page.locator('#command')).toBeHidden();
-  await page.getByRole('link', { name: 'Snapfit' }).click();
+  await page.getByRole('link', { name: 'Projects' }).click();
+  await page.getByRole('link', { name: 'Snapfit' }).first().click();
   await expect(page).toHaveURL('http://localhost:4329/projects/snapfit/');
 });
 
@@ -428,7 +427,7 @@ test('git log tells the career, and neofetch shows a glance', async ({ page }, i
 test('sudo hire is easy to find, and resume stays out of help', async ({ page }) => {
   await page.goto('/');
   const answer = page.locator('#log > :last-child pre');
-  await expect(page.locator('#ghost')).toContainText('sudo hire eduarda');
+  await expect(page.locator('#ghost')).toContainText('help, or sudo hire eduarda');
   await run(page, 'help');
   await expect(answer).toContainText('sudo hire eduarda');
   await expect(answer).not.toContainText('resume');

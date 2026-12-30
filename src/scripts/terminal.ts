@@ -212,6 +212,7 @@ function print(command: string, answer: string, link?: string, afterLink = '') {
 function help() {
   const c = t.commands;
   const rows = [
+    ['ls', t.help.ls],
     [`${c.open} ${t.names['e-drum-practice-coach']}`, t.help.open],
     ['cat experience', t.help.cat],
     [t.sudoHire, t.help.hire],
@@ -346,17 +347,6 @@ async function type(command: string) {
   drawPrompt();
 }
 
-find(document, '#project-links').addEventListener('pointerover', (e) => {
-  const slug = (e.target as Element).closest('a')?.dataset.slug;
-  for (const { image } of projects.find((p) => p.slug === slug)?.tour ?? []) new Image().src = image.src;
-});
-find(document, '#project-links').addEventListener('click', (event) => {
-  const e = event as MouseEvent;
-  const slug = (e.target as Element).closest('a')?.dataset.slug as Slug | undefined;
-  if (!slug || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-  e.preventDefault();
-  void type(`${t.commands.open} ${t.names[slug]}`);
-});
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   if (typing) return;

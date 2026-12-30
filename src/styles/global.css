@@ -57,14 +57,6 @@ main:focus { outline: none; }
 #terminal { padding: 24px var(--gutter); }
 .hello { display: grid; gap: 10px; }
 .hello p { text-wrap: balance; }
-#project-links { list-style: none; padding: 0; }
-#project-links a {
-  display: flex; flex-wrap: wrap; gap: 0 24px; padding: 10px 12px; margin-inline: -12px; border-radius: 6px;
-  color: inherit; text-decoration: none;
-}
-#project-links a:hover { background: #262a2c; }
-#project-links b { flex: 0 0 13.5em; }
-#project-links span { flex: 1 1 280px; min-width: 0; color: var(--dim); }
 #log { flex: 0 1 auto; min-height: 3.25rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 #log { container-type: inline-size; }
 #log .art { display: none; float: left; margin-right: 3ch; color: var(--cursor); font-variant-ligatures: none; white-space: pre; }
@@ -104,12 +96,10 @@ main:focus { outline: none; }
 }
 @container (max-height: 640px) {
   .js .session { padding-top: 0; gap: 14px; }
-  .js #project-links a { padding-block: 5px; min-height: 44px; align-content: center; }
 }
 @container (max-height: 640px) and (max-width: 559px) {
   .js .session { gap: 12px; }
-  .js .hello, .js #project-links { line-height: 1.4; }
-  .js #project-links a { padding-block: 4px; }
+  .js .hello { line-height: 1.4; }
 }
 #demo { background: var(--pane); container-type: size; }
 #demo:focus, #terminal:focus { outline: 0; }
