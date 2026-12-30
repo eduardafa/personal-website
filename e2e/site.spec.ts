@@ -67,8 +67,8 @@ test('Tab goes through the suggestions, and clicking one runs it', async ({ page
   const prompt = page.locator('#command');
   await prompt.fill('cl');
   const options = page.locator('#options button');
-  await expect(options).toHaveText(['close', 'clear', 'cls']);
-  for (const expected of ['close', 'clear', 'cls', 'close']) {
+  await expect(options).toHaveText(['close', 'clear', 'cls', 'claude']);
+  for (const expected of ['close', 'clear', 'cls', 'claude', 'close']) {
     await prompt.press('Tab');
     await expect(prompt).toHaveValue(expected);
   }
@@ -360,7 +360,7 @@ test('contact and github answer with a link', async ({ page }) => {
   for (const command of ['contact', 'linkedin']) {
     await page.goto('/');
     await run(page, command);
-    const answer = page.locator('#log a');
+    const answer = page.locator('#log a').last();
     await expect(answer).toHaveAttribute('href', linkedin);
     await expect(answer).toBeInViewport();
   }
@@ -409,7 +409,7 @@ test('the up and down arrows bring back earlier commands', async ({ page }) => {
   await expect(page.locator('#log > :last-child')).toContainText('A visitor with good taste.');
 });
 
-test('git log tells the career, and neofetch shows a glance', async ({ page }, info) => {
+test('git log tells the career, and neofetch shows a glance', async ({ page }) => {
   await page.goto('/');
   const answer = page.locator('#log > :last-child pre');
   await run(page, 'git log');
@@ -419,9 +419,7 @@ test('git log tells the career, and neofetch shows a glance', async ({ page }, i
   await expect(answer).toContainText('Try: git log');
   await run(page, 'neofetch');
   await expect(answer).toContainText('Role: Software Developer');
-  const drum = answer.locator('.art');
-  if (info.project.use.isMobile) await expect(drum).toBeHidden();
-  else await expect(drum).toBeVisible();
+  await expect(answer.locator('.art')).toBeVisible();
 });
 
 test('sudo hire is easy to find, and resume stays out of help', async ({ page }) => {
@@ -532,6 +530,106 @@ test('cd moves between folders, and only open opens a project', async ({ page })
   await expect(page.locator('#demo-title')).toHaveText('E-drum Practice Coach');
   await run(page, 'open ../snapfit');
   await expect(page.locator('#demo-title')).toHaveText('Snapfit');
+});
+
+test('claude answers with a drawing and a joke', async ({ page }) => {
+  await page.goto('/');
+  const answer = page.locator('#log > :last-child pre');
+  await run(page, 'claude');
+  await expect(answer).toContainText('You should hire Eduarda');
+  await expect(answer.locator('.art')).toBeVisible();
+  await run(page, 'claude fix my bug');
+  await expect(answer).toContainText("I'm only a drawing");
+});
+
+test('names in ls and help run when clicked, from any folder', async ({ page }) => {
+  await page.goto('/');
+  const answer = page.locator('#log > :last-child pre');
+  const last = page.locator('#log > :last-child p');
+  await run(page, 'ls');
+  const firstList = page.locator('#log > :first-child');
+  await firstList.getByRole('button', { name: 'drums/' }).click();
+  await expect(last).toHaveText('eduarda@portfolio:~/drums$ ls');
+  await answer.getByRole('button', { name: 'README.md' }).click();
+  await expect(last).toHaveText('eduarda@portfolio:~/drums$ cat README.md');
+  await expect(answer).toContainText('hears every drum hit');
+  await expect(answer.locator('.art')).toBeVisible();
+  await firstList.getByRole('button', { name: 'about.txt' }).click();
+  await expect(last).toHaveText('eduarda@portfolio:~/drums$ cat ../about.txt');
+  await expect(answer).toContainText('software developer');
+  await firstList.getByRole('button', { name: 'tennis/' }).click();
+  await expect(last).toHaveText('eduarda@portfolio:~/tennis$ ls');
+  await run(page, 'help');
+  await answer.getByRole('button', { name: 'open drums' }).click();
+  await expect(page.locator('#demo-title')).toHaveText('E-drum Practice Coach');
+});
+
+test('every command shown in help works', async ({ page }) => {
+  await page.goto('/');
+  await run(page, 'help');
+  const commands = await page.locator('#log pre button').allTextContents();
+  expect(commands).toContain('claude');
+  for (const command of commands.filter((name) => name !== 'clear')) {
+    await run(page, command);
+    await expect(page.locator('#log > :last-child'), command).not.toContainText(/not found|No such file/);
+    await run(page, 'cd');
+  }
+});
+
+test('a typo gets a suggestion that can be clicked', async ({ page }) => {
+  await page.goto('/');
+  const answer = page.locator('#log > :last-child pre');
+  await run(page, 'opne tennis');
+  await expect(answer).toHaveText('opne: command not found. Did you mean open tennis?');
+  await answer.getByRole('button').click();
+  await expect(page.locator('#demo-title')).toHaveText('Herdr Tennis');
+  for (const word of ['hi', 'resum', 'qwerty']) {
+    await run(page, word);
+    await expect(answer).toHaveText(`${word}: command not found. Try help.`);
+  }
+});
+
+test('the terminal is still there after visiting another page', async ({ page }) => {
+  await page.goto('/');
+  for (const command of ['neofetch', 'cd drums', '<b>hi</b>']) await run(page, command);
+  const before = await page.locator('#log').textContent();
+  await page.goto('/about/');
+  await page.goto('/');
+  await expect(page.locator('#log')).toHaveText(before!);
+  await expect(page.locator('#log b', { hasText: 'hi' })).toHaveCount(0);
+  await expect(page.locator('#prompt .sign')).toHaveText('eduarda@portfolio:~/drums$');
+  await page.locator('#command').press('ArrowUp');
+  await expect(page.locator('#command')).toHaveValue('<b>hi</b>');
+  await page.goto('/projects/');
+  await page.goto('/#tennis');
+  await expect(page.locator('#demo-title')).toHaveText('Herdr Tennis');
+  await run(page, 'clear');
+  await page.goto('/about/');
+  await page.goto('/');
+  await expect(page.locator('#log')).toBeEmpty();
+});
+
+test('a damaged saved visit does not break the terminal', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('terminal', '{"entries":[{}]}'));
+  await page.goto('/');
+  await run(page, 'whoami');
+  await expect(page.locator('#log')).toContainText('good taste');
+});
+
+test('Ctrl+C cancels the line and Ctrl+L clears the screen', async ({ page }) => {
+  await page.goto('/');
+  const prompt = page.locator('#command');
+  await prompt.fill('open dru');
+  await prompt.press('Control+c');
+  await expect(prompt).toHaveValue('');
+  await expect(page.locator('#log > :last-child p')).toHaveText('eduarda@portfolio:~$ open dru^C');
+  await prompt.fill('whoami');
+  await prompt.selectText();
+  await prompt.press('Control+c');
+  await expect(prompt).toHaveValue('whoami');
+  await prompt.press('Control+l');
+  await expect(page.locator('#log')).toBeEmpty();
+  await expect(prompt).toHaveValue('whoami');
 });
 
 test('the sitemap lists pages that exist, and robots.txt points to it', async ({ request }) => {
