@@ -3,6 +3,7 @@ import { about } from '../about';
 import Icon from '../components/Icon.astro';
 import Jobs from '../components/Jobs.astro';
 import Base from '../layouts/Base.astro';
+import Prompt from '../components/Prompt.astro';
 import { links } from '../links';
 import { text } from '../text';
 
@@ -32,7 +33,7 @@ const tabs = [
         tabs.map(({ id, title, command }, i) => (
           <section id={id} class:list={{ open: i === 0 }}>
             <h2 class="unseen">{title}</h2>
-            <p class="command" aria-hidden="true">{command}</p>
+            <p class="entry"><Prompt /> <span class="command" aria-hidden="true">{command}</span></p>
             <div class="output">
               {id === 'bio' && about.intro.map((paragraph) => <p>{paragraph}</p>)}
               {id === 'experience' && <Jobs entries={about.experience} />}

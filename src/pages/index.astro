@@ -1,6 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import Prompt from '../components/Prompt.astro';
 import { about, type Entry } from '../about';
 import { getProjects } from '../projects';
 import { text as t } from '../text';
@@ -57,7 +58,7 @@ const json = JSON.stringify(data).replaceAll('<', '\\u003c');
         </div>
         <div id="log" class="js-only" aria-live="polite"></div>
         <form id="prompt" class="js-only">
-          <span id="folder" class="dim" aria-hidden="true">~ $</span>
+          <Prompt />
           <div class="line">
             <input id="command" aria-label={t.terminal.command} maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" enterkeyhint="go" spellcheck="false" />
             <span id="ghost" aria-hidden="true"></span>

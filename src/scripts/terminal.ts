@@ -43,6 +43,7 @@ const term = find<HTMLElement>(document, '#terminal');
 const pane = find<HTMLElement>(document, '#demo');
 const log = find<HTMLElement>(document, '#log');
 const form = find<HTMLFormElement>(document, '#prompt');
+const sign = find<HTMLElement>(form, '.sign');
 const input = find<HTMLInputElement>(document, '#command');
 const ghost = find<HTMLElement>(document, '#ghost');
 const cursor = find<HTMLElement>(document, '#cursor');
@@ -72,7 +73,7 @@ let typing = false;
 let wasNarrow = narrow();
 
 const hired = () => past.some((command) => plain(command).startsWith('sudo hire'));
-const promptSign = () => (folder === 'home' ? '~ $' : `~/${t.names[folder]} $`);
+const folderPath = () => (folder === 'home' ? '~' : `~/${t.names[folder]}`);
 const placeholder = () => {
   if (folder !== 'home') return t.placeholderFolder;
   return past.length && !hired() ? t.placeholderNext : t.placeholder;
@@ -194,7 +195,7 @@ function print(command: string, answer: string, link?: string, afterLink = '') {
   const entry = document.createElement('div');
   const line = document.createElement('p');
   const output = document.createElement('pre');
-  line.textContent = `${promptSign()} ${command}`;
+  line.append(sign.cloneNode(true), ` ${command}`);
   output.textContent = answer;
   if (link) {
     const anchor = document.createElement('a');
@@ -259,7 +260,7 @@ function changeFolder(command: string, path: string) {
   if (!next) return print(command, `cd: ${path}: ${findFile(path) ? t.notFolder : t.noFile}`);
   print(command, '');
   folder = next;
-  find(form, '#folder').textContent = promptSign();
+  find(sign, 'b').textContent = folderPath();
 }
 
 function list(command: string, path: string) {

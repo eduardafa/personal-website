@@ -370,7 +370,7 @@ test('cat reads the About sections in the terminal', async ({ page }) => {
   for (const [name, content, address] of sections) {
     const command = `cat ${name}.txt`;
     await run(page, command);
-    await expect(page.locator('#log > :last-child p')).toHaveText(`~ $ ${command}`);
+    await expect(page.locator('#log > :last-child p')).toHaveText(`eduarda@portfolio:~$ ${command}`);
     await expect(page.locator('#log > :last-child p')).toBeInViewport();
     await expect(answer).toContainText(content);
     await expect(answer.getByRole('link')).toHaveAttribute('href', address);
@@ -467,35 +467,35 @@ test('everyday commands answer without being listed in help', async ({ page }) =
 test('cd moves between folders, and only open opens a project', async ({ page }) => {
   await page.goto('/');
   const answer = page.locator('#log > :last-child pre');
-  const folder = page.locator('#folder');
+  const folder = page.locator('#prompt .sign');
   for (const [command, prompt, reply] of [
-    ['cd drums', '~/drums $', ''],
-    ['pwd', '~/drums $', '/home/eduarda/drums'],
-    ['ls', '~/drums $', 'README.md'],
-    ['cat README.md', '~/drums $', 'hears every drum hit'],
-    ['cat about.txt', '~/drums $', 'No such file'],
-    ['cat ../about.txt', '~/drums $', 'software developer'],
-    ['cd tennis', '~/drums $', 'No such file'],
-    ['open snapfit', '~/drums $', 'open: snapfit: No such file'],
-    ['play tennis', '~/drums $', 'play: tennis: No such file'],
-    ['cd ../tennis/', '~/tennis $', ''],
-    ['cat ../snapfit/readme.md', '~/tennis $', 'Snap windows'],
-    ['cd ..', '~ $', ''],
-    ['ls', '~ $', 'experience.txt'],
-    ['ls snapfit', '~ $', 'README.md'],
-    ['cat drums', '~ $', 'Is a directory'],
-    ['cat readme.md', '~ $', 'No such file'],
-    ['cat experience', '~ $', 'cat: experience: No such file'],
-    ['experience', '~ $', 'command not found'],
-    ['drums', '~ $', 'Is a directory'],
-    ['ls -la skills.txt', '~ $', 'skills.txt'],
-    ['cd /', '~ $', 'no place like home'],
-    ['ls ..', '~ $', 'Permission denied'],
-    ['cd experience.txt', '~ $', 'Not a directory'],
-    ['cd ~/tokenbar', '~/tokenbar $', ''],
-    ['cd', '~ $', ''],
-    ['cd ~', '~ $', ''],
-    ['cd /home/eduarda/drums', '~/drums $', ''],
+    ['cd drums', 'eduarda@portfolio:~/drums$', ''],
+    ['pwd', 'eduarda@portfolio:~/drums$', '/home/eduarda/drums'],
+    ['ls', 'eduarda@portfolio:~/drums$', 'README.md'],
+    ['cat README.md', 'eduarda@portfolio:~/drums$', 'hears every drum hit'],
+    ['cat about.txt', 'eduarda@portfolio:~/drums$', 'No such file'],
+    ['cat ../about.txt', 'eduarda@portfolio:~/drums$', 'software developer'],
+    ['cd tennis', 'eduarda@portfolio:~/drums$', 'No such file'],
+    ['open snapfit', 'eduarda@portfolio:~/drums$', 'open: snapfit: No such file'],
+    ['play tennis', 'eduarda@portfolio:~/drums$', 'play: tennis: No such file'],
+    ['cd ../tennis/', 'eduarda@portfolio:~/tennis$', ''],
+    ['cat ../snapfit/readme.md', 'eduarda@portfolio:~/tennis$', 'Snap windows'],
+    ['cd ..', 'eduarda@portfolio:~$', ''],
+    ['ls', 'eduarda@portfolio:~$', 'experience.txt'],
+    ['ls snapfit', 'eduarda@portfolio:~$', 'README.md'],
+    ['cat drums', 'eduarda@portfolio:~$', 'Is a directory'],
+    ['cat readme.md', 'eduarda@portfolio:~$', 'No such file'],
+    ['cat experience', 'eduarda@portfolio:~$', 'cat: experience: No such file'],
+    ['experience', 'eduarda@portfolio:~$', 'command not found'],
+    ['drums', 'eduarda@portfolio:~$', 'Is a directory'],
+    ['ls -la skills.txt', 'eduarda@portfolio:~$', 'skills.txt'],
+    ['cd /', 'eduarda@portfolio:~$', 'no place like home'],
+    ['ls ..', 'eduarda@portfolio:~$', 'Permission denied'],
+    ['cd experience.txt', 'eduarda@portfolio:~$', 'Not a directory'],
+    ['cd ~/tokenbar', 'eduarda@portfolio:~/tokenbar$', ''],
+    ['cd', 'eduarda@portfolio:~$', ''],
+    ['cd ~', 'eduarda@portfolio:~$', ''],
+    ['cd /home/eduarda/drums', 'eduarda@portfolio:~/drums$', ''],
   ] as const) {
     await run(page, command);
     await expect(folder, command).toHaveText(prompt);

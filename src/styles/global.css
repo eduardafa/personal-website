@@ -7,6 +7,8 @@
   --dim: #a3aaa6;
   --line: #3a4043;
   --cursor: #dfe96b;
+  --user: #7ee0a4;
+  --path: #86b7ff;
   --on-cursor: #17191a;
   --font: 'JetBrains Mono Variable', ui-monospace, monospace;
   --header: 56px;
@@ -70,6 +72,11 @@ main:focus { outline: none; }
   font: inherit; font-size: 0.875rem; cursor: pointer;
 }
 #options button:hover, #options .chosen { background: var(--raised); color: var(--ink); }
+.sign { flex: none; }
+.sign .who { display: none; color: var(--user); }
+.sign i { color: var(--ink); font-style: normal; }
+.sign b { color: var(--path); font-weight: inherit; }
+@container (min-width: 34rem) { .sign .who { display: inline; } }
 #prompt { display: flex; align-items: center; gap: 1ch; }
 .line { position: relative; flex: 1; height: 44px; overflow: hidden; }
 #command {
@@ -242,8 +249,7 @@ main:focus { outline: none; }
 .js .panes > section:not(.open), .typing .output { display: none; }
 html:not(.js) .panes > section + section { margin-top: 3rem; }
 .js .panes > section { scroll-margin-top: 100vh; }
-.command { min-height: 1.6em; margin-bottom: 1.25rem; }
-.command::before { content: '~ $ '; color: var(--dim); }
+.entry { container-type: inline-size; min-height: 1.6em; margin-bottom: 1.25rem; }
 .typing .command::after { content: ''; display: inline-block; width: 1ch; height: 1.25em; margin-left: 2px; background: var(--cursor); vertical-align: text-bottom; }
 .output > p + p { margin-top: 0.9rem; }
 .jobs { padding: 0; list-style: none; }
