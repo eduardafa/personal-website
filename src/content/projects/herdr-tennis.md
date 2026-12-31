@@ -14,7 +14,7 @@ tour:
     text: "This is where I spend the day: the agent I'm working with, and my next issues beside it."
     area: [0, 33, 100, 67]
   - name: "Post-its"
-    text: "My notes, so they don't end up in another app."
+    text: "The notes I used to stick on my monitors, now with deadlines and links to Linear issues."
     area: [0, 33, 100, 67]
     image: ../../assets/projects/herdr-post-its.png
     imageAlt: "The Post-its tab: colored notes grouped by day."
@@ -53,14 +53,20 @@ It's a simple, vibe-coded layout for the [Herdr app](https://herdr.dev). What I 
 ## What I keep there
 
 - **Terminals**, where my coding agents run. The tennis court above them shows who is working, who needs me and who has finished.
-- **Post-its** for my notes.
+- **Post-its**, for the notes that used to cover my monitors.
 - **PRs**, to review, comment and merge without opening GitHub.
 - **Diffs**, to read what each agent changed.
 - **Worktrees**, because I work on several things at once.
 - **Linear**, my board, where I can start an agent on an issue.
 - **Releases**, with what's live and what goes out next.
 
-Linear and Releases are in the [Linear edition](https://github.com/eduardafa/herdr-tennis-linear).
+Linear, Releases and the links between post-its and issues are in the [Linear edition](https://github.com/eduardafa/herdr-tennis-linear).
+
+## Why post-its?
+
+I used to have post-its everywhere: on my monitors at home and at work, and even on my laptop. Now I keep them all in a single place.
+
+They still look like post-its, but they do more than paper ever could. I can give each one a deadline, link it to a Linear issue, mark it as urgent, and get a reminder when it's due.
 
 ## Why tennis?
 
