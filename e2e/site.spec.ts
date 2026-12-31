@@ -242,6 +242,90 @@ test('with reduced motion, tennis waits for the visitor to serve', async ({ page
   await expect(page.getByRole('button', { name: 'Serve', exact: true })).toBeVisible();
 });
 
+test('every project page has a way back to the list, in view when it opens', async ({ page }) => {
+  await page.goto('/projects');
+  const addresses = await page.locator('.project-rows h2 a').evaluateAll((links) => links.map((a) => a.getAttribute('href')!));
+  expect(addresses).toHaveLength(4);
+  for (const address of addresses) {
+    await page.goto(address);
+    const back = page.getByRole('link', { name: 'All projects', exact: true });
+    await expect(back.first()).toBeInViewport({ ratio: 1 });
+    await back.first().click();
+    await expect(page).toHaveURL('/projects');
+  }
+});
+
+test('every page starts at the same edge as the menu, and project pictures are as wide as their text', async ({ page, isMobile }) => {
+  const box = (selector: string) =>
+    page.locator(selector).first().evaluate((element) => {
+      const { left, right } = element.getBoundingClientRect();
+      return { left: Math.round(left + parseFloat(getComputedStyle(element).paddingLeft)), right: Math.round(right) };
+    });
+  const widths = isMobile ? [320, 390] : [800, 1280, 1920, 2560];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    const edges = [];
+    for (const path of ['', 'projects', 'projects/snapfit', 'about']) {
+      await page.goto(`/${path}`);
+      edges.push((await box('.site nav a')).left, (await box('h1')).left);
+    }
+    expect(new Set(edges).size, `${width} px wide: ${edges}`).toBe(1);
+    await page.goto('/projects/snapfit');
+    expect(await box('.shot')).toEqual(await box('.prose p'));
+  }
+  if (isMobile) return;
+  await page.goto('/#tennis');
+  await expect(page.locator('#demo')).toBeVisible();
+  await expect.poll(async () => (await box('.site nav a')).left - (await box('h1')).left).toBe(0);
+});
+
+test('the title stays at the same height from page to page', async ({ page, isMobile }) => {
+  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1920, height: 920 });
+  const heights = [];
+  for (const path of ['', ...pages.slice(1)]) {
+    await page.goto(`/${path}`);
+    heights.push(Math.round((await page.locator('h1').boundingBox())!.y));
+  }
+  expect(new Set(heights).size, `${heights}`).toBe(1);
+});
+
+test('text uses only four sizes', async ({ page }) => {
+  const sizes = new Set<string>();
+  for (const path of ['/#tennis', '/projects', '/', '/projects/e-drum-practice-coach', '/about#experience']) {
+    await page.goto(path);
+    if (path === '/#tennis') await expect(page.locator('#demo')).toBeVisible();
+    const found = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('body *')]
+        .filter((e) => e.checkVisibility() && !e.matches('.art, .art *') && [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim()))
+        .map((e) => (e.matches('h1') ? 'title' : getComputedStyle(e).fontSize)),
+    );
+    found.forEach((size) => sizes.add(size));
+  }
+  expect([...sizes].sort()).toEqual(['14px', '16px', '20px', 'title']);
+});
+
+test('the cursor keeps its size and brightness while the font loads', async ({ page, isMobile }) => {
+  let sendFont = () => {};
+  const asked = new Promise<void>((resolve) => (sendFont = resolve));
+  await page.route('**/*.woff2', async (route) => {
+    await asked;
+    await route.continue();
+  });
+  const cursorOn = (path: string) =>
+    page.evaluate((home) => {
+      const cursor = home ? getComputedStyle(document.querySelector('#cursor')!) : getComputedStyle(document.querySelector('.tabs a')!, '::before');
+      return { width: parseFloat(cursor.width).toFixed(1), opacity: cursor.opacity };
+    }, path === '/');
+  for (const path of isMobile ? ['/'] : ['/', '/about']) {
+    await page.goto(path, { waitUntil: 'commit' });
+    await page.locator(path === '/' ? '#prompt' : '.tabs').waitFor();
+    expect(await cursorOn(path), path).toEqual({ width: '9.6', opacity: '1' });
+  }
+  sendFont();
+  await page.evaluate(() => document.fonts.ready);
+  expect((await cursorOn(isMobile ? '/' : '/about')).width).toBe('9.6');
+});
+
 test('without JavaScript, projects are ordinary links', async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto('http://localhost:4329/');
