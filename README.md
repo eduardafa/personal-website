@@ -34,7 +34,8 @@ Merging to `main` publishes the site once the checks pass. `pnpm run deploy` doe
 2. Add its command name to `terminal.names` in `src/text.ts`.
 3. Under `tour`, list what to show: a line of text and an `area` of the picture in percent (left, top, width, height).
    Use a picture at least 1600 px wide, because the tour zooms in.
-4. Write its small game in `src/scripts/games/` and list it in `src/scripts/terminal.ts`.
+4. Draw it with characters in `src/scripts/drawings.ts`, for its `README.md` in the terminal.
+5. Write its small game in `src/scripts/games/` and list it in `src/scripts/terminal.ts`.
 
 Links such as `/#tennis` open a project right away, and `/#play-tennis` its game.
 
@@ -44,6 +45,8 @@ Links such as `/#tennis` open a project right away, and `/#play-tennis` its game
 |---|---|
 | `src/pages/` | One file per page |
 | `src/scripts/terminal.ts` | Commands, the cursor and how the screen is shared |
+| `src/scripts/agents.ts` | The jokes inside `claude` and `codex` |
+| `src/scripts/drawings.ts` | The drawings made of characters |
 | `src/scripts/tour.ts` | Moves through a project's pictures |
 | `src/scripts/games/` | One small game per project |
 | `src/styles/global.css` | Colors, type and layout |

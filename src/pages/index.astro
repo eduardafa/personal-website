@@ -60,6 +60,7 @@ const json = JSON.stringify(data).replaceAll('<', '\\u003c');
         <div id="log" class="js-only" aria-live="polite"></div>
         <form id="prompt" class="js-only">
           <Prompt />
+          <span id="agent-sign" aria-hidden="true" hidden></span>
           <div class="line">
             <input id="command" aria-label={t.terminal.command} maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" enterkeyhint="go" spellcheck="false" />
             <span id="ghost" aria-hidden="true"></span>

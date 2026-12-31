@@ -1,9 +1,12 @@
 import { links } from '../links';
+import { createAgents } from './agents';
+import { closest } from './closest';
 import { drums } from './games/drums';
 import { snapfit } from './games/snapfit';
 import { tennis } from './games/tennis';
 import { tokenbar } from './games/tokenbar';
 import { find, type Demo, type Place, type Terminal } from './games/types';
+import { draw, type AgentName, type Part } from './parts';
 import { tour, type Stop } from './tour';
 
 export interface HomeData {
@@ -15,6 +18,8 @@ export interface HomeData {
   projects: { slug: Slug; title: string; tagline: string; stack: string; page: string; repo: string; live?: string; tour: Stop[] }[];
 }
 type Slug = keyof Terminal['names'];
+type Folder = Slug | 'home';
+interface Entry { path: string; command: string; answer: Part[]; agent?: AgentName }
 
 const games: Record<Slug, { demo: Demo; hint: 'snapfit' | 'drums' | 'tokenbar' | 'tennis' }> = {
   snapfit: { demo: snapfit, hint: 'snapfit' },
@@ -30,7 +35,7 @@ const aliases: Record<Slug, string[]> = {
 };
 const verbs: Record<string, string> = {
   help: 'help', open: 'open', play: 'play', close: 'close', exit: 'close',
-  clear: 'clear', cls: 'clear', about: 'about', cat: 'cat', git: 'git', neofetch: 'neofetch', ls: 'ls', whoami: 'whoami', github: 'github',
+  clear: 'clear', cls: 'clear', about: 'about', cat: 'cat', git: 'git', neofetch: 'neofetch', claude: 'claude', codex: 'codex', ls: 'ls', whoami: 'whoami', github: 'github',
   contact: 'contact', linkedin: 'contact',
   resume: 'resume', cv: 'resume', sudo: 'sudo',
   pwd: 'pwd', cd: 'cd', echo: 'echo', date: 'date', history: 'history', rm: 'rm', vim: 'vim', vi: 'vim',
@@ -38,12 +43,14 @@ const verbs: Record<string, string> = {
 const unlisted = ['sudo', 'resume', 'pwd', 'echo', 'date', 'history', 'rm', 'vim'];
 
 const { t, about, career, glance, files, projects } = JSON.parse(find(document, '#home-data').textContent!) as HomeData;
+const agents = createAgents(t);
 const shell = find<HTMLElement>(document, '#shell');
 const term = find<HTMLElement>(document, '#terminal');
 const pane = find<HTMLElement>(document, '#demo');
 const log = find<HTMLElement>(document, '#log');
 const form = find<HTMLFormElement>(document, '#prompt');
 const sign = find<HTMLElement>(form, '.sign');
+const agentSign = find<HTMLElement>(form, '#agent-sign');
 const input = find<HTMLInputElement>(document, '#command');
 const ghost = find<HTMLElement>(document, '#ghost');
 const cursor = find<HTMLElement>(document, '#cursor');
@@ -53,18 +60,15 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
 const narrow = () => innerWidth < 560;
 const promptStripPx = 104;
-const drum = String.raw`   \\    //
- .--\\--//--.
-(____________)
-|\  /\  /\  /|
-| \/  \/  \/ |
-|____________|
- '----------'`;
+const visitKey = 'terminal';
 
 const spent: number[] = [];
 const past: string[] = [];
+const questions: Record<AgentName, string[]> = { claude: [], codex: [] };
+let entries: Entry[] = [];
 let recalled: { index: number; draft: string } | null = null;
-let folder: Slug | 'home' = 'home';
+let folder: Folder = 'home';
+let agent: AgentName | undefined;
 let open: Slug | null = null;
 let playing = false;
 let stop: (() => void) | null = null;
@@ -74,6 +78,7 @@ let wasNarrow = narrow();
 
 const folderPath = () => (folder === 'home' ? '~' : `~/${t.names[folder]}`);
 const placeholder = () => {
+  if (agent) return t.agents[agent].placeholder;
   if (folder !== 'home') return t.placeholderFolder;
   const afterFirstCommand = past.length === 1 && !plain(past[0]!).startsWith('sudo hire');
   return afterFirstCommand ? t.placeholderNext : t.placeholder;
@@ -81,7 +86,7 @@ const placeholder = () => {
 const plain = (text: string) => text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const suggestions = [
   t.commands.help, 'ls', 'whoami', t.commands.contact, 'github', t.commands.about, t.commands.close, t.commands.clear, 'cls',
-  'git log', 'neofetch', t.sudoHire,
+  'git log', 'neofetch', 'claude', 'codex', t.sudoHire,
 ];
 const pathSuggestions = () =>
   folder === 'home'
@@ -191,42 +196,64 @@ function hide() {
   return true;
 }
 
-function print(command: string, answer: string, link?: string, afterLink = '') {
+function addToLog({ path, command, answer, agent: asked }: Entry) {
   const entry = document.createElement('div');
   const line = document.createElement('p');
   const output = document.createElement('pre');
-  line.append(sign.cloneNode(true), ` ${command}`);
-  output.textContent = answer;
-  if (link) {
-    const anchor = document.createElement('a');
-    anchor.href = link;
-    anchor.textContent = link.replace(/^https:\/\/(www\.)?/, '');
-    output.append(anchor, afterLink);
+  if (asked) {
+    line.className = 'asked';
+    line.append(`${agents[asked].mark} ${command}`);
+  } else {
+    const signThen = sign.cloneNode(true) as HTMLElement;
+    signThen.hidden = false;
+    find(signThen, 'b').textContent = path;
+    line.append(signThen, ` ${command}`);
   }
+  output.append(...answer.map(draw));
   entry.append(line, output);
   log.append(entry);
-  if (log.children.length > 50) log.firstElementChild?.remove();
   spent.push(Math.ceil((command.length + output.textContent.length) / 4));
   return output;
 }
 
-function help() {
-  const c = t.commands;
-  const rows = [
-    [`ls, cd ${t.names['e-drum-practice-coach']}`, t.help.ls],
-    [`${c.open} ${t.names['e-drum-practice-coach']}`, t.help.open],
-    ['cat about.txt', t.help.cat],
-    [t.sudoHire, t.help.hire],
-    [`${c.contact}, github`, t.help.contact],
-    ['git log, neofetch', t.help.career],
-    [`${c.play} ${t.names['herdr-tennis']}`, t.help.play],
-    [c.clear, t.help.clear],
-    ...(touch ? [] : [['Tab, Up', t.help.keys]]),
-  ];
-  return rows.map(([name, text]) => name!.padEnd(19) + text).join('\n');
+function print(command: string, ...answer: Part[]) {
+  const entry = { path: folderPath(), command, answer, agent };
+  entries.push(entry);
+  addToLog(entry).querySelectorAll<HTMLElement>('.step').forEach((step, i) => {
+    step.style.animationDelay = `${i * 0.5}s`;
+    step.classList.add('appearing');
+  });
+  if (entries.length > 50) {
+    entries.shift();
+    log.firstElementChild?.remove();
+  }
 }
 
-type Folder = Slug | 'home';
+function clear() {
+  entries = [];
+  log.replaceChildren();
+}
+
+function help() {
+  const c = t.commands;
+  const rows: [string[], string][] = [
+    [['ls', `cd ${t.names['e-drum-practice-coach']}`], t.help.ls],
+    [[`${c.open} ${t.names['e-drum-practice-coach']}`], t.help.open],
+    [['cat about.txt'], t.help.cat],
+    [[t.sudoHire], t.help.hire],
+    [[c.contact, 'github'], t.help.contact],
+    [['git log', 'neofetch'], t.help.career],
+    [['claude', 'codex'], t.help.agents],
+    [[`${c.play} ${t.names['herdr-tennis']}`], t.help.play],
+    [[c.clear], t.help.clear],
+  ];
+  const answer = rows.flatMap(([commands, text], i): Part[] => [
+    i ? '\n' : '',
+    ...commands.flatMap((run, j): Part[] => (j ? [', ', { run }] : [{ run }])),
+    ' '.repeat(19 - commands.join(', ').length) + text,
+  ]);
+  return touch ? answer : [...answer, `\n${'Tab, Up'.padEnd(19)}${t.help.keys}`];
+}
 
 function followPath(path: string): Folder | 'above' | undefined {
   const fromHome = ['~', t.folder].find((start) => path === start || path.startsWith(`${start}/`));
@@ -246,12 +273,27 @@ function followPath(path: string): Folder | 'above' | undefined {
   return here;
 }
 
-function findFile(path: string) {
+function findFile(path: string): { text: string; page: string; drawing?: Slug } | undefined {
   const [, parent = '', name = ''] = path.match(/^(.*\/)?([^/]*)$/) ?? [];
   const place = followPath(parent);
   if (place === 'home') return Object.hasOwn(files, name) ? files[name] : undefined;
   const project = projects.find(({ slug }) => slug === place);
-  return project && name === 'readme.md' ? { text: `${project.tagline}\n${project.stack}`, page: project.page } : undefined;
+  return project && name === 'readme.md' ? { text: `${project.tagline}\n${project.stack}`, page: project.page, drawing: project.slug } : undefined;
+}
+
+function enter(next: Folder) {
+  folder = next;
+  find(sign, 'b').textContent = folderPath();
+}
+
+function fromHere(command: string) {
+  const [verb, path = ''] = command.split(' ');
+  const [top = ''] = path.split('/');
+  const isPath = Object.hasOwn(files, path) || projects.some(({ slug }) => t.names[slug] === top);
+  if (folder === 'home' || !isPath) return command;
+  const here = t.names[folder];
+  if (top !== here) return `${verb} ../${path}`;
+  return `${verb} ${path.slice(here.length + 1) || '.'}`;
 }
 
 function changeFolder(command: string, path: string) {
@@ -259,17 +301,57 @@ function changeFolder(command: string, path: string) {
   if (next === 'above') return print(command, t.noPlaceLikeHome);
   if (!next) return print(command, `cd: ${path}: ${findFile(path) ? t.notFolder : t.noFile}`);
   print(command, ['', '~', '~/'].includes(path) ? t.noPlaceLikeHome : '');
-  folder = next;
-  find(sign, 'b').textContent = folderPath();
+  enter(next);
 }
+
+const spaced = (parts: Part[]) => parts.flatMap((part, i) => (i ? ['  ', part] : [part]));
 
 function list(command: string, path: string) {
   const place = followPath(path);
   if (findFile(path)) print(command, path);
   else if (!place) print(command, `ls: ${path}: ${t.noFile}`);
   else if (place === 'above') print(command, `ls: ${path}: ${t.denied}`);
-  else if (place === 'home') print(command, `${projects.map(({ slug }) => `${t.names[slug]}/`).join('  ')}\n${Object.keys(files).join('  ')}`);
-  else print(command, 'README.md');
+  else if (place === 'home') {
+    const folders = projects.map(({ slug }): Part => ({ run: `cd ${t.names[slug]}`, text: `${t.names[slug]}/`, folder: true }));
+    const names = Object.keys(files).map((name): Part => ({ run: `cat ${name}`, text: name }));
+    print(command, ...spaced(folders), '\n', ...spaced(names));
+  }
+  else print(command, { run: `cat ${t.names[place]}/README.md`, text: 'README.md' });
+}
+
+function switchPrompt(next?: AgentName) {
+  agent = next;
+  sign.hidden = !!next;
+  agentSign.hidden = !next;
+  agentSign.textContent = next ? agents[next].mark : '';
+  form.classList.toggle('with-agent', !!next);
+  form.classList.toggle('codex', next === 'codex');
+  recalled = null;
+}
+
+function openAgent(command: string, name: AgentName) {
+  print(command, ...agents[name].welcome(folderPath()));
+  switchPrompt(name);
+}
+
+function closeProject() {
+  if (agent) hide();
+  else run(t.commands.close);
+}
+
+function ask(name: AgentName, question: string) {
+  const words = plain(question).replace(/^\//, '');
+  const { hire, approved, declined, anythingElse } = agents[name];
+  if (['exit', 'quit'].includes(words)) {
+    print(question, `${t.agents[name].resume} `, { run: name });
+    switchPrompt();
+  } else if (['clear', 'cls'].includes(words)) clear();
+  else if (['help', '?'].includes(words)) print(question, t.agents.help);
+  else if (['1', '2', 'y', 'yes'].includes(words)) print(question, ...approved(words === '2'));
+  else if (['3', 'n', 'no'].includes(words)) print(question, ...declined());
+  else if (/hire|hiring|recruit|eduarda/.test(words)) print(question, ...hire());
+  else print(question, ...anythingElse());
+  scrollToPrompt();
 }
 
 function today() {
@@ -280,6 +362,7 @@ function today() {
 function run(raw: string) {
   const command = raw.trim();
   if (!command) return;
+  if (agent) return ask(agent, command);
   const [first = '', ...rest] = plain(command).split(/\s+/);
   const second = rest.find((word) => !word.startsWith('-')) ?? '';
   const verb = verbs[first];
@@ -290,7 +373,7 @@ function run(raw: string) {
     return;
   }
   if (file) {
-    print(command, `${t.readMore} `, file.page, `\n${file.text}`);
+    print(command, ...(file.drawing ? [{ drawing: file.drawing }] : []), `${t.readMore} `, { link: file.page }, `\n${file.text}`);
     showLastAnswer();
     return;
   }
@@ -298,24 +381,19 @@ function run(raw: string) {
   if (project) {
     print(command, t.opened);
     show(project, verb === 'play');
-  } else if (verb === 'clear') log.replaceChildren();
+  } else if (verb === 'clear') clear();
   else if (verb === 'close') print(command, hide() ? t.closed : t.nothingOpen);
   else if (verb === 'cat') print(command, second ? `cat: ${second}: ${followPath(second) ? t.isFolder : t.noFile}` : t.catWhat);
   else if (verb === 'ls') list(command, second);
   else if (verb === 'git') print(command, second === 'log' ? career : t.gitWhat);
-  else if (verb === 'neofetch') {
-    const art = document.createElement('span');
-    art.className = 'art';
-    art.setAttribute('aria-hidden', 'true');
-    art.textContent = drum;
-    print(command, glance).prepend(art);
-  }
+  else if (verb === 'neofetch') print(command, { drawing: 'e-drum-practice-coach' }, glance);
+  else if (verb === 'claude' || verb === 'codex') openAgent(command, verb);
   else if (verb === 'whoami') print(command, t.whoami);
-  else if (verb === 'github') print(command, '', links.github);
-  else if (verb === 'contact') print(command, '', links.linkedin);
+  else if (verb === 'github') print(command, { link: links.github });
+  else if (verb === 'contact') print(command, { link: links.linkedin });
   else if (verb === 'resume') print(command, `${first}: eduarda.pdf: ${t.noFile}`);
   else if (verb === 'sudo') {
-    if (second === 'hire') print(command, `${t.hired} `, links.linkedin);
+    if (second === 'hire') print(command, `${t.hired} `, { link: links.linkedin });
     else print(command, t.notSudoer);
   }
   else if (verb === 'pwd') print(command, folder === 'home' ? t.folder : `${t.folder}/${t.names[folder]}`);
@@ -325,25 +403,32 @@ function run(raw: string) {
   else if (verb === 'history') print(command, past.map((earlier, i) => `${String(i + 1).padStart(3)}  ${earlier}`).join('\n'));
   else if (verb === 'rm') print(command, t.readOnly);
   else if (verb === 'vim') print(command, t.vim);
-  else if (verb === 'help') print(command, help());
+  else if (verb === 'help') print(command, ...help());
   else if (verb === 'about') location.href = about;
   else if ((verb === 'open' || verb === 'play') && second && !followPath(second)) print(command, `${verb}: ${second}: ${t.noFile}`);
   else if (verb === 'open') print(command, t.openWhat);
   else if (verb === 'play') print(command, t.playWhat);
-  else print(command, `${first}: ${followPath(first) ? t.isFolder : t.notFound}`);
+  else if (followPath(first)) print(command, `${first}: ${t.isFolder}`);
+  else {
+    const guess = closest(first, Object.keys(verbs).filter((word) => verbs[word] !== 'resume'));
+    if (guess) print(command, `${first}: ${t.notFound} ${t.didYouMean} `, { run: [guess, ...command.split(/\s+/).slice(1)].join(' ') }, '?');
+    else print(command, `${first}: ${t.notFound} ${t.tryNext} `, { run: t.commands.help }, '.');
+  }
   showLastAnswer();
 }
 
+const earlier = () => (agent ? questions[agent] : past);
+
 function remember(command: string) {
   recalled = null;
-  if (command.trim() && command !== past.at(-1)) past.push(command);
+  if (command.trim() && command !== earlier().at(-1)) earlier().push(command);
 }
 
 function recall(step: 1 | -1) {
-  const index = (recalled?.index ?? past.length) + step;
-  if (index < 0 || index > past.length) return;
+  const index = (recalled?.index ?? earlier().length) + step;
+  if (index < 0 || index > earlier().length) return;
   recalled = { index, draft: recalled?.draft ?? input.value };
-  input.value = past[index] ?? recalled.draft;
+  input.value = earlier()[index] ?? recalled.draft;
   cycle = null;
   drawPrompt();
 }
@@ -352,6 +437,7 @@ let cycle: { typed: string; index: number } | null = null;
 
 function matches(typed: string) {
   const start = plain(typed);
+  if (agent) return t.agents.suggestions.filter((text) => text.toLowerCase() !== start && text.toLowerCase().startsWith(start));
   if (!start) return [];
   const fits = (list: string[]) => list.filter((s) => s.toLowerCase() !== start && s.toLowerCase().startsWith(start));
   const main = fits([...suggestions, ...pathSuggestions()]);
@@ -399,6 +485,28 @@ async function type(command: string) {
   drawPrompt();
 }
 
+function saveVisit() {
+  try {
+    sessionStorage.setItem(visitKey, JSON.stringify({ entries, past, folder }));
+  } catch {
+    return;
+  }
+}
+
+function restoreVisit() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(visitKey) ?? 'null') as { entries: Entry[]; past: string[]; folder: Folder } | null;
+    if (!saved) return;
+    saved.entries.forEach(addToLog);
+    entries = saved.entries;
+    past.push(...saved.past);
+    enter(saved.folder);
+    scrollToPrompt();
+  } catch {
+    clear();
+  }
+}
+
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   if (typing) return;
@@ -427,6 +535,24 @@ input.addEventListener('focus', () => {
   drawPrompt();
 });
 input.addEventListener('keydown', (e) => {
+  const shortcut = e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey ? e.key.toLowerCase() : '';
+  if (shortcut === 'l' && entries.length) {
+    e.preventDefault();
+    clear();
+    return;
+  }
+  const copying = input.selectionStart !== input.selectionEnd || !getSelection()?.isCollapsed;
+  if (shortcut === 'c' && (input.value || agent) && !copying && !typing) {
+    e.preventDefault();
+    if (input.value) print(`${input.value}^C`);
+    else switchPrompt();
+    input.value = '';
+    recalled = null;
+    cycle = null;
+    drawPrompt();
+    scrollToPrompt();
+    return;
+  }
   if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
     e.preventDefault();
     if (!typing) recall(e.key === 'ArrowUp' ? -1 : 1);
@@ -435,6 +561,7 @@ input.addEventListener('keydown', (e) => {
   const atEnd = input.selectionStart === input.value.length;
   const next = e.key === 'Tab' && !e.shiftKey;
   if (!next && !(e.key === 'ArrowRight' && atEnd && !cycle)) return;
+  if (next && !input.value) return;
   const typed = cycle?.typed ?? input.value;
   const found = matches(typed);
   if (!found.length) return;
@@ -445,6 +572,25 @@ input.addEventListener('keydown', (e) => {
   drawPrompt();
 });
 options.addEventListener('pointerdown', (e) => e.preventDefault());
+log.addEventListener('mousedown', (e) => {
+  if ((e.target as Element).closest('button')) e.preventDefault();
+});
+log.addEventListener('click', async (e) => {
+  const button = (e.target as Element).closest('button');
+  const command = button?.dataset.run;
+  if (!command || typing) return;
+  const inside = button.dataset.inside as AgentName | undefined;
+  if (inside) {
+    if (agent && agent !== inside) switchPrompt();
+    if (!agent) await type(inside);
+    await type(command);
+    return;
+  }
+  if (agent) switchPrompt();
+  await type(fromHere(command));
+  if (command.startsWith('cd ')) await type('ls');
+});
+addEventListener('pagehide', saveVisit);
 options.addEventListener('click', (e) => {
   const text = (e.target as Element).closest('button')?.textContent;
   if (!text || typing) return;
@@ -455,9 +601,9 @@ options.addEventListener('click', (e) => {
   drawPrompt();
 });
 tryButton.addEventListener('click', tryHere);
-find(pane, '#demo-close').addEventListener('click', () => run(t.commands.close));
+find(pane, '#demo-close').addEventListener('click', closeProject);
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && open) run(t.commands.close);
+  if (e.key === 'Escape' && open) closeProject();
 });
 addEventListener('resize', () => {
   if (narrow() !== wasNarrow) place = startingPlace();
@@ -479,8 +625,9 @@ if (touch) {
 term.addEventListener('transitionend', () => open && scrollToPrompt());
 
 arrange();
+restoreVisit();
 drawPrompt();
 if (!touch) input.focus({ preventScroll: true });
 const [, play, name = ''] = plain(decodeURIComponent(location.hash)).match(/^#(play-)?(.*)$/) ?? [];
 const linked = findProject(name);
-if (linked) void type(`${play ? t.commands.play : t.commands.open} ${t.names[linked.slug]}`);
+if (linked) void type(fromHere(`${play ? t.commands.play : t.commands.open} ${t.names[linked.slug]}`));
