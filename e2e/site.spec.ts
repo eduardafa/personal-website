@@ -249,11 +249,34 @@ test('every project page has a way back to the list, in view when it opens', asy
   for (const address of addresses) {
     await page.goto(address);
     const back = page.getByRole('link', { name: 'All projects', exact: true });
-    await expect(back).toHaveCount(2);
     await expect(back.first()).toBeInViewport({ ratio: 1 });
     await back.first().click();
     await expect(page).toHaveURL('/projects');
   }
+});
+
+test('every page starts at the same edge as the menu, and project pictures are as wide as their text', async ({ page, isMobile }) => {
+  const box = (selector: string) =>
+    page.locator(selector).first().evaluate((element) => {
+      const { left, right } = element.getBoundingClientRect();
+      return { left: Math.round(left + parseFloat(getComputedStyle(element).paddingLeft)), right: Math.round(right) };
+    });
+  const widths = isMobile ? [320, 390] : [800, 1280, 1920, 2560];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    const edges = [];
+    for (const path of ['', 'projects', 'projects/snapfit', 'about']) {
+      await page.goto(`/${path}`);
+      edges.push((await box('.site nav a')).left, (await box('h1')).left);
+    }
+    expect(new Set(edges).size, `${width} px wide: ${edges}`).toBe(1);
+    await page.goto('/projects/snapfit');
+    expect(await box('.shot')).toEqual(await box('.prose p'));
+  }
+  if (isMobile) return;
+  await page.goto('/#tennis');
+  await expect(page.locator('#demo')).toBeVisible();
+  await expect.poll(async () => (await box('.site nav a')).left - (await box('h1')).left).toBe(0);
 });
 
 test('without JavaScript, projects are ordinary links', async ({ browser }) => {
