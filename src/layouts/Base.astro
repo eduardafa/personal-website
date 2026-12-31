@@ -18,8 +18,8 @@ const summary = description ?? t.siteDescription;
 const url = new URL(page, Astro.site).href;
 const nav = [
   { label: t.home, page: '' },
-  { label: t.projects, page: 'projects/' },
-  { label: t.about, page: 'about/' },
+  { label: t.projects, page: 'projects' },
+  { label: t.about, page: 'about' },
 ];
 const isCurrent = (p: string) => !noindex && (p === '' ? page === '' : page.startsWith(p));
 ---
