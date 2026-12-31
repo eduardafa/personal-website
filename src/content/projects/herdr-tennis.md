@@ -64,4 +64,6 @@ Linear and Releases are in the [Linear edition](https://github.com/eduardafa/her
 
 ## Why tennis?
 
-Because it's fun. And a player waving at me is harder to miss than a line of text.
+I love tennis. I'm a huge fan and I watch a lot of it, so putting my agents on a court made this project personal, and much more fun to use every day.
+
+It turned out to be practical too. When an agent needs me, its player waves from the court, and that is a lot harder to miss than a line of text.
