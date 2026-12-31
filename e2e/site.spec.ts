@@ -555,6 +555,38 @@ test('claude opens a session where questions are asked', async ({ page }) => {
   await expect(page.locator('#command')).toHaveValue('claude');
 });
 
+test('codex opens its own session, apart from claude', async ({ page }) => {
+  await page.goto('/');
+  const answer = page.locator('#log > :last-child pre');
+  const asked = page.locator('#log > :last-child p');
+  await run(page, 'cd drums');
+  await run(page, 'codex');
+  await expect(answer).toContainText('OpenAI Codex (not the real one)');
+  await expect(answer).toContainText('~/drums');
+  await expect(page.locator('#agent-sign')).toHaveText('›');
+  await expect(page.locator('#ghost')).toContainText('Ask Codex to do anything');
+  await run(page, 'who should I hire?');
+  await expect(asked).toHaveText('› who should I hire?');
+  await answer.getByRole('button', { name: '3. No' }).click();
+  await expect(answer).toContainText('I found Eduarda again');
+  const codexYes = page.locator('#log').getByRole('button', { name: "2. Yes" }).last();
+  await codexYes.click();
+  await expect(answer).toContainText('every time');
+  await expect(answer.getByRole('link')).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardandrade');
+  await run(page, 'fix my bug');
+  await expect(answer).toContainText('Claude wrote it');
+  await run(page, 'exit');
+  await run(page, 'claude');
+  await page.locator('#command').press('ArrowUp');
+  await expect(page.locator('#command')).toHaveValue('');
+  await codexYes.click();
+  await expect(asked).toHaveText('› 2');
+  await page.goto('/about/');
+  await page.goto('/');
+  await expect(asked).toHaveText('› 2');
+  await expect(page.locator('#prompt .sign')).toBeVisible();
+});
+
 test('shell commands clicked inside claude leave it first', async ({ page }) => {
   await page.goto('/');
   const answer = page.locator('#log > :last-child pre');
@@ -572,9 +604,9 @@ test('shell commands clicked inside claude leave it first', async ({ page }) => 
   await run(page, 'claude');
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.locator('#demo')).toBeHidden();
-  await expect(page.locator('#claude-sign')).toBeVisible();
+  await expect(page.locator('#agent-sign')).toBeVisible();
   await page.locator('#command').press('Control+c');
-  await expect(page.locator('#claude-sign')).toBeHidden();
+  await expect(page.locator('#agent-sign')).toBeHidden();
 });
 
 test('claude works step by step, and all at once with reduced motion', async ({ page }) => {
@@ -621,7 +653,7 @@ test('every command shown in help works', async ({ page }) => {
   await run(page, 'help');
   const commands = await page.locator('#log pre button').allTextContents();
   expect(commands).toContain('claude');
-  for (const command of commands.filter((name) => !['clear', 'claude'].includes(name))) {
+  for (const command of commands.filter((name) => !['clear', 'claude', 'codex'].includes(name))) {
     await run(page, command);
     await expect(page.locator('#log > :last-child'), command).not.toContainText(/not found|No such file/);
     await run(page, 'cd');

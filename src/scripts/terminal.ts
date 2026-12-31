@@ -1,11 +1,12 @@
 import { links } from '../links';
+import { createAgents } from './agents';
 import { closest } from './closest';
-import { drawings } from './drawings';
 import { drums } from './games/drums';
 import { snapfit } from './games/snapfit';
 import { tennis } from './games/tennis';
 import { tokenbar } from './games/tokenbar';
 import { find, type Demo, type Place, type Terminal } from './games/types';
+import { draw, type AgentName, type Part } from './parts';
 import { tour, type Stop } from './tour';
 
 export interface HomeData {
@@ -18,8 +19,7 @@ export interface HomeData {
 }
 type Slug = keyof Terminal['names'];
 type Folder = Slug | 'home';
-type Part = string | { link: string } | { run: string; text?: string; folder?: boolean; inClaude?: boolean } | { drawing: keyof typeof drawings } | { mascot: true } | { accent: string } | { step: Part[] };
-interface Entry { path: string; command: string; answer: Part[]; asked?: boolean }
+interface Entry { path: string; command: string; answer: Part[]; agent?: AgentName }
 
 const games: Record<Slug, { demo: Demo; hint: 'snapfit' | 'drums' | 'tokenbar' | 'tennis' }> = {
   snapfit: { demo: snapfit, hint: 'snapfit' },
@@ -35,7 +35,7 @@ const aliases: Record<Slug, string[]> = {
 };
 const verbs: Record<string, string> = {
   help: 'help', open: 'open', play: 'play', close: 'close', exit: 'close',
-  clear: 'clear', cls: 'clear', about: 'about', cat: 'cat', git: 'git', neofetch: 'neofetch', claude: 'claude', ls: 'ls', whoami: 'whoami', github: 'github',
+  clear: 'clear', cls: 'clear', about: 'about', cat: 'cat', git: 'git', neofetch: 'neofetch', claude: 'claude', codex: 'codex', ls: 'ls', whoami: 'whoami', github: 'github',
   contact: 'contact', linkedin: 'contact',
   resume: 'resume', cv: 'resume', sudo: 'sudo',
   pwd: 'pwd', cd: 'cd', echo: 'echo', date: 'date', history: 'history', rm: 'rm', vim: 'vim', vi: 'vim',
@@ -43,13 +43,14 @@ const verbs: Record<string, string> = {
 const unlisted = ['sudo', 'resume', 'pwd', 'echo', 'date', 'history', 'rm', 'vim'];
 
 const { t, about, career, glance, files, projects } = JSON.parse(find(document, '#home-data').textContent!) as HomeData;
+const agents = createAgents(t);
 const shell = find<HTMLElement>(document, '#shell');
 const term = find<HTMLElement>(document, '#terminal');
 const pane = find<HTMLElement>(document, '#demo');
 const log = find<HTMLElement>(document, '#log');
 const form = find<HTMLFormElement>(document, '#prompt');
 const sign = find<HTMLElement>(form, '.sign');
-const claudeSign = find<HTMLElement>(form, '#claude-sign');
+const agentSign = find<HTMLElement>(form, '#agent-sign');
 const input = find<HTMLInputElement>(document, '#command');
 const ghost = find<HTMLElement>(document, '#ghost');
 const cursor = find<HTMLElement>(document, '#cursor');
@@ -63,11 +64,11 @@ const visitKey = 'terminal';
 
 const spent: number[] = [];
 const past: string[] = [];
-const questions: string[] = [];
+const questions: Record<AgentName, string[]> = { claude: [], codex: [] };
 let entries: Entry[] = [];
 let recalled: { index: number; draft: string } | null = null;
 let folder: Folder = 'home';
-let inClaude = false;
+let agent: AgentName | undefined;
 let open: Slug | null = null;
 let playing = false;
 let stop: (() => void) | null = null;
@@ -77,7 +78,7 @@ let wasNarrow = narrow();
 
 const folderPath = () => (folder === 'home' ? '~' : `~/${t.names[folder]}`);
 const placeholder = () => {
-  if (inClaude) return t.claude.placeholder;
+  if (agent) return t.agents[agent].placeholder;
   if (folder !== 'home') return t.placeholderFolder;
   const afterFirstCommand = past.length === 1 && !plain(past[0]!).startsWith('sudo hire');
   return afterFirstCommand ? t.placeholderNext : t.placeholder;
@@ -85,7 +86,7 @@ const placeholder = () => {
 const plain = (text: string) => text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const suggestions = [
   t.commands.help, 'ls', 'whoami', t.commands.contact, 'github', t.commands.about, t.commands.close, t.commands.clear, 'cls',
-  'git log', 'neofetch', 'claude', t.sudoHire,
+  'git log', 'neofetch', 'claude', 'codex', t.sudoHire,
 ];
 const pathSuggestions = () =>
   folder === 'home'
@@ -195,49 +196,13 @@ function hide() {
   return true;
 }
 
-function draw(part: Part): string | HTMLElement {
-  if (typeof part === 'string') return part;
-  if ('link' in part) {
-    const anchor = document.createElement('a');
-    anchor.href = part.link;
-    anchor.textContent = part.link.replace(/^https:\/\/(www\.)?/, '');
-    return anchor;
-  }
-  if ('run' in part) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.run = part.run;
-    button.classList.toggle('in-claude', !!part.inClaude);
-    button.textContent = part.text ?? part.run;
-    button.classList.toggle('folder', !!part.folder);
-    return button;
-  }
-  if ('accent' in part) {
-    const accent = document.createElement('span');
-    accent.className = 'accent';
-    accent.textContent = part.accent;
-    return accent;
-  }
-  if ('step' in part) {
-    const step = document.createElement('span');
-    step.className = 'step';
-    step.append(...part.step.map(draw));
-    return step;
-  }
-  const art = document.createElement('span');
-  art.className = 'mascot' in part ? 'mascot' : 'art';
-  art.setAttribute('aria-hidden', 'true');
-  if ('drawing' in part) art.textContent = drawings[part.drawing];
-  return art;
-}
-
-function addToLog({ path, command, answer, asked }: Entry) {
+function addToLog({ path, command, answer, agent: asked }: Entry) {
   const entry = document.createElement('div');
   const line = document.createElement('p');
   const output = document.createElement('pre');
   if (asked) {
     line.className = 'asked';
-    line.append(`> ${command}`);
+    line.append(`${agents[asked].mark} ${command}`);
   } else {
     const signThen = sign.cloneNode(true) as HTMLElement;
     signThen.hidden = false;
@@ -252,7 +217,7 @@ function addToLog({ path, command, answer, asked }: Entry) {
 }
 
 function print(command: string, ...answer: Part[]) {
-  const entry = { path: folderPath(), command, answer, asked: inClaude };
+  const entry = { path: folderPath(), command, answer, agent };
   entries.push(entry);
   addToLog(entry).querySelectorAll<HTMLElement>('.step').forEach((step, i) => {
     step.style.animationDelay = `${i * 0.5}s`;
@@ -277,8 +242,8 @@ function help() {
     [['cat about.txt'], t.help.cat],
     [[t.sudoHire], t.help.hire],
     [[c.contact, 'github'], t.help.contact],
-    [['git log'], t.help.career],
-    [['neofetch', 'claude'], t.help.drawings],
+    [['git log', 'neofetch'], t.help.career],
+    [['claude', 'codex'], t.help.agents],
     [[`${c.play} ${t.names['herdr-tennis']}`], t.help.play],
     [[c.clear], t.help.clear],
   ];
@@ -354,58 +319,38 @@ function list(command: string, path: string) {
   else print(command, { run: `cat ${t.names[place]}/README.md`, text: 'README.md' });
 }
 
-function switchPrompt(toClaude: boolean) {
-  inClaude = toClaude;
-  sign.hidden = toClaude;
-  claudeSign.hidden = !toClaude;
-  form.classList.toggle('in-claude', toClaude);
+function switchPrompt(next?: AgentName) {
+  agent = next;
+  sign.hidden = !!next;
+  agentSign.hidden = !next;
+  agentSign.textContent = next ? agents[next].mark : '';
+  form.classList.toggle('with-agent', !!next);
+  form.classList.toggle('codex', next === 'codex');
   recalled = null;
 }
 
-function openClaude(command: string) {
-  print(command, { mascot: true }, `${t.claude.header}\n${folderPath()}`);
-  switchPrompt(true);
-}
-
-function leaveClaude() {
-  if (inClaude) switchPrompt(false);
+function openAgent(command: string, name: AgentName) {
+  print(command, ...agents[name].welcome(folderPath()));
+  switchPrompt(name);
 }
 
 function closeProject() {
-  if (inClaude) hide();
+  if (agent) hide();
   else run(t.commands.close);
 }
 
-function askPermission(): Part {
-  const choices = t.claude.choices.flatMap((text, i): Part[] => [`\n  ${i ? ' ' : '>'} `, { run: `${i + 1}`, text: `${i + 1}. ${text}`, inClaude: true }]);
-  return { step: [`● Bash(${t.sudoHire})\n\n  ${t.claude.proceed}`, ...choices] };
-}
-
-function ask(question: string) {
-  const c = t.claude;
+function ask(name: AgentName, question: string) {
   const words = plain(question).replace(/^\//, '');
+  const { hire, approved, declined, anythingElse } = agents[name];
   if (['exit', 'quit'].includes(words)) {
-    print(question, `${c.resume} `, { run: 'claude' });
-    leaveClaude();
+    print(question, `${t.agents[name].resume} `, { run: name });
+    switchPrompt();
   } else if (['clear', 'cls'].includes(words)) clear();
-  else if (['help', '?'].includes(words)) print(question, c.help);
-  else if (['1', '2', 'y', 'yes'].includes(words)) print(question, `● Bash(${t.sudoHire})\n  ⎿  ${t.hired} `, { link: links.linkedin });
-  else if (['3', 'n', 'no'].includes(words)) print(question, { step: [`● ${c.tryAgain}\n`] }, askPermission());
-  else if (/hire|hiring|recruit|eduarda/.test(words)) {
-    print(
-      question,
-      { step: ['● Read(', { run: 'cat experience.txt', text: 'experience.txt' }, `)\n  ⎿  ${c.read}\n`] },
-      { step: [`● Search("${c.search}")\n  ⎿  ${c.found}\n`] },
-      askPermission(),
-    );
-  } else {
-    const { tokenbar } = t.names;
-    print(
-      question,
-      { step: [`● ${c.cutShort}\n\n`] },
-      { step: ['  ', { accent: c.limit }, `\n  ${c.builtForThis} `, { run: `${t.commands.open} ${tokenbar}` }, `\n  ${c.toLeave} `, { run: 'exit', inClaude: true }] },
-    );
-  }
+  else if (['help', '?'].includes(words)) print(question, t.agents.help);
+  else if (['1', '2', 'y', 'yes'].includes(words)) print(question, ...approved(words === '2'));
+  else if (['3', 'n', 'no'].includes(words)) print(question, ...declined());
+  else if (/hire|hiring|recruit|eduarda/.test(words)) print(question, ...hire());
+  else print(question, ...anythingElse());
   scrollToPrompt();
 }
 
@@ -417,7 +362,7 @@ function today() {
 function run(raw: string) {
   const command = raw.trim();
   if (!command) return;
-  if (inClaude) return ask(command);
+  if (agent) return ask(agent, command);
   const [first = '', ...rest] = plain(command).split(/\s+/);
   const second = rest.find((word) => !word.startsWith('-')) ?? '';
   const verb = verbs[first];
@@ -442,7 +387,7 @@ function run(raw: string) {
   else if (verb === 'ls') list(command, second);
   else if (verb === 'git') print(command, second === 'log' ? career : t.gitWhat);
   else if (verb === 'neofetch') print(command, { drawing: 'e-drum-practice-coach' }, glance);
-  else if (verb === 'claude') openClaude(command);
+  else if (verb === 'claude' || verb === 'codex') openAgent(command, verb);
   else if (verb === 'whoami') print(command, t.whoami);
   else if (verb === 'github') print(command, { link: links.github });
   else if (verb === 'contact') print(command, { link: links.linkedin });
@@ -472,7 +417,7 @@ function run(raw: string) {
   showLastAnswer();
 }
 
-const earlier = () => (inClaude ? questions : past);
+const earlier = () => (agent ? questions[agent] : past);
 
 function remember(command: string) {
   recalled = null;
@@ -492,7 +437,7 @@ let cycle: { typed: string; index: number } | null = null;
 
 function matches(typed: string) {
   const start = plain(typed);
-  if (inClaude) return t.claude.suggestions.filter((text) => text.toLowerCase() !== start && text.toLowerCase().startsWith(start));
+  if (agent) return t.agents.suggestions.filter((text) => text.toLowerCase() !== start && text.toLowerCase().startsWith(start));
   if (!start) return [];
   const fits = (list: string[]) => list.filter((s) => s.toLowerCase() !== start && s.toLowerCase().startsWith(start));
   const main = fits([...suggestions, ...pathSuggestions()]);
@@ -597,10 +542,10 @@ input.addEventListener('keydown', (e) => {
     return;
   }
   const copying = input.selectionStart !== input.selectionEnd || !getSelection()?.isCollapsed;
-  if (shortcut === 'c' && (input.value || inClaude) && !copying && !typing) {
+  if (shortcut === 'c' && (input.value || agent) && !copying && !typing) {
     e.preventDefault();
     if (input.value) print(`${input.value}^C`);
-    else leaveClaude();
+    else switchPrompt();
     input.value = '';
     recalled = null;
     cycle = null;
@@ -634,12 +579,14 @@ log.addEventListener('click', async (e) => {
   const button = (e.target as Element).closest('button');
   const command = button?.dataset.run;
   if (!command || typing) return;
-  if (button.classList.contains('in-claude')) {
-    if (!inClaude) await type('claude');
+  const inside = button.dataset.inside as AgentName | undefined;
+  if (inside) {
+    if (agent && agent !== inside) switchPrompt();
+    if (!agent) await type(inside);
     await type(command);
     return;
   }
-  leaveClaude();
+  if (agent) switchPrompt();
   await type(fromHere(command));
   if (command.startsWith('cd ')) await type('ls');
 });

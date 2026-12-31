@@ -45,6 +45,7 @@ Links such as `/#tennis` open a project right away, and `/#play-tennis` its game
 |---|---|
 | `src/pages/` | One file per page |
 | `src/scripts/terminal.ts` | Commands, the cursor and how the screen is shared |
+| `src/scripts/agents.ts` | The jokes inside `claude` and `codex` |
 | `src/scripts/drawings.ts` | The drawings made of characters |
 | `src/scripts/tour.ts` | Moves through a project's pictures |
 | `src/scripts/games/` | One small game per project |
