@@ -14,7 +14,7 @@ tour:
   - text: "Then it tells you how you did, and what to try next."
     area: [77, 53, 23, 35]
 repo: https://github.com/eduardafa/e-drum-practice-coach
-live: https://e-drum-practice-coach.eduardafa.workers.dev/
+live: https://drums.eduardafranca.dev/
 ---
 
 Practicing drums alone, it's hard to tell whether you're really on the beat. This app listens to an electronic kit through the browser and tells you, for every hit, how many milliseconds early or late it was.

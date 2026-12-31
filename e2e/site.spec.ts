@@ -252,7 +252,7 @@ test('without JavaScript, projects are ordinary links', async ({ browser }) => {
 });
 
 test('the E-drum Practice Coach links to the live app everywhere it appears', async ({ page }) => {
-  const app = 'https://e-drum-practice-coach.eduardafa.workers.dev/';
+  const app = 'https://drums.eduardafranca.dev/';
   for (const url of ['/#drums', '/projects', '/projects/e-drum-practice-coach']) {
     await page.goto(url);
     await expect(page.getByRole('link', { name: 'Open the app' })).toHaveAttribute('href', app);
@@ -263,7 +263,7 @@ test('the E-drum Practice Coach links to the live app everywhere it appears', as
 });
 
 test('the E-drum Practice Coach can be tried inside the site, and loads only when asked', async ({ page, isMobile }) => {
-  const app = 'https://e-drum-practice-coach.eduardafa.workers.dev/';
+  const app = 'https://drums.eduardafranca.dev/';
   let loads = 0;
   await page.route(`${app}**`, (route) => {
     loads++;
