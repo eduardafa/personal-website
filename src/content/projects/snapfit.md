@@ -2,7 +2,7 @@
 title: "Snapfit"
 summary: "Snap windows to halves, thirds and corners on the COSMIC desktop with one shortcut, like Rectangle on a Mac."
 tagline: "Snap windows into place on COSMIC with one shortcut."
-order: 2
+order: 3
 stack: ["Rust", "libcosmic", "Wayland"]
 image: ../../assets/projects/snapfit-shortcuts.png
 imageAlt: "Snapfit's Keyboard Shortcuts tab: 24 window positions, each with a small drawing and its keys."

@@ -19,6 +19,14 @@ export const drawings = {
 |              |
 | [####......] |
 '--------------'`,
+  'phone-issue-drafting': String.raw`.---------.
+|  .----. |
+|  | hi | |
+|  '----' |
+| .-----. |
+| | ok! | |
+| '-----' |
+'---------'`,
   'herdr-tennis': String.raw`.----------------.
 |       :        |
 | |     :  o     |
