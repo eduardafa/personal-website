@@ -38,9 +38,9 @@ const verbs: Record<string, string> = {
   clear: 'clear', cls: 'clear', about: 'about', cat: 'cat', git: 'git', neofetch: 'neofetch', claude: 'claude', codex: 'codex', ls: 'ls', whoami: 'whoami', github: 'github',
   contact: 'contact', linkedin: 'contact',
   resume: 'resume', cv: 'resume', sudo: 'sudo',
-  pwd: 'pwd', cd: 'cd', echo: 'echo', date: 'date', history: 'history', rm: 'rm', vim: 'vim', vi: 'vim',
+  pwd: 'pwd', cd: 'cd', echo: 'echo', date: 'date', history: 'history', rm: 'rm',
 };
-const unlisted = ['sudo', 'resume', 'pwd', 'echo', 'date', 'history', 'rm', 'vim'];
+const unlisted = ['sudo', 'resume', 'pwd', 'echo', 'date', 'history', 'rm'];
 
 const { t, about, career, glance, files, projects } = JSON.parse(find(document, '#home-data').textContent!) as HomeData;
 const agents = createAgents(t);
@@ -398,7 +398,6 @@ function run(raw: string) {
   else if (verb === 'date') print(command, today());
   else if (verb === 'history') print(command, past.map((earlier, i) => `${String(i + 1).padStart(3)}  ${earlier}`).join('\n'));
   else if (verb === 'rm') print(command, t.readOnly);
-  else if (verb === 'vim') print(command, t.vim);
   else if (verb === 'help') print(command, ...help());
   else if (verb === 'about') location.href = about;
   else if ((verb === 'open' || verb === 'play') && second && !followPath(second)) print(command, `${verb}: ${second}: ${t.noFile}`);

@@ -460,7 +460,7 @@ test('everyday commands answer without being listed in help', async ({ page }) =
     ['cd ..', 'no place like home'],
     ['cd nowhere', 'cd: nowhere: No such file'],
     ['rm -rf /', 'read-only'],
-    ['vim', 'Just kidding'],
+    ['vim', 'vim: command not found. Try help.'],
     ['history', '1  pwd'],
   ] as const) {
     await run(page, command);

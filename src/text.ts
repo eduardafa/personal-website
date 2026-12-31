@@ -32,7 +32,6 @@ export const text = {
     folder: '/home/eduarda',
     noPlaceLikeHome: "There's no place like home.",
     readOnly: 'Nice try. This site is read-only.',
-    vim: "You're in vim. Just kidding, you can still leave.",
     openWhat: 'Open what? Try: open tennis',
     catWhat: 'Read what? Try: cat about.txt',
     gitWhat: 'Only one git command works here. Try: git log',
