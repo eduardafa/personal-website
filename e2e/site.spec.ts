@@ -242,6 +242,20 @@ test('with reduced motion, tennis waits for the visitor to serve', async ({ page
   await expect(page.getByRole('button', { name: 'Serve', exact: true })).toBeVisible();
 });
 
+test('every project page has a way back to the list, in view when it opens', async ({ page }) => {
+  await page.goto('/projects');
+  const addresses = await page.locator('.project-rows h2 a').evaluateAll((links) => links.map((a) => a.getAttribute('href')!));
+  expect(addresses).toHaveLength(4);
+  for (const address of addresses) {
+    await page.goto(address);
+    const back = page.getByRole('link', { name: 'All projects', exact: true });
+    await expect(back).toHaveCount(2);
+    await expect(back.first()).toBeInViewport({ ratio: 1 });
+    await back.first().click();
+    await expect(page).toHaveURL('/projects');
+  }
+});
+
 test('without JavaScript, projects are ordinary links', async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto('http://localhost:4329/');

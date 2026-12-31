@@ -16,6 +16,7 @@ const { Content } = await render(entry);
 
 <Base title={data.title} description={data.summary} page={`projects/${id}`} preview={id}>
   <div class="page">
+    <p class="back"><a class="tap" href="/projects"><span aria-hidden="true">←&nbsp;</span>{t.backToProjects}</a></p>
     <article>
       <h1>{data.title}</h1>
       <p class="lead">{data.summary}</p>
@@ -34,7 +35,7 @@ const { Content } = await render(entry);
       <div class="prose"><Content /></div>
       <h2>{t.builtWith}</h2>
       <p>{data.stack.join(', ')}</p>
-      <p><a class="tap" href="/projects">{t.backToProjects}</a></p>
+      <p><a class="tap" href="/projects"><span aria-hidden="true">←&nbsp;</span>{t.backToProjects}</a></p>
     </article>
   </div>
 </Base>
