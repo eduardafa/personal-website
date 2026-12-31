@@ -10,7 +10,7 @@ tour:
   - text: "It opens from your Linux panel, one click away."
     area: [0, 0, 100, 100]
   - text: "How much of each limit is used, when it resets, and whether it will last."
-    area: [20.5, 48, 59, 52]
+    area: [19.5, 27, 61, 48]
   - text: "What your usage would cost, day by day."
     area: [0, 0, 100, 100]
     image: ../../assets/projects/tokenbar-cost.png
