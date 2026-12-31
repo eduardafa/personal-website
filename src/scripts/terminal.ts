@@ -38,9 +38,9 @@ const verbs: Record<string, string> = {
   clear: 'clear', cls: 'clear', about: 'about', cat: 'cat', git: 'git', neofetch: 'neofetch', claude: 'claude', codex: 'codex', ls: 'ls', whoami: 'whoami', github: 'github',
   contact: 'contact', linkedin: 'contact',
   resume: 'resume', cv: 'resume', sudo: 'sudo',
-  pwd: 'pwd', cd: 'cd', echo: 'echo', date: 'date', history: 'history', rm: 'rm', vim: 'vim', vi: 'vim',
+  pwd: 'pwd', cd: 'cd', echo: 'echo', date: 'date', history: 'history', rm: 'rm',
 };
-const unlisted = ['sudo', 'resume', 'pwd', 'echo', 'date', 'history', 'rm', 'vim'];
+const unlisted = ['sudo', 'resume', 'pwd', 'echo', 'date', 'history', 'rm'];
 
 const { t, about, career, glance, files, projects } = JSON.parse(find(document, '#home-data').textContent!) as HomeData;
 const agents = createAgents(t);
@@ -341,16 +341,12 @@ function closeProject() {
 
 function ask(name: AgentName, question: string) {
   const words = plain(question).replace(/^\//, '');
-  const { hire, approved, declined, anythingElse } = agents[name];
   if (['exit', 'quit'].includes(words)) {
     print(question, `${t.agents[name].resume} `, { run: name });
     switchPrompt();
   } else if (['clear', 'cls'].includes(words)) clear();
-  else if (['help', '?'].includes(words)) print(question, t.agents.help);
-  else if (['1', '2', 'y', 'yes'].includes(words)) print(question, ...approved(words === '2'));
-  else if (['3', 'n', 'no'].includes(words)) print(question, ...declined());
-  else if (/hire|hiring|recruit|eduarda/.test(words)) print(question, ...hire());
-  else print(question, ...anythingElse());
+  else if (['help', '?'].includes(words)) print(question, t.agents[name].help);
+  else print(question, ...agents[name].answer(words));
   scrollToPrompt();
 }
 
@@ -391,7 +387,7 @@ function run(raw: string) {
   else if (verb === 'whoami') print(command, t.whoami);
   else if (verb === 'github') print(command, { link: links.github });
   else if (verb === 'contact') print(command, { link: links.linkedin });
-  else if (verb === 'resume') print(command, `${first}: eduarda.pdf: ${t.noFile}`);
+  else if (verb === 'resume') print(command, `${first}: eduarda.pdf: ${t.noFileYet} `, { run: t.commands.contact });
   else if (verb === 'sudo') {
     if (second === 'hire') print(command, `${t.hired} `, { link: links.linkedin });
     else print(command, t.notSudoer);
@@ -402,7 +398,6 @@ function run(raw: string) {
   else if (verb === 'date') print(command, today());
   else if (verb === 'history') print(command, past.map((earlier, i) => `${String(i + 1).padStart(3)}  ${earlier}`).join('\n'));
   else if (verb === 'rm') print(command, t.readOnly);
-  else if (verb === 'vim') print(command, t.vim);
   else if (verb === 'help') print(command, ...help());
   else if (verb === 'about') location.href = about;
   else if ((verb === 'open' || verb === 'play') && second && !followPath(second)) print(command, `${verb}: ${second}: ${t.noFile}`);
@@ -437,7 +432,7 @@ let cycle: { typed: string; index: number } | null = null;
 
 function matches(typed: string) {
   const start = plain(typed);
-  if (agent) return t.agents.suggestions.filter((text) => text.toLowerCase() !== start && text.toLowerCase().startsWith(start));
+  if (agent) return t.agents[agent].suggestions.filter((text) => text.toLowerCase() !== start && text.toLowerCase().startsWith(start));
   if (!start) return [];
   const fits = (list: string[]) => list.filter((s) => s.toLowerCase() !== start && s.toLowerCase().startsWith(start));
   const main = fits([...suggestions, ...pathSuggestions()]);

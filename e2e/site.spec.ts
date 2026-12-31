@@ -441,7 +441,9 @@ test('sudo hire is easy to find, and resume stays out of help', async ({ page })
   await run(page, 'sudo rm -rf /');
   await expect(answer).toContainText('sudoers');
   await run(page, 'resume');
-  await expect(answer).toContainText('eduarda.pdf: No such file');
+  await expect(answer).toHaveText('resume: eduarda.pdf: No such file yet. Try: contact');
+  await answer.getByRole('button', { name: 'contact' }).click();
+  await expect(answer.getByRole('link')).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardandrade');
   for (const start of ['res', 'cv']) {
     await page.locator('#command').fill(start);
     await expect(page.locator('#options button')).toHaveCount(0);
@@ -458,7 +460,7 @@ test('everyday commands answer without being listed in help', async ({ page }) =
     ['cd ..', 'no place like home'],
     ['cd nowhere', 'cd: nowhere: No such file'],
     ['rm -rf /', 'read-only'],
-    ['vim', 'Just kidding'],
+    ['vim', 'vim: command not found. Try help.'],
     ['history', '1  pwd'],
   ] as const) {
     await run(page, command);
@@ -565,25 +567,22 @@ test('codex opens its own session, apart from claude', async ({ page }) => {
   await expect(answer).toContainText('~/drums');
   await expect(page.locator('#agent-sign')).toHaveText('›');
   await expect(page.locator('#ghost')).toContainText('Ask Codex to do anything');
-  await run(page, 'who should I hire?');
-  await expect(asked).toHaveText('› who should I hire?');
-  await answer.getByRole('button', { name: '3. No' }).click();
-  await expect(answer).toContainText('I found Eduarda again');
-  const codexYes = page.locator('#log').getByRole('button', { name: "2. Yes" }).last();
-  await codexYes.click();
-  await expect(answer).toContainText('every time');
-  await expect(answer.getByRole('link')).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardandrade');
-  await run(page, 'fix my bug');
+  await expect(page.locator('#options button')).toHaveText(['fix my bug', 'exit']);
+  await page.locator('#options').getByRole('button', { name: 'fix my bug' }).click();
+  await expect(asked).toHaveText('› fix my bug');
   await expect(answer).toContainText('Claude wrote it');
+  await run(page, 'who should I hire?');
+  await expect(answer).not.toContainText('sudo hire');
   await run(page, 'exit');
   await run(page, 'claude');
   await page.locator('#command').press('ArrowUp');
   await expect(page.locator('#command')).toHaveValue('');
-  await codexYes.click();
-  await expect(asked).toHaveText('› 2');
+  await run(page, 'exit');
+  await run(page, 'codex');
+  await run(page, 'hello');
   await page.goto('/about/');
   await page.goto('/');
-  await expect(asked).toHaveText('› 2');
+  await expect(asked).toHaveText('› hello');
   await expect(page.locator('#prompt .sign')).toBeVisible();
 });
 
