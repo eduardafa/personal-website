@@ -17,21 +17,21 @@ const picture = async (src: ImageMetadata, alt: string) => ({
 const list = (entries: Entry[]) => entries.map(({ title, place, dates }) => `${title}\n${place}, ${dates}`).join('\n');
 const data = {
   t: t.terminal,
-  about: '/about/',
+  about: '/about',
   career: about.career.map((commit) => commit.join('  ')).join('\n'),
   glance: ['eduarda@portfolio', ...about.glance.map(([name, value]) => `${name}: ${value}`)].join('\n'),
   files: {
-    'about.txt': { text: about.intro.join('\n\n'), page: '/about/' },
-    'experience.txt': { text: list(about.experience), page: '/about/#experience' },
-    'education.txt': { text: list(about.education), page: '/about/#education' },
-    'skills.txt': { text: about.skills.map(({ name, items }) => `${name}: ${items}`).join('\n'), page: '/about/#skills' },
+    'about.txt': { text: about.intro.join('\n\n'), page: '/about' },
+    'experience.txt': { text: list(about.experience), page: '/about#experience' },
+    'education.txt': { text: list(about.education), page: '/about#education' },
+    'skills.txt': { text: about.skills.map(({ name, items }) => `${name}: ${items}`).join('\n'), page: '/about#skills' },
   },
   projects: await Promise.all(projects.map(async ({ id: slug, data: project }) => ({
     slug: slug as HomeData['projects'][number]['slug'],
     title: project.title,
     tagline: project.tagline,
     stack: project.stack.slice(0, 3).join(', '),
-    page: `/projects/${slug}/`,
+    page: `/projects/${slug}`,
     repo: project.repo,
     live: project.live,
     tour: await Promise.all(

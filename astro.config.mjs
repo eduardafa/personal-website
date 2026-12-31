@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://portfolio.eduardafa.workers.dev',
-  trailingSlash: 'always',
+  site: 'https://eduardafranca.dev',
+  trailingSlash: 'never',
   devToolbar: { enabled: false },
 });

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import worker from '../worker/index';
 
-const pages = ['', 'projects/', 'projects/snapfit/', 'about/'];
+const pages = ['', 'projects', 'projects/snapfit', 'about'];
 
 async function run(page: Page, command: string) {
   await page.locator('#command').fill(command);
@@ -30,7 +31,7 @@ test('a direct link types the command and opens the project, and Escape closes i
   await expect(page.locator('#log')).toContainText('$ open tokenbar');
   const demo = page.getByRole('region', { name: 'TokenBar for Linux' });
   await expect(demo).toBeVisible();
-  await expect(demo.getByRole('link', { name: 'About this project' })).toHaveAttribute('href', '/projects/tokenbar/');
+  await expect(demo.getByRole('link', { name: 'About this project' })).toHaveAttribute('href', '/projects/tokenbar');
   await page.keyboard.press('Escape');
   await expect(demo).toBeHidden();
   if (info.project.use.isMobile) await expect(page.locator('#command')).not.toBeFocused();
@@ -91,7 +92,7 @@ test('the main project comes first everywhere', async ({ page }) => {
   await page.goto('/');
   await run(page, 'ls');
   await expect(page.locator('#log pre')).toContainText('drums/  snapfit/  tokenbar/  tennis/');
-  await page.goto('/projects/');
+  await page.goto('/projects');
   await expect(page.locator('.project-rows h2')).toHaveText(order);
 });
 
@@ -247,12 +248,12 @@ test('without JavaScript, projects are ordinary links', async ({ browser }) => {
   await expect(page.locator('#command')).toBeHidden();
   await page.getByRole('link', { name: 'Projects' }).click();
   await page.getByRole('link', { name: 'Snapfit' }).first().click();
-  await expect(page).toHaveURL('http://localhost:4329/projects/snapfit/');
+  await expect(page).toHaveURL('http://localhost:4329/projects/snapfit');
 });
 
 test('the E-drum Practice Coach links to the live app everywhere it appears', async ({ page }) => {
   const app = 'https://e-drum-practice-coach.eduardafa.workers.dev/';
-  for (const url of ['/#drums', '/projects/', '/projects/e-drum-practice-coach/']) {
+  for (const url of ['/#drums', '/projects', '/projects/e-drum-practice-coach']) {
     await page.goto(url);
     await expect(page.getByRole('link', { name: 'Open the app' })).toHaveAttribute('href', app);
   }
@@ -292,14 +293,14 @@ test('About opens one tab at a time, and each has its own address', async ({ pag
   await page.goto('/');
   await expect(page.locator('.site').getByRole('link', { name: /LinkedIn|GitHub/ })).toHaveCount(0);
   await page.locator('.site').getByRole('link', { name: 'About' }).click();
-  await expect(page).toHaveURL('/about/');
+  await expect(page).toHaveURL('/about');
   const tab = (name: string) => page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name });
   const shown = page.locator('.panes > section:visible');
   await expect(shown).toHaveCount(1);
   await expect(shown).toContainText('I’m a software developer');
   for (const [name, content] of [['experience', 'May 2022 to Dec 2022'], ['education', 'Funded by FACEPE'], ['skills', 'Terraform']] as const) {
     await tab(name).click();
-    await expect(page).toHaveURL(`/about/#${name}`);
+    await expect(page).toHaveURL(`/about#${name}`);
     await expect(tab(name)).toHaveAttribute('aria-current', 'true');
     await expect(shown).toHaveCount(1);
     await expect(shown.locator('.output')).toBeVisible();
@@ -307,8 +308,8 @@ test('About opens one tab at a time, and each has its own address', async ({ pag
   }
   await page.goBack();
   await expect(shown).toContainText('Master’s in Civil Engineering');
-  await page.goto('/projects/');
-  await page.goto('/about/#experience');
+  await page.goto('/projects');
+  await page.goto('/about#experience');
   await expect(shown).toContainText('Enaimco');
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
   expect(await page.evaluate(() => scrollY)).toBe(0);
@@ -316,14 +317,14 @@ test('About opens one tab at a time, and each has its own address', async ({ pag
 });
 
 test('switching About tabs while one is typing leaves every command whole', async ({ page }) => {
-  await page.goto('/about/');
+  await page.goto('/about');
   for (const name of ['experience', 'education', 'skills', 'experience', 'about']) await page.locator('.tabs').getByRole('link', { name }).click();
   await expect(page.locator('.panes .output:visible')).toHaveCount(1);
   await expect(page.locator('.command')).toHaveText(['cat about.txt', 'cat experience.txt', 'cat education.txt', 'cat skills.txt']);
 });
 
 test('About links to LinkedIn and GitHub', async ({ page }) => {
-  await page.goto('/about/');
+  await page.goto('/about');
   const main = page.locator('main');
   await expect(main.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardandrade');
   await expect(main.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/eduardafa');
@@ -332,7 +333,7 @@ test('About links to LinkedIn and GitHub', async ({ page }) => {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('About shows everything on one page', async ({ page }) => {
-    await page.goto('/about/');
+    await page.goto('/about');
     await expect(page.locator('.panes .output:visible')).toHaveCount(4);
   });
 });
@@ -346,7 +347,7 @@ test('the Herdr Tennis tour names and shows every tab', async ({ page }) => {
 
 test('every page has a preview image for shared links', async ({ page, request }) => {
   const slugs = ['snapfit', 'e-drum-practice-coach', 'tokenbar', 'herdr-tennis'];
-  for (const path of ['', 'projects/', 'about/', ...slugs.map((slug) => `projects/${slug}/`)]) {
+  for (const path of ['', 'projects', 'about', ...slugs.map((slug) => `projects/${slug}`)]) {
     await page.goto(`/${path}`);
     const image = new URL((await page.locator('meta[property="og:image"]').getAttribute('content'))!);
     expect(image.pathname).toBe(`/preview/${slugs.find((slug) => path.includes(slug)) ?? 'home'}.png`);
@@ -371,7 +372,7 @@ test('contact and github answer with a link', async ({ page }) => {
 test('cat reads the About sections in the terminal', async ({ page }) => {
   await page.goto('/');
   const answer = page.locator('#log > :last-child pre');
-  const sections = [['about', 'I’m a software developer', '/about/'], ['experience', 'May 2022 to Dec 2022', '/about/#experience'], ['education', 'Master’s in Civil Engineering', '/about/#education'], ['skills', 'Terraform', '/about/#skills']] as const;
+  const sections = [['about', 'I’m a software developer', '/about'], ['experience', 'May 2022 to Dec 2022', '/about#experience'], ['education', 'Master’s in Civil Engineering', '/about#education'], ['skills', 'Terraform', '/about#skills']] as const;
   for (const [name, content, address] of sections) {
     const command = `cat ${name}.txt`;
     await run(page, command);
@@ -580,7 +581,7 @@ test('codex opens its own session, apart from claude', async ({ page }) => {
   await run(page, 'exit');
   await run(page, 'codex');
   await run(page, 'hello');
-  await page.goto('/about/');
+  await page.goto('/about');
   await page.goto('/');
   await expect(asked).toHaveText('› hello');
   await expect(page.locator('#prompt .sign')).toBeVisible();
@@ -676,18 +677,18 @@ test('the terminal is still there after visiting another page', async ({ page })
   await page.goto('/');
   for (const command of ['neofetch', 'cd drums', '<b>hi</b>']) await run(page, command);
   const before = await page.locator('#log').textContent();
-  await page.goto('/about/');
+  await page.goto('/about');
   await page.goto('/');
   await expect(page.locator('#log')).toHaveText(before!);
   await expect(page.locator('#log b', { hasText: 'hi' })).toHaveCount(0);
   await expect(page.locator('#prompt .sign')).toHaveText('eduarda@portfolio:~/drums$');
   await page.locator('#command').press('ArrowUp');
   await expect(page.locator('#command')).toHaveValue('<b>hi</b>');
-  await page.goto('/projects/');
+  await page.goto('/projects');
   await page.goto('/#tennis');
   await expect(page.locator('#demo-title')).toHaveText('Herdr Tennis');
   await run(page, 'clear');
-  await page.goto('/about/');
+  await page.goto('/about');
   await page.goto('/');
   await expect(page.locator('#log')).toBeEmpty();
 });
@@ -715,10 +716,25 @@ test('Ctrl+C cancels the line and Ctrl+L clears the screen', async ({ page }) =>
   await expect(prompt).toHaveValue('whoami');
 });
 
+test('the other addresses lead to the same page on eduardafranca.dev', async () => {
+  const visit = async (url: string) => {
+    const response = await worker.fetch(new Request(url), { ASSETS: { fetch: async () => new Response('the site') } });
+    return response.headers.get('location') ?? response.text();
+  };
+  expect(await visit('https://portfolio.eduardafa.workers.dev/projects?a=1')).toBe('https://eduardafranca.dev/projects?a=1');
+  expect(await visit('https://www.eduardafranca.dev/')).toBe('https://eduardafranca.dev/');
+  expect(await visit('https://eduardafranca.dev/')).toBe('the site');
+  expect(await visit('https://pr-1-portfolio.eduardafa.workers.dev/')).toBe('the site');
+});
+
 test('the sitemap lists pages that exist, and robots.txt points to it', async ({ request }) => {
   expect(await (await request.get('/robots.txt')).text()).toContain('/sitemap.xml');
   const xml = await (await request.get('/sitemap.xml')).text();
   const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => new URL(url!).pathname);
-  expect(paths).toContain('/projects/snapfit/');
-  for (const path of paths) expect((await request.get(path)).status(), path).toBe(200);
+  expect(paths).toContain('/projects/snapfit');
+  for (const path of paths) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(await response.text()).toContain(`<link rel="canonical" href="https://eduardafranca.dev${path}">`);
+  }
 });

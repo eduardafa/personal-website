@@ -7,7 +7,7 @@ import { text as t } from '../../text';
 const projects = await getProjects();
 ---
 
-<Base title={t.projects} description={t.projectsIntro} page="projects/">
+<Base title={t.projects} description={t.projectsIntro} page="projects">
   <div class="page">
     <h1>{t.projects}</h1>
     <p class="lead">{t.projectsIntro}</p>
@@ -17,7 +17,7 @@ const projects = await getProjects();
           <li>
             <Image src={data.image} alt="" width={640} height={400} fit="cover" position="left top" widths={[320, 640]} sizes="(min-width: 700px) 280px, 90vw" />
             <div>
-              <h2><a href={`/projects/${id}/`}>{data.title}</a></h2>
+              <h2><a href={`/projects/${id}`}>{data.title}</a></h2>
               <p>{data.summary}</p>
               <p class="stack">{data.stack.join(', ')}</p>
               {data.live && <p><a class="tap live" href={data.live}>{t.open}</a></p>}
