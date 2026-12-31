@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import worker from '../worker/index';
 
 const pages = ['', 'projects/', 'projects/snapfit/', 'about/'];
 
@@ -713,6 +714,17 @@ test('Ctrl+C cancels the line and Ctrl+L clears the screen', async ({ page }) =>
   await prompt.press('Control+l');
   await expect(page.locator('#log')).toBeEmpty();
   await expect(prompt).toHaveValue('whoami');
+});
+
+test('the other addresses lead to the same page on eduardafranca.dev', async () => {
+  const visit = async (url: string) => {
+    const response = await worker.fetch(new Request(url), { ASSETS: { fetch: async () => new Response('the site') } });
+    return response.headers.get('location') ?? response.text();
+  };
+  expect(await visit('https://portfolio.eduardafa.workers.dev/projects/?a=1')).toBe('https://eduardafranca.dev/projects/?a=1');
+  expect(await visit('https://www.eduardafranca.dev/')).toBe('https://eduardafranca.dev/');
+  expect(await visit('https://eduardafranca.dev/')).toBe('the site');
+  expect(await visit('https://pr-1-portfolio.eduardafa.workers.dev/')).toBe('the site');
 });
 
 test('the sitemap lists pages that exist, and robots.txt points to it', async ({ request }) => {

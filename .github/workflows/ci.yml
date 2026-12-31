@@ -120,7 +120,7 @@ jobs:
     timeout-minutes: 10
     environment:
       name: production
-      url: https://portfolio.eduardafa.workers.dev
+      url: https://eduardafranca.dev
     concurrency:
       group: deploy
       cancel-in-progress: false
@@ -144,4 +144,4 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: "false"
       - name: Check the live site
-        run: curl -fsS -o /dev/null --retry 10 --retry-delay 5 --retry-all-errors https://portfolio.eduardafa.workers.dev/
+        run: curl -fsS -o /dev/null --retry 10 --retry-delay 5 --retry-all-errors https://eduardafranca.dev/

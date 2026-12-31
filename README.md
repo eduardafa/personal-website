@@ -1,6 +1,6 @@
 # Personal website
 
-Eduarda França's website: a quiet terminal whose cursor grows into a tour of each project, plus regular
+Eduarda França's website, at [eduardafranca.dev](https://eduardafranca.dev): a quiet terminal whose cursor grows into a tour of each project, plus regular
 pages for projects and an about page.
 
 Built with [Astro](https://astro.build) and TypeScript. No UI framework, and no JavaScript beyond the
@@ -43,6 +43,7 @@ Links such as `/#tennis` open a project right away, and `/#play-tennis` its game
 
 | Path | What it holds |
 |---|---|
+| `worker/index.ts` | Sends the old address and `www` to eduardafranca.dev |
 | `src/pages/` | One file per page |
 | `src/scripts/terminal.ts` | Commands, the cursor and how the screen is shared |
 | `src/scripts/agents.ts` | The jokes inside `claude` and `codex` |
