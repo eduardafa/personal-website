@@ -1,14 +1,16 @@
 ---
 title: "E-drum Practice Coach"
-summary: "Play your electronic drum kit and find out exactly what to work on, such as “The snare on beat 3 was late 6 of 8 times.”"
+summary: "Learn your first drum beat, practice famous ones, and get feedback on every hit, on an electronic kit or your computer keyboard."
 tagline: "A practice partner that hears every drum hit."
 order: 1
 stack: ["TypeScript", "React", "Web MIDI", "Web Audio", "Canvas", "Cloudflare Workers"]
 image: ../../assets/projects/e-drum-practice-coach.png
 imageAlt: "A practice session: drum notation, a drawing of the kit showing how far off each hit was, and the session's score."
 tour:
-  - text: "Pick an exercise and play along, on your electronic kit or your keyboard."
+  - text: "Pick an exercise, such as the famous Money beat, and play along on your electronic kit or your keyboard."
     area: [0, 0, 100, 100]
+  - text: "New to drums? Start by meeting your kit, then build your first beat step by step."
+    area: [77, 8, 23, 29]
   - text: "Every hit is timed. Green is on time, and the number is how many milliseconds you were off."
     area: [22, 58, 36, 42]
   - text: "Then it tells you how you did, and what to try next."
@@ -17,11 +19,12 @@ repo: https://github.com/eduardafa/e-drum-practice-coach
 live: https://drums.eduardafranca.dev/
 ---
 
-Practicing drums alone, it's hard to tell whether you're really on the beat. This app listens to an electronic kit through the browser and tells you, for every hit, how many milliseconds early or late it was.
+Learning drums alone, it's hard to know what to practice, or whether you're playing it right. This app gives you beats to play, shows you how, and listens to your electronic kit through the browser to give you feedback as you play.
 
-- **It finds the pattern in your mistakes.** After a session, it names the note that kept going wrong and gives you one tip to fix it.
-- **It adjusts to you.** The tempo trainer speeds up when you play a round cleanly and slows down when you don't.
-- **It starts from zero.** If you've never held sticks, it teaches you the name of each pad, then builds your first beat one limb at a time.
+- **It starts from zero.** If you've never held sticks, it teaches you the name of each pad, then builds your first beat one limb at a time. A short guide explains how to read drum notation.
+- **It has famous beats to practice.** Start with the Money beat, the foundation of most rock and pop, then try other grooves, fills and sticking exercises. You can listen to each one before you play it.
+- **It gives you feedback as you play.** Every note shows whether you were early, on time or late. After a session, it names what kept going wrong, such as “The snare on beat 3 was late 6 of 8 times,” and gives you a tip to fix it.
+- **It adjusts to you.** The tempo trainer speeds up when you play a round cleanly and slows down when you don't, and your practice history shows how you improve.
 
 ## The hard part
 
