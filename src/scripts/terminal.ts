@@ -1,6 +1,7 @@
 import { links } from '../links';
 import { createAgents } from './agents';
 import { closest } from './closest';
+import { drafts } from './games/drafts';
 import { drums } from './games/drums';
 import { snapfit } from './games/snapfit';
 import { tennis } from './games/tennis';
@@ -21,16 +22,18 @@ type Slug = keyof Terminal['names'];
 type Folder = Slug | 'home';
 interface Entry { path: string; command: string; answer: Part[]; agent?: AgentName }
 
-const games: Record<Slug, { demo: Demo; hint: 'snapfit' | 'drums' | 'tokenbar' | 'tennis' }> = {
+const games: Record<Slug, { demo: Demo; hint: 'snapfit' | 'drums' | 'tokenbar' | 'drafts' | 'tennis' }> = {
   snapfit: { demo: snapfit, hint: 'snapfit' },
   'e-drum-practice-coach': { demo: drums, hint: 'drums' },
   tokenbar: { demo: tokenbar, hint: 'tokenbar' },
+  'phone-issue-drafting': { demo: drafts, hint: 'drafts' },
   'herdr-tennis': { demo: tennis, hint: 'tennis' },
 };
 const aliases: Record<Slug, string[]> = {
   snapfit: ['snap'],
   'e-drum-practice-coach': ['drums', 'drum', 'edrum', 'coach'],
   tokenbar: ['token', 'tokens'],
+  'phone-issue-drafting': ['drafts', 'draft', 'issue', 'phone'],
   'herdr-tennis': ['tennis', 'herdr'],
 };
 const verbs: Record<string, string> = {
