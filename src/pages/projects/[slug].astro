@@ -25,6 +25,7 @@ const { Content } = await render(entry);
         {data.live && <a class="button go" href={data.live}>{t.open}</a>}
         <a class="button with-icon" href={data.repo}><Icon name="github" />{t.source}</a>
       </p>
+      <p class="built"><span>{t.builtWith}</span> {data.stack.join(', ')}</p>
     </aside>
     <div>
       <Image
@@ -36,8 +37,6 @@ const { Content } = await render(entry);
         loading="eager"
       />
       <div class="prose"><Content /></div>
-      <h2>{t.builtWith}</h2>
-      <p>{data.stack.join(', ')}</p>
       <p class="back-again"><a class="tap" href="/projects"><span aria-hidden="true">←&nbsp;</span>{t.backToProjects}</a></p>
     </div>
   </article>

@@ -1,6 +1,8 @@
 ---
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
+import letters from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
+import arrows from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-extra-wght-normal.woff2?url';
 import { text as t } from '../text';
 
 interface Props {
@@ -21,6 +23,7 @@ const nav = [
   { label: t.projects, page: 'projects' },
   { label: t.about, page: 'about' },
 ];
+const fonts = page.startsWith('projects/') ? [letters, arrows] : [letters];
 const isCurrent = (p: string) => !noindex && (p === '' ? page === '' : page.startsWith(p));
 ---
 
@@ -33,6 +36,7 @@ const isCurrent = (p: string) => !noindex && (p === '' ? page === '' : page.star
     <meta name="description" content={summary} />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#161819" />
+    {fonts.map((font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {
       noindex ? (
