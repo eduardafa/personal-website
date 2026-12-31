@@ -18,8 +18,8 @@ export interface HomeData {
 }
 type Slug = keyof Terminal['names'];
 type Folder = Slug | 'home';
-type Part = string | { link: string } | { run: string; text?: string; folder?: boolean } | { drawing: keyof typeof drawings } | { mascot: true } | { accent: string };
-interface Entry { path: string; command: string; answer: Part[] }
+type Part = string | { link: string } | { run: string; text?: string; folder?: boolean; inClaude?: boolean } | { drawing: keyof typeof drawings } | { mascot: true } | { accent: string } | { step: Part[] };
+interface Entry { path: string; command: string; answer: Part[]; asked?: boolean }
 
 const games: Record<Slug, { demo: Demo; hint: 'snapfit' | 'drums' | 'tokenbar' | 'tennis' }> = {
   snapfit: { demo: snapfit, hint: 'snapfit' },
@@ -49,6 +49,7 @@ const pane = find<HTMLElement>(document, '#demo');
 const log = find<HTMLElement>(document, '#log');
 const form = find<HTMLFormElement>(document, '#prompt');
 const sign = find<HTMLElement>(form, '.sign');
+const claudeSign = find<HTMLElement>(form, '#claude-sign');
 const input = find<HTMLInputElement>(document, '#command');
 const ghost = find<HTMLElement>(document, '#ghost');
 const cursor = find<HTMLElement>(document, '#cursor');
@@ -62,9 +63,11 @@ const visitKey = 'terminal';
 
 const spent: number[] = [];
 const past: string[] = [];
+const questions: string[] = [];
 let entries: Entry[] = [];
 let recalled: { index: number; draft: string } | null = null;
 let folder: Folder = 'home';
+let inClaude = false;
 let open: Slug | null = null;
 let playing = false;
 let stop: (() => void) | null = null;
@@ -74,6 +77,7 @@ let wasNarrow = narrow();
 
 const folderPath = () => (folder === 'home' ? '~' : `~/${t.names[folder]}`);
 const placeholder = () => {
+  if (inClaude) return t.claude.placeholder;
   if (folder !== 'home') return t.placeholderFolder;
   const afterFirstCommand = past.length === 1 && !plain(past[0]!).startsWith('sudo hire');
   return afterFirstCommand ? t.placeholderNext : t.placeholder;
@@ -191,7 +195,7 @@ function hide() {
   return true;
 }
 
-function draw(part: Part) {
+function draw(part: Part): string | HTMLElement {
   if (typeof part === 'string') return part;
   if ('link' in part) {
     const anchor = document.createElement('a');
@@ -203,6 +207,7 @@ function draw(part: Part) {
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.run = part.run;
+    button.classList.toggle('in-claude', !!part.inClaude);
     button.textContent = part.text ?? part.run;
     button.classList.toggle('folder', !!part.folder);
     return button;
@@ -213,6 +218,12 @@ function draw(part: Part) {
     accent.textContent = part.accent;
     return accent;
   }
+  if ('step' in part) {
+    const step = document.createElement('span');
+    step.className = 'step';
+    step.append(...part.step.map(draw));
+    return step;
+  }
   const art = document.createElement('span');
   art.className = 'mascot' in part ? 'mascot' : 'art';
   art.setAttribute('aria-hidden', 'true');
@@ -220,23 +231,33 @@ function draw(part: Part) {
   return art;
 }
 
-function addToLog({ path, command, answer }: Entry) {
+function addToLog({ path, command, answer, asked }: Entry) {
   const entry = document.createElement('div');
   const line = document.createElement('p');
   const output = document.createElement('pre');
-  const signThen = sign.cloneNode(true) as HTMLElement;
-  find(signThen, 'b').textContent = path;
-  line.append(signThen, ` ${command}`);
+  if (asked) {
+    line.className = 'asked';
+    line.append(`> ${command}`);
+  } else {
+    const signThen = sign.cloneNode(true) as HTMLElement;
+    signThen.hidden = false;
+    find(signThen, 'b').textContent = path;
+    line.append(signThen, ` ${command}`);
+  }
   output.append(...answer.map(draw));
   entry.append(line, output);
   log.append(entry);
   spent.push(Math.ceil((command.length + output.textContent.length) / 4));
+  return output;
 }
 
 function print(command: string, ...answer: Part[]) {
-  const entry = { path: folderPath(), command, answer };
+  const entry = { path: folderPath(), command, answer, asked: inClaude };
   entries.push(entry);
-  addToLog(entry);
+  addToLog(entry).querySelectorAll<HTMLElement>('.step').forEach((step, i) => {
+    step.style.animationDelay = `${i * 0.5}s`;
+    step.classList.add('appearing');
+  });
   if (entries.length > 50) {
     entries.shift();
     log.firstElementChild?.remove();
@@ -333,10 +354,59 @@ function list(command: string, path: string) {
   else print(command, { run: `cat ${t.names[place]}/README.md`, text: 'README.md' });
 }
 
-function claude(command: string, question: string) {
-  const { header, question: usualQuestion, hire, onlyDrawing, done } = t.claude;
-  const answer = question ? onlyDrawing : hire;
-  print(command, { mascot: true }, `${header}\n${folderPath()}\n\n> ${question || usualQuestion}\n\n● ${answer}\n\n`, { accent: '✻' }, ` ${done}`);
+function switchPrompt(toClaude: boolean) {
+  inClaude = toClaude;
+  sign.hidden = toClaude;
+  claudeSign.hidden = !toClaude;
+  form.classList.toggle('in-claude', toClaude);
+  recalled = null;
+}
+
+function openClaude(command: string) {
+  print(command, { mascot: true }, `${t.claude.header}\n${folderPath()}`);
+  switchPrompt(true);
+}
+
+function leaveClaude() {
+  if (inClaude) switchPrompt(false);
+}
+
+function closeProject() {
+  if (inClaude) hide();
+  else run(t.commands.close);
+}
+
+function askPermission(): Part {
+  const choices = t.claude.choices.flatMap((text, i): Part[] => [`\n  ${i ? ' ' : '>'} `, { run: `${i + 1}`, text: `${i + 1}. ${text}`, inClaude: true }]);
+  return { step: [`● Bash(${t.sudoHire})\n\n  ${t.claude.proceed}`, ...choices] };
+}
+
+function ask(question: string) {
+  const c = t.claude;
+  const words = plain(question).replace(/^\//, '');
+  if (['exit', 'quit'].includes(words)) {
+    print(question, `${c.resume} `, { run: 'claude' });
+    leaveClaude();
+  } else if (['clear', 'cls'].includes(words)) clear();
+  else if (['help', '?'].includes(words)) print(question, c.help);
+  else if (['1', '2', 'y', 'yes'].includes(words)) print(question, `● Bash(${t.sudoHire})\n  ⎿  ${t.hired} `, { link: links.linkedin });
+  else if (['3', 'n', 'no'].includes(words)) print(question, { step: [`● ${c.tryAgain}\n`] }, askPermission());
+  else if (/hire|hiring|recruit|eduarda/.test(words)) {
+    print(
+      question,
+      { step: ['● Read(', { run: 'cat experience.txt', text: 'experience.txt' }, `)\n  ⎿  ${c.read}\n`] },
+      { step: [`● Search("${c.search}")\n  ⎿  ${c.found}\n`] },
+      askPermission(),
+    );
+  } else {
+    const { tokenbar } = t.names;
+    print(
+      question,
+      { step: [`● ${c.cutShort}\n\n`] },
+      { step: ['  ', { accent: c.limit }, `\n  ${c.builtForThis} `, { run: `${t.commands.open} ${tokenbar}` }, `\n  ${c.toLeave} `, { run: 'exit', inClaude: true }] },
+    );
+  }
+  scrollToPrompt();
 }
 
 function today() {
@@ -347,6 +417,7 @@ function today() {
 function run(raw: string) {
   const command = raw.trim();
   if (!command) return;
+  if (inClaude) return ask(command);
   const [first = '', ...rest] = plain(command).split(/\s+/);
   const second = rest.find((word) => !word.startsWith('-')) ?? '';
   const verb = verbs[first];
@@ -371,7 +442,7 @@ function run(raw: string) {
   else if (verb === 'ls') list(command, second);
   else if (verb === 'git') print(command, second === 'log' ? career : t.gitWhat);
   else if (verb === 'neofetch') print(command, { drawing: 'e-drum-practice-coach' }, glance);
-  else if (verb === 'claude') claude(command, command.slice(first.length).trim());
+  else if (verb === 'claude') openClaude(command);
   else if (verb === 'whoami') print(command, t.whoami);
   else if (verb === 'github') print(command, { link: links.github });
   else if (verb === 'contact') print(command, { link: links.linkedin });
@@ -398,20 +469,21 @@ function run(raw: string) {
     if (guess) print(command, `${first}: ${t.notFound} ${t.didYouMean} `, { run: [guess, ...command.split(/\s+/).slice(1)].join(' ') }, '?');
     else print(command, `${first}: ${t.notFound} ${t.tryNext} `, { run: t.commands.help }, '.');
   }
-  if (verb === 'claude') scrollToPrompt();
-  else showLastAnswer();
+  showLastAnswer();
 }
+
+const earlier = () => (inClaude ? questions : past);
 
 function remember(command: string) {
   recalled = null;
-  if (command.trim() && command !== past.at(-1)) past.push(command);
+  if (command.trim() && command !== earlier().at(-1)) earlier().push(command);
 }
 
 function recall(step: 1 | -1) {
-  const index = (recalled?.index ?? past.length) + step;
-  if (index < 0 || index > past.length) return;
+  const index = (recalled?.index ?? earlier().length) + step;
+  if (index < 0 || index > earlier().length) return;
   recalled = { index, draft: recalled?.draft ?? input.value };
-  input.value = past[index] ?? recalled.draft;
+  input.value = earlier()[index] ?? recalled.draft;
   cycle = null;
   drawPrompt();
 }
@@ -420,6 +492,7 @@ let cycle: { typed: string; index: number } | null = null;
 
 function matches(typed: string) {
   const start = plain(typed);
+  if (inClaude) return t.claude.suggestions.filter((text) => text.toLowerCase() !== start && text.toLowerCase().startsWith(start));
   if (!start) return [];
   const fits = (list: string[]) => list.filter((s) => s.toLowerCase() !== start && s.toLowerCase().startsWith(start));
   const main = fits([...suggestions, ...pathSuggestions()]);
@@ -524,9 +597,10 @@ input.addEventListener('keydown', (e) => {
     return;
   }
   const copying = input.selectionStart !== input.selectionEnd || !getSelection()?.isCollapsed;
-  if (shortcut === 'c' && input.value && !copying && !typing) {
+  if (shortcut === 'c' && (input.value || inClaude) && !copying && !typing) {
     e.preventDefault();
-    print(`${input.value}^C`);
+    if (input.value) print(`${input.value}^C`);
+    else leaveClaude();
     input.value = '';
     recalled = null;
     cycle = null;
@@ -542,6 +616,7 @@ input.addEventListener('keydown', (e) => {
   const atEnd = input.selectionStart === input.value.length;
   const next = e.key === 'Tab' && !e.shiftKey;
   if (!next && !(e.key === 'ArrowRight' && atEnd && !cycle)) return;
+  if (next && !input.value) return;
   const typed = cycle?.typed ?? input.value;
   const found = matches(typed);
   if (!found.length) return;
@@ -556,8 +631,15 @@ log.addEventListener('mousedown', (e) => {
   if ((e.target as Element).closest('button')) e.preventDefault();
 });
 log.addEventListener('click', async (e) => {
-  const command = (e.target as Element).closest('button')?.dataset.run;
+  const button = (e.target as Element).closest('button');
+  const command = button?.dataset.run;
   if (!command || typing) return;
+  if (button.classList.contains('in-claude')) {
+    if (!inClaude) await type('claude');
+    await type(command);
+    return;
+  }
+  leaveClaude();
   await type(fromHere(command));
   if (command.startsWith('cd ')) await type('ls');
 });
@@ -572,9 +654,9 @@ options.addEventListener('click', (e) => {
   drawPrompt();
 });
 tryButton.addEventListener('click', tryHere);
-find(pane, '#demo-close').addEventListener('click', () => run(t.commands.close));
+find(pane, '#demo-close').addEventListener('click', closeProject);
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && open) run(t.commands.close);
+  if (e.key === 'Escape' && open) closeProject();
 });
 addEventListener('resize', () => {
   if (narrow() !== wasNarrow) place = startingPlace();

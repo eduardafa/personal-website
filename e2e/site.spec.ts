@@ -532,24 +532,66 @@ test('cd moves between folders, and only open opens a project', async ({ page })
   await expect(page.locator('#demo-title')).toHaveText('Snapfit');
 });
 
-test('claude answers with a drawing and a joke', async ({ page }) => {
+test('claude opens a session where questions are asked', async ({ page }) => {
   await page.goto('/');
   const answer = page.locator('#log > :last-child pre');
+  const options = page.locator('#options button');
   await run(page, 'claude');
-  await expect(answer).toContainText('You should hire Eduarda');
   await expect(answer.locator('.mascot')).toBeVisible();
-  await run(page, 'cd drums');
-  await run(page, 'claude fix my Bug');
-  await expect(answer).toContainText('~/drums');
-  await expect(answer).toContainText('> fix my Bug');
-  await expect(answer).toContainText("I'm only a drawing");
+  await expect(page.locator('#prompt .sign')).toBeHidden();
+  await expect(page.locator('#ghost')).toContainText('who should I hire?');
+  await options.filter({ hasText: 'who should I hire?' }).click();
+  await expect(page.locator('#log > :last-child p')).toHaveText('> who should I hire?');
+  await answer.getByRole('button', { name: '3. No' }).click();
+  await expect(answer).toContainText('Let me try again');
+  await answer.getByRole('button', { name: '1. Yes' }).click();
+  await expect(answer.getByRole('link')).toHaveAttribute('href', 'https://www.linkedin.com/in/eduardandrade');
+  await run(page, 'exit');
+  await expect(page.locator('#prompt .sign')).toBeVisible();
+  await run(page, 'whoami');
+  await expect(answer).toHaveText('A visitor with good taste.');
+  await page.locator('#command').press('ArrowUp');
+  await page.locator('#command').press('ArrowUp');
+  await expect(page.locator('#command')).toHaveValue('claude');
 });
 
-test('the end of the claude joke shows on a short screen', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 420 });
+test('shell commands clicked inside claude leave it first', async ({ page }) => {
   await page.goto('/');
+  const answer = page.locator('#log > :last-child pre');
+  await run(page, 'cd drums');
   await run(page, 'claude');
-  await expect(page.locator('#log .accent')).toBeInViewport();
+  await run(page, 'who should I hire?');
+  await answer.getByRole('button', { name: 'experience.txt' }).click();
+  await expect(page.locator('#log > :last-child p')).toHaveText('eduarda@portfolio:~/drums$ cat ../experience.txt');
+  await expect(answer).toContainText('Enaimco');
+  await run(page, 'claude');
+  await run(page, 'fix my bug');
+  await expect(answer).toContainText('usage limit reached');
+  await answer.getByRole('button', { name: 'open tokenbar' }).click();
+  await expect(page.locator('#demo-title')).toHaveText('TokenBar for Linux');
+  await run(page, 'claude');
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.locator('#demo')).toBeHidden();
+  await expect(page.locator('#claude-sign')).toBeVisible();
+  await page.locator('#command').press('Control+c');
+  await expect(page.locator('#claude-sign')).toBeHidden();
+});
+
+test('claude works step by step, and all at once with reduced motion', async ({ page }) => {
+  for (const [reducedMotion, delay] of [['no-preference', 'hidden'], ['reduce', 'visible']] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/');
+    await run(page, 'claude');
+    const last = await page.evaluate(() => {
+      const command = document.querySelector<HTMLInputElement>('#command')!;
+      command.value = 'who should I hire?';
+      command.form!.requestSubmit();
+      return getComputedStyle([...document.querySelectorAll('.step')].at(-1)!).visibility;
+    });
+    expect(last).toBe(delay);
+    await expect(page.locator('.step').last()).toBeVisible();
+    await expect(page.locator('#log').getByRole('button', { name: '2. Yes' }).last()).toBeInViewport();
+  }
 });
 
 test('names in ls and help run when clicked, from any folder', async ({ page }) => {
@@ -579,7 +621,7 @@ test('every command shown in help works', async ({ page }) => {
   await run(page, 'help');
   const commands = await page.locator('#log pre button').allTextContents();
   expect(commands).toContain('claude');
-  for (const command of commands.filter((name) => name !== 'clear')) {
+  for (const command of commands.filter((name) => !['clear', 'claude'].includes(name))) {
     await run(page, command);
     await expect(page.locator('#log > :last-child'), command).not.toContainText(/not found|No such file/);
     await run(page, 'cd');
