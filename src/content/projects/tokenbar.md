@@ -2,7 +2,7 @@
 title: "TokenBar for Linux"
 summary: "Claude and Codex limits, reset times and daily cost in your Linux panel, with a warning when you're on track to run out."
 tagline: "Claude and Codex limits in your panel, before you hit them."
-order: 3
+order: 4
 stack: ["Python", "Rust", "GTK 4", "libcosmic"]
 image: ../../assets/projects/tokenbar.png
 imageAlt: "TokenBar's popup with session and weekly limits, using demo data."

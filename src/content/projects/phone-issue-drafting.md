@@ -2,7 +2,7 @@
 title: "Phone issue drafting"
 summary: "Send a quick note from your phone, typed or spoken, and get back a draft Linear issue, ready to create with one word."
 tagline: "Send a note from your phone, get a Linear issue back."
-order: 4
+order: 2
 stack: ["Claude Code", "MCP", "whisper.cpp", "Python", "C++"]
 image: ../../assets/projects/phone-issue-drafting.png
 imageAlt: "Three phone screens of the Issue Drafts chat in Telegram: a voice note answered with a draft issue, a draft that was created, and a typed note whose draft was dropped."

@@ -89,10 +89,10 @@ test('Home says what Eduarda does', async ({ page }) => {
 });
 
 test('the main project comes first everywhere', async ({ page }) => {
-  const order = ['E-drum Practice Coach', 'Snapfit', 'TokenBar for Linux', 'Phone issue drafting', 'Herdr Tennis'];
+  const order = ['E-drum Practice Coach', 'Phone issue drafting', 'Snapfit', 'TokenBar for Linux', 'Herdr Tennis'];
   await page.goto('/');
   await run(page, 'ls');
-  await expect(page.locator('#log pre')).toContainText('drums/  snapfit/  tokenbar/  drafts/  tennis/');
+  await expect(page.locator('#log pre')).toContainText('drums/  drafts/  snapfit/  tokenbar/  tennis/');
   await page.goto('/projects');
   await expect(page.locator('.project-rows h2')).toHaveText(order);
 });
