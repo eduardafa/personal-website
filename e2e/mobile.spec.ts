@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test';
 const phones = { small: [320, 568], narrow: [360, 740], normal: [390, 844], sideways: [844, 390], 'small sideways': [568, 320] } as const;
 const pages = ['', 'projects', 'projects/e-drum-practice-coach', 'about', 'about#experience', 'about#skills'];
 const controls = {
-  snapfit: '.view, .steps', drums: '.view, .steps', tokenbar: '.view, .steps', tennis: '.view, .steps',
-  'play-snapfit': '[data-side=bottom]', 'play-drums': '#stage .go', 'play-tokenbar': '.used', 'play-tennis': '.court',
+  snapfit: '.view, .steps', drums: '.view, .steps', tokenbar: '.view, .steps', drafts: '.view, .steps', tennis: '.view, .steps',
+  'play-snapfit': '[data-side=bottom]', 'play-drums': '#stage .go', 'play-tokenbar': '.used', 'play-drafts': '.note, .choices', 'play-tennis': '.court',
 };
 
 test.skip(({ isMobile }) => !isMobile, 'Touch screens only');

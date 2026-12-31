@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { text } from '../src/text';
 import worker from '../worker/index';
 
 const pages = ['', 'projects', 'projects/snapfit', 'about'];
@@ -88,16 +89,16 @@ test('Home says what Eduarda does', async ({ page }) => {
 });
 
 test('the main project comes first everywhere', async ({ page }) => {
-  const order = ['E-drum Practice Coach', 'Snapfit', 'TokenBar for Linux', 'Herdr Tennis'];
+  const order = ['E-drum Practice Coach', 'Snapfit', 'TokenBar for Linux', 'Phone issue drafting', 'Herdr Tennis'];
   await page.goto('/');
   await run(page, 'ls');
-  await expect(page.locator('#log pre')).toContainText('drums/  snapfit/  tokenbar/  tennis/');
+  await expect(page.locator('#log pre')).toContainText('drums/  snapfit/  tokenbar/  drafts/  tennis/');
   await page.goto('/projects');
   await expect(page.locator('.project-rows h2')).toHaveText(order);
 });
 
 test('opening a project shows its real pictures, and every stop can be reached', async ({ page }) => {
-  for (const slug of ['snapfit', 'drums', 'tokenbar', 'tennis']) {
+  for (const slug of ['snapfit', 'drums', 'tokenbar', 'drafts', 'tennis']) {
     await page.goto(`/#${slug}`);
     const steps = page.locator('.steps button');
     await expect(steps.first()).toBeVisible();
@@ -211,6 +212,21 @@ test('TokenBar meters the commands typed during the visit', async ({ page }) => 
   await expect(used).not.toHaveText(before!);
 });
 
+test('sorting notes counts right answers, says where wrong ones go, and can restart', async ({ page }) => {
+  await page.goto('/#play-drafts');
+  const { notes } = text.terminal.drafts;
+  const score = page.locator('.score');
+  const nameOf = (project: keyof typeof text.terminal.names) => text.terminal.names[project];
+  const [first, ...others] = notes;
+  await page.locator('.choices').getByRole('button', { name: nameOf(first.choices.find((project) => project !== first.answer)!) }).click();
+  await expect(score).toHaveText('0 right');
+  await expect(page.locator('.said')).toContainText(nameOf(first.answer));
+  for (const { choices, answer } of others) await page.keyboard.press((choices as readonly string[]).indexOf(answer) ? 'ArrowRight' : 'ArrowLeft');
+  await expect(score).toHaveText(`${others.length} right`);
+  await page.getByRole('button', { name: 'Play again' }).click();
+  await expect(score).toHaveText('0 right');
+});
+
 test('tennis serves by itself, ends on a miss and can restart', async ({ page }) => {
   await page.goto('/#play-tennis');
   await page.locator('#stage').waitFor();
@@ -245,7 +261,7 @@ test('with reduced motion, tennis waits for the visitor to serve', async ({ page
 test('every project page has a way back to the list, in view when it opens', async ({ page }) => {
   await page.goto('/projects');
   const addresses = await page.locator('.project-rows h2 a').evaluateAll((links) => links.map((a) => a.getAttribute('href')!));
-  expect(addresses).toHaveLength(4);
+  expect(addresses).toHaveLength(5);
   for (const address of addresses) {
     await page.goto(address);
     const back = page.getByRole('link', { name: 'All projects', exact: true });
@@ -430,7 +446,7 @@ test('the Herdr Tennis tour names and shows every tab', async ({ page }) => {
 });
 
 test('every page has a preview image for shared links', async ({ page, request }) => {
-  const slugs = ['snapfit', 'e-drum-practice-coach', 'tokenbar', 'herdr-tennis'];
+  const slugs = ['snapfit', 'e-drum-practice-coach', 'tokenbar', 'phone-issue-drafting', 'herdr-tennis'];
   for (const path of ['', 'projects', 'about', ...slugs.map((slug) => `projects/${slug}`)]) {
     await page.goto(`/${path}`);
     const image = new URL((await page.locator('meta[property="og:image"]').getAttribute('content'))!);
